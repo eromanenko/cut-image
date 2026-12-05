@@ -520,7 +520,8 @@
                             <b>Navigation:</b> <b>Tab</b> cycles through corners. <b>Enter</b> jumps between cards.
                             <b>Arrow Keys</b> move points (Shift = move edge, Ctrl = move whole card).<br><br>
                             <b>Zoom Window:</b> Open Settings to toggle. <b>+</b> / <b>-</b> adjusts magnification.
-                            <b>Z</b> toggles it quickly.
+                            <b>Z</b> toggles it quickly. <b>M</b> toggles the minimap, <b>D</b> toggles dimension
+                            labels (sizes and angles).
                         </span>
                         <span id="ceInstrRect" style="display:none;">
                             <b>Rectangle Mode:</b> All cards are identical parallelograms defined by global
@@ -534,7 +535,8 @@
                             / <b>Shift+Enter</b> to jump between cards.<br><br>
                             <b>Zoom Window:</b> Open Settings to toggle. Shows all 4 corners simultaneously. Align each
                             corner to the <b>yellow
-                                frame</b>. <b>+</b> / <b>-</b> to adjust magnification.
+                                frame</b>. <b>+</b> / <b>-</b> to adjust magnification.<br><br>
+                            <b>D</b> toggles the size / angle labels, <b>M</b> toggles the minimap.
                         </span>
                     </div>
                 </div>
@@ -926,6 +928,11 @@
                                 style="display: flex; align-items: center; gap: 5px; text-transform: none; font-weight: normal;">
                                 <input type="checkbox" id="ceMinimapCheckbox" checked>
                                 Minimap
+                            </label>
+                            <label
+                                style="display: flex; align-items: center; gap: 5px; text-transform: none; font-weight: normal;">
+                                <input type="checkbox" id="ceDimensionsCheckbox" checked>
+                                Show dimensions
                             </label>
                         </div>
                     </div>

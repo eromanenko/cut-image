@@ -31,6 +31,7 @@ export function initDom() {
     dom.zoomResizer = document.getElementById("ceZoomResizer");
 
     dom.minimapCheckbox = document.getElementById("ceMinimapCheckbox");
+dom.dimensionsCheckbox = document.getElementById("ceDimensionsCheckbox");
     dom.minimapContainer = document.getElementById("ceMinimapContainer");
     dom.minimapTitle = document.getElementById("ceMinimapTitle");
     dom.minimapCanvas = document.getElementById("ceMinimapCanvas");

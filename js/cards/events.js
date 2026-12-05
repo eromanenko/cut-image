@@ -287,6 +287,14 @@ export function bindEvents() {
         redraw();
     });
 
+    if (dom.dimensionsCheckbox) {
+        dom.dimensionsCheckbox.addEventListener("change", () => {
+            state.showDimensions = dom.dimensionsCheckbox.checked;
+            saveSettingsToStorage();
+            redraw();
+        });
+    }
+
     dom.zoomTitle.addEventListener("mousedown", handleZoomTitleMouseDown);
     dom.zoomResizer.addEventListener("mousedown", handleZoomResizerMouseDown);
 

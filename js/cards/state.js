@@ -23,6 +23,7 @@ export const state = {
 
     zoomLevel: 1,
     rectZoomLevel: 1,       // separate zoom for rect-mode 4-quadrant view
+    showDimensions: true,   // side lengths / angles / size labels (toggle with D)
 
     // -----------------------------------------------------------------------
     // Polygon Drawing Mode (Freeform)

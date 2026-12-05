@@ -127,7 +127,7 @@ function redrawFreeformMode() {
         dom.ctx.fillStyle = "red";
         dom.ctx.fillText((i + 1).toString(), card[0].x + 20 * scale, card[0].y + 40 * scale);
 
-        if (card.includes(state.selectedPoint) || card.includes(state.hoveredPoint) || card === state.draggedCard || card === state.hoveredCard) {
+        if (state.showDimensions && (card.includes(state.selectedPoint) || card.includes(state.hoveredPoint) || card === state.draggedCard || card === state.hoveredCard)) {
             const infoFontSize = Math.max(12, Math.round(14 * scale));
             dom.ctx.font = `bold ${infoFontSize}px Arial`;
             dom.ctx.textAlign = "center";
@@ -306,7 +306,7 @@ function redrawRectMode() {
         dom.ctx.fillText((i + 1).toString(), corners[0].x + labelPad, corners[0].y + labelPad);
 
         // Extra info for selected / hovered card
-        if (isActive) {
+        if (isActive && state.showDimensions) {
             const center = getRectCardCenter(card);
             const infoFontSize = Math.max(12, Math.round(14 * scale));
             dom.ctx.font = `bold ${infoFontSize}px Arial`;

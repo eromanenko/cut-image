@@ -5,7 +5,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 | # | Item | Difficulty | Touches |
 |---|---|---|---|
 | 1 | Bicubic warp + one warper per image in batch export | XS | `warp.js`, `batch-export.js` |
-| 2 | Toggle dimension labels with `D` | S | `keyboard-handlers.js`, `renderer.js`, `ui.js`, `index.html` |
+| 2 | ✅ Toggle dimension labels with `D` | S | `keyboard-handlers.js`, `renderer.js`, `ui.js`, `index.html` |
 | 3 | Normalize corner order (fix mirrored exports) | S | `utils.js`, `mouse-handlers.js`, `keyboard-handlers.js`, exports |
 | 4 | Faster manual quad drawing + snap to edges | S–M | `mouse-handlers.js`, `keyboard-handlers.js`, `renderer.js` |
 | 5 | ✅ Card right-click context menu (save / set target size / delete) | S–M | `mouse-handlers.js`, `export.js`, `ui.js`, `css/`, `index.html` |
@@ -50,7 +50,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 ## 2. Toggle dimension labels (sizes + angles) with the `D` key
 
 **Difficulty:** S
-**Status:** planned (not started)
+**Status:** implemented 2026-12-05 (`D` / `В` key, "Show dimensions" checkbox, persisted setting, toast, instructions; syntax-checked, browser check pending).
 
 ### Context
 - In Freeform mode `js/cards/renderer.js` (L130–210) draws side lengths (`px` + `mm`) and corner angles (`°`) for the selected / hovered / dragged card. In Rect mode (L317–344) it draws `W × H px (mm)` and the card angle.

@@ -4,7 +4,7 @@ import { redraw } from './renderer.js';
 import { getRectCardCorners, rotateRectCard, moveRectCard } from './rect-mode.js';
 import { deleteSelectedCard, deleteSelectedRectCard } from './card-operations.js';
 import { saveCurrentToDatabase } from './ini-handler.js';
-import { updateButtonStates, scrollToCorner, scrollToRectCard } from './ui.js';
+import { updateButtonStates, scrollToCorner, scrollToRectCard, saveSettingsToStorage } from './ui.js';
 import { getPadding } from './utils.js';
 import { handleAutoDetect } from './cv-detector.js';
 
@@ -275,6 +275,15 @@ export function handleGlobalKeyDown(e) {
                 dom.zoomCheckbox.checked = !dom.zoomCheckbox.checked;
                 dom.zoomCheckbox.dispatchEvent(new Event('change'));
             }
+            return;
+        }
+        if (key === 'd' || key === 'в' || code === 'KeyD') {
+            state.showDimensions = !state.showDimensions;
+            if (dom.dimensionsCheckbox) dom.dimensionsCheckbox.checked = state.showDimensions;
+            saveSettingsToStorage();
+            redraw();
+            import('../dialogs.js').then(d => d.showToast(`Dimensions: ${state.showDimensions ? 'on' : 'off'}`));
+            e.preventDefault();
             return;
         }
         if (key === 'm' || key === 'ь' || code === 'KeyM') {

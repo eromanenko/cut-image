@@ -68,7 +68,8 @@ const DEFAULT_SETTINGS = {
     exportQuality: '90',
     includeIni: false,
     showMinimap: true,
-    showZoom: true
+    showZoom: true,
+    showDimensions: true
 };
 
 export function isIniEnabled() {
@@ -108,6 +109,10 @@ export function loadSettingsFromStorage() {
             if (data.showMinimap !== undefined && dom.minimapCheckbox) {
                 dom.minimapCheckbox.checked = data.showMinimap;
             }
+            if (data.showDimensions !== undefined) {
+                state.showDimensions = data.showDimensions;
+                if (dom.dimensionsCheckbox) dom.dimensionsCheckbox.checked = data.showDimensions;
+            }
             if (data.showZoom !== undefined && dom.zoomCheckbox) {
                 dom.zoomCheckbox.checked = data.showZoom;
             }
@@ -133,7 +138,8 @@ export function saveSettingsToStorage() {
         exportQuality: dom.exportQualitySlider ? dom.exportQualitySlider.value : '90',
         includeIni: isIniEnabled(),
         showMinimap: dom.minimapCheckbox ? dom.minimapCheckbox.checked : true,
-        showZoom: dom.zoomCheckbox ? dom.zoomCheckbox.checked : true
+        showZoom: dom.zoomCheckbox ? dom.zoomCheckbox.checked : true,
+        showDimensions: state.showDimensions
     };
 
     if (dom.detectionEngineSelect) {
@@ -149,7 +155,8 @@ export function saveSettingsToStorage() {
         settings.exportQuality === DEFAULT_SETTINGS.exportQuality &&
         settings.includeIni === DEFAULT_SETTINGS.includeIni &&
         settings.showMinimap === DEFAULT_SETTINGS.showMinimap &&
-        settings.showZoom === DEFAULT_SETTINGS.showZoom;
+        settings.showZoom === DEFAULT_SETTINGS.showZoom &&
+        settings.showDimensions === DEFAULT_SETTINGS.showDimensions;
 
     if (!isDefault) {
         localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
@@ -189,6 +196,8 @@ export function resetSettingsToDefault() {
     if (dom.minimapCheckbox) {
         dom.minimapCheckbox.checked = DEFAULT_SETTINGS.showMinimap;
     }
+    state.showDimensions = DEFAULT_SETTINGS.showDimensions;
+    if (dom.dimensionsCheckbox) dom.dimensionsCheckbox.checked = DEFAULT_SETTINGS.showDimensions;
     if (dom.zoomCheckbox) {
         dom.zoomCheckbox.checked = DEFAULT_SETTINGS.showZoom;
     }
