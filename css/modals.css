@@ -546,3 +546,40 @@
         border-color: #dc3545;
     }
 }
+
+/* ===== Card right-click context menu ===== */
+.ce-context-menu {
+    position: fixed;
+    z-index: 10000;
+    min-width: 220px;
+    padding: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    font-family: var(--font-ui);
+}
+.ce-context-item {
+    display: block;
+    width: 100%;
+    padding: 7px 12px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+}
+.ce-context-item:hover:not(:disabled),
+.ce-context-item:focus-visible {
+    background: var(--accent-light);
+    color: var(--accent-text);
+    outline: none;
+}
+.ce-context-item:disabled { color: var(--text-subtle); cursor: default; }
+.ce-context-item.danger { color: #B91C1C; }
+.ce-context-item.danger:hover:not(:disabled),
+.ce-context-item.danger:focus-visible { background: #FEE2E2; color: #991B1B; }
+.ce-context-sep { height: 1px; margin: 4px 2px; background: var(--border); }

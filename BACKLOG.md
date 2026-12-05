@@ -8,7 +8,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 | 2 | Toggle dimension labels with `D` | S | `keyboard-handlers.js`, `renderer.js`, `ui.js`, `index.html` |
 | 3 | Normalize corner order (fix mirrored exports) | S | `utils.js`, `mouse-handlers.js`, `keyboard-handlers.js`, exports |
 | 4 | Faster manual quad drawing + snap to edges | S–M | `mouse-handlers.js`, `keyboard-handlers.js`, `renderer.js` |
-| 5 | Card right-click context menu (save / set target size / delete) | S–M | `mouse-handlers.js`, `export.js`, `ui.js`, `css/`, `index.html` |
+| 5 | ✅ Card right-click context menu (save / set target size / delete) | S–M | `mouse-handlers.js`, `export.js`, `ui.js`, `css/`, `index.html` |
 | 6 | Optional inner edge trim (crop margin) | M | `warp.js`, exports, settings, `renderer.js` |
 | 7 | Optional fixed physical output size (mm @ DPI) | M | exports, settings, `renderer.js` |
 | 8 | Optional lighting normalization for photos | M | new `lighting.js`, exports, settings |
@@ -130,7 +130,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 ## 5. Card right-click context menu (save single card / set target size / delete)
 
 **Difficulty:** S–M
-**Status:** planned (not started)
+**Status:** implemented 2026-12-05 (`js/cards/context-menu.js`; syntax-checked, browser check pending). Right-click while drawing a polygon is swallowed and does nothing until item 4 adds undo-last-point.
 
 ### Context
 - Exporting currently always packs every card on the scan into a `.zip` archive (`js/cards/export.js`), even when the user only wants to re-export or grab one card.

@@ -13,6 +13,8 @@ import { switchMode } from './card-operations.js';
 import { handleZoomTitleMouseDown, handleZoomResizerMouseDown, handleZoomMouseMove, handleZoomMouseUp } from './zoom-ui.js';
 import { handleMinimapTitleMouseDown, handleMinimapMouseMove, handleMinimapMouseUp } from './minimap-ui.js';
 import { handleGlobalKeyDown, handleGlobalKeyUp } from './keyboard-handlers.js';
+import { initCardContextMenu } from './context-menu.js';
+import { measureQuadMm } from './utils.js';
 import { handleCanvasMouseDown, handleCanvasMouseMove, handleGlobalMouseUp } from './mouse-handlers.js';
 
 function syncRectDimensions() {
@@ -223,22 +225,13 @@ export function bindEvents() {
             }
             if (!card) card = state.detectedCards[0];
 
-            const dist = (p1, p2) => Math.hypot(p2.x - p1.x, p2.y - p1.y);
-
-            const w1 = dist(card[0], card[1]);
-            const w2 = dist(card[2], card[3]);
-            const h1 = dist(card[1], card[2]);
-            const h2 = dist(card[3], card[0]);
-
-            const avgW = (w1 + w2) / 2;
-            const avgH = (h1 + h2) / 2;
-
-            const pxW = Math.min(avgW, avgH);
-            const pxH = Math.max(avgW, avgH);
-
             const dpi  = parseFloat(dom.dpiInput.value) || 300;
-            const mmW  = (pxW * 25.4) / dpi;
-            const mmH  = (pxH * 25.4) / dpi;
+            const size = measureQuadMm(card, dpi);
+            if (!size) {
+                await showAlert("Only cards with 4 corners can be used as a target size.");
+                return;
+            }
+            const { mmW, mmH } = size;
 
             const row = getBtn.closest('.ce-size-row');
             row.querySelector('.ceWidthInput').value  = mmW.toFixed(1);
@@ -319,6 +312,7 @@ export function bindEvents() {
     // ── Canvas Mouse Events ──────────────────────────────────────────────────
     dom.canvas.addEventListener("mousedown", handleCanvasMouseDown);
     dom.canvas.addEventListener("mousemove", handleCanvasMouseMove);
+    initCardContextMenu();
 
     window.addEventListener("mousemove", (e) => {
         handleZoomMouseMove(e);

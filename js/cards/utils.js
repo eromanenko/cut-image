@@ -113,3 +113,21 @@ export function getPolygonArea(pts) {
     }
     return Math.abs(area / 2);
 }
+
+/**
+ * Measures a 4-corner card: averages opposite sides, returns short/long side
+ * in px and mm (using the current DPI). Returns null for non-quads.
+ */
+export function measureQuadMm(pts, dpi) {
+    if (!pts || pts.length !== 4) return null;
+    const dist = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
+    const avgW = (dist(pts[0], pts[1]) + dist(pts[2], pts[3])) / 2;
+    const avgH = (dist(pts[1], pts[2]) + dist(pts[3], pts[0])) / 2;
+    return sizePxToMm(Math.min(avgW, avgH), Math.max(avgW, avgH), dpi);
+}
+
+export function sizePxToMm(pxW, pxH, dpi) {
+    const w = Math.min(pxW, pxH);
+    const h = Math.max(pxW, pxH);
+    return { mmW: (w * 25.4) / dpi, mmH: (h * 25.4) / dpi };
+}
