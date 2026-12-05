@@ -173,7 +173,13 @@ function passesSanityChecks(originalQuad, newQuad, band) {
  * @param {number} ox - ROI top-left X in image coords
  * @param {number} oy - ROI top-left Y in image coords
  * @param {{x: number, y: number}[]} quad - 4 corners ordered TL, TR, BR, BL
- * @param {{band?: number, step?: number, minSamples?: number, endTrim?: number}} [opts]
+ * @param {{band?: number, step?: number, minSamples?: number, endTrim?: number,
+ *          expectedSize?: {w: number, h: number}, sizeTolerance?: number}} [opts]
+ *   expectedSize - expected card size in px (orientation-independent). When set:
+ *     - if exactly one side fails to fit but its opposite side was fitted, the failed
+ *       side is rebuilt parallel to the opposite one at the expected distance;
+ *     - if the refined quad's size differs from expectedSize by more than
+ *       sizeTolerance (default 0.02 = 2 %), refinement is rejected (raw corners returned).
  * @returns {{corners: {x: number, y: number}[], refinedSides: number}}
  */
 export function refineQuadOnGray(gray, gw, gh, ox, oy, quad, opts = {}) {
@@ -196,6 +202,7 @@ export function refineQuadOnGray(gray, gw, gh, ox, oy, quad, opts = {}) {
     }
 
     const sideLines = new Array(4);
+    const sideFitted = [false, false, false, false];
     let refinedSides = 0;
 
     for (let i = 0; i < 4; i++) {
@@ -322,6 +329,7 @@ export function refineQuadOnGray(gray, gw, gh, ox, oy, quad, opts = {}) {
         const fitted = fitRobustLine(edgePoints, dir, requiredMin);
         if (fitted) {
             sideLines[i] = fitted;
+            sideFitted[i] = true;
             refinedSides++;
         } else {
             sideLines[i] = fallbackLine;
@@ -330,6 +338,28 @@ export function refineQuadOnGray(gray, gw, gh, ox, oy, quad, opts = {}) {
 
     if (refinedSides === 0) {
         return { corners: origCopy, refinedSides: 0 };
+    }
+
+    const expected = getOrientedExpectedSize(origCopy, opts.expectedSize);
+
+    // Fallback: exactly one side failed, its opposite side was fitted -> rebuild the
+    // failed side parallel to the opposite one at the expected card dimension.
+    if (expected && refinedSides === 3) {
+        const failed = sideFitted.indexOf(false);
+        const opp = sideLines[(failed + 2) % 4];
+        // Sides 0/2 (top/bottom) are separated by the card height, sides 1/3 by its width
+        const dist = failed % 2 === 0 ? expected.h : expected.w;
+        let nx = -opp.uy;
+        let ny = opp.ux;
+        const rawA = origCopy[failed];
+        const rawB = origCopy[(failed + 1) % 4];
+        const midX = 0.5 * (rawA.x + rawB.x);
+        const midY = 0.5 * (rawA.y + rawB.y);
+        if (nx * (midX - opp.px) + ny * (midY - opp.py) < 0) {
+            nx = -nx;
+            ny = -ny;
+        }
+        sideLines[failed] = { px: opp.px + nx * dist, py: opp.py + ny * dist, ux: opp.ux, uy: opp.uy };
     }
 
     const newCorners = new Array(4);
@@ -342,7 +372,36 @@ export function refineQuadOnGray(gray, gw, gh, ox, oy, quad, opts = {}) {
         return { corners: origCopy, refinedSides: 0 };
     }
 
+    if (expected) {
+        const tol = opts.sizeTolerance ?? 0.02;
+        const { w, h } = measureQuad(newCorners);
+        if (Math.abs(w / expected.w - 1) > tol || Math.abs(h / expected.h - 1) > tol) {
+            return { corners: origCopy, refinedSides: 0 };
+        }
+    }
+
     return { corners: newCorners, refinedSides };
+}
+
+/** Average width (sides 0/2) and height (sides 1/3) of a TL, TR, BR, BL quad. */
+function measureQuad(q) {
+    const d = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
+    return {
+        w: 0.5 * (d(q[0], q[1]) + d(q[2], q[3])),
+        h: 0.5 * (d(q[1], q[2]) + d(q[3], q[0])),
+    };
+}
+
+/**
+ * Map an orientation-independent expected size onto the quad's width/height
+ * (the longer expected side goes to the longer measured side).
+ */
+function getOrientedExpectedSize(quad, expectedSize) {
+    if (!expectedSize || !(expectedSize.w > 0) || !(expectedSize.h > 0)) return null;
+    const long = Math.max(expectedSize.w, expectedSize.h);
+    const short = Math.min(expectedSize.w, expectedSize.h);
+    const { w, h } = measureQuad(quad);
+    return w >= h ? { w: long, h: short } : { w: short, h: long };
 }
 
 /**
@@ -350,7 +409,8 @@ export function refineQuadOnGray(gray, gw, gh, ox, oy, quad, opts = {}) {
  * refines the 4 corners of a single detected card.
  * @param {HTMLCanvasElement} srcCanvas
  * @param {{x: number, y: number}[]} quad
- * @param {{band?: number, step?: number, minSamples?: number, endTrim?: number}} [opts]
+ * @param {{band?: number, step?: number, minSamples?: number, endTrim?: number,
+ *          expectedSize?: {w: number, h: number}, sizeTolerance?: number}} [opts]
  * @returns {{x: number, y: number}[]}
  */
 export function refineCardCorners(srcCanvas, quad, opts = {}) {

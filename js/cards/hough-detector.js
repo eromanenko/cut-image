@@ -1,4 +1,4 @@
-import { dom, getTargetSizes } from './dom.js';
+import { dom } from './dom.js';
 import { state } from './state.js';
 import { orderPoints, sortDetectedCards, getPolygonArea } from './utils.js';
 import { fitRectCardToDetected } from './rect-mode.js';

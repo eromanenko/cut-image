@@ -1,11 +1,46 @@
 import { state } from './state.js';
-import { dom } from './dom.js';
+import { dom, getTargetSizes } from './dom.js';
 import { orderPoints, sortDetectedCards, getPolygonArea } from './utils.js';
 import { fitRectCardToDetected } from './rect-mode.js';
 import { refineCardCorners } from './edge-refine.js';
 
 let session = null;
 let isSessionLoading = false;
+
+// Size filter tolerances for AI detections vs. target sizes (see BACKLOG item 9)
+const SIZE_SIDE_TOLERANCE = 0.15;   // ±15 % on long and short side
+const SIZE_ASPECT_TOLERANCE = 0.10; // ±10 % on aspect ratio
+
+/** Target sizes converted to px ({long, short}), or [] when sizes/DPI aren't set. */
+function getTargetSizesPx() {
+    const dpi = parseFloat(dom.dpiInput?.value) || 0;
+    if (dpi <= 0) return [];
+    return getTargetSizes().map(s => ({
+        long: (Math.max(s.w, s.h) * dpi) / 25.4,
+        short: (Math.min(s.w, s.h) * dpi) / 25.4,
+    }));
+}
+
+/**
+ * Best matching target for a detection of size w × h px.
+ * @returns {{target: {long: number, short: number}, ok: boolean} | null}
+ */
+function matchTargetSize(w, h, targetsPx) {
+    const long = Math.max(w, h);
+    const short = Math.min(w, h);
+    if (short <= 0) return null;
+    let best = null;
+    let bestErr = Infinity;
+    for (const t of targetsPx) {
+        const sideErr = Math.max(Math.abs(long / t.long - 1), Math.abs(short / t.short - 1));
+        const aspectErr = Math.abs((long / short) / (t.long / t.short) - 1);
+        if (sideErr < bestErr) {
+            bestErr = sideErr;
+            best = { target: t, ok: sideErr <= SIZE_SIDE_TOLERANCE && aspectErr <= SIZE_ASPECT_TOLERANCE };
+        }
+    }
+    return best;
+}
 
 // ⚠️ UPGRADE GUIDE for onnxruntime-web >= 1.22
 // ort.min.js no longer includes the wasm backend by default.
@@ -136,8 +171,30 @@ export async function detectCardsML() {
     const shouldRefine = dom.refineCornersCheckbox ? dom.refineCornersCheckbox.checked : true;
     const refineBand = Math.min(60, Math.max(10, Math.round(6 / scale)));
 
+    // Filter detections by target sizes (if set). Never drop everything: in that case
+    // the DPI is probably wrong, so keep all and don't use sizes for refinement either.
+    const targetsPx = getTargetSizesPx();
+    let detections = finalDetections.map(d => ({ d, match: null }));
+    if (targetsPx.length > 0 && detections.length > 0) {
+        for (const item of detections) {
+            item.match = matchTargetSize(item.d.w / scale, item.d.h / scale, targetsPx);
+        }
+        const kept = detections.filter(item => item.match && item.match.ok);
+        const ignored = detections.length - kept.length;
+        if (kept.length === 0) {
+            detections.forEach(item => { item.match = null; });
+            import('../dialogs.js').then(dlg => dlg.showToast('No detection matches the target sizes. Check the DPI setting'));
+        } else {
+            detections = kept;
+            if (ignored > 0) {
+                import('../dialogs.js').then(dlg => dlg.showToast(
+                    `Ignored ${ignored} detection${ignored === 1 ? '' : 's'} that don't match the target sizes`));
+            }
+        }
+    }
+
     // Convert from letterbox space back to original canvas space
-    for (const d of finalDetections) {
+    for (const { d, match } of detections) {
         const origCx = (d.cx - padX) / scale;
         const origCy = (d.cy - padY) / scale;
         const origW = d.w / scale;
@@ -161,7 +218,11 @@ export async function detectCardsML() {
 
         const ordered = orderPoints(corners);
         if (shouldRefine) {
-            state.detectedCards.push(orderPoints(refineCardCorners(dom.sourceCanvas, ordered, { band: refineBand })));
+            const refineOpts = { band: refineBand };
+            if (match && match.ok) {
+                refineOpts.expectedSize = { w: match.target.long, h: match.target.short };
+            }
+            state.detectedCards.push(orderPoints(refineCardCorners(dom.sourceCanvas, ordered, refineOpts)));
         } else {
             state.detectedCards.push(ordered);
         }
