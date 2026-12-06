@@ -16,6 +16,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 | 10 | Undo / Redo for user edits | L | state, all edit handlers, toolbar |
 | 11 | Clean up inline styles in HTML & JS | L (big but simple) | `index.html`, `css/`, most of `js/` |
 | 12 | Better edge detection on varied backgrounds | XL (research) | `edge-refine.js`, `cv-detector.js` |
+| 13 | ✅ Crisp thin overlay lines in the zoom window | S | `renderer.js` |
 
 ### Shared notes for items that touch export or settings
 - **Export size and warp code is duplicated** in `js/cards/export.js` (L41–58) and `js/cards/batch-export.js` (L319–337). Items 3, 5, 6, 7 and 8 all change it. When the first of them is done, extract one shared helper (e.g. `prepareCardExport(pts, opts) → { pts, outW, outH }` in a new `js/cards/export-utils.js`) and use it from both files, so later items change one place only.
@@ -370,3 +371,29 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 3. **White-on-white shadow handling.** On a white scanner bed with white-bordered cards, only a thin shadow line along the edge separates card from background (two close, opposite gradients). Detect this narrow dark dip and take the correct side of the shadow as the card edge.
 4. **Automatic background color estimation (if steps 2–3 aren't enough).** Estimate the local background color and spread from an outer ring around each AI quad (or a border strip of the whole image for the `cv-detector.js` foreground mask), with a fallback when the background is too uneven.
 5. **Eyedropper tool (only if needed).** Manual background picker (e.g. 7×7 median patch + "Reset to Auto"), only if real scans show cases where the automatic handling fails.
+
+---
+
+## 13. Crisp thin overlay lines in the zoom window
+
+**Difficulty:** S (localized to `js/cards/renderer.js`)
+**Status:** done
+
+### Context
+- Both `updateZoomWindowFreeform` (`renderer.js` L434) and `updateZoomWindowRect` (`renderer.js` L516) copy pixels from `dom.canvas`, which already has the main-canvas overlays baked in.
+- Main-canvas overlays are scaled by `getRenderScale()` (`canvas.width / canvas.clientWidth`, often 3–6× on high-DPI scans) so they stay readable when zoomed out. When `zoomCanvas` copies that region — even at `1x`, and worse at `2x`–`4x` — the card edge lines (`1.5 * scale`), corner rings (`3 * scale`), card numbers and angle badges (`90.16°`) appear huge and obscure the actual card corner.
+
+### Tasks
+1. **Draw the clean image in the zoom window.** In `updateZoomWindowFreeform` and `updateZoomWindowRect`, draw the cropped area from `dom.sourceCanvas` instead of `dom.canvas` (adjusting `sx`/`sy` for canvas padding `pad.x`/`pad.y` and handling crops that extend outside image bounds cleanly).
+2. **Render crisp 1px vector overlays on `dom.zoomCtx`.** Transform the relevant card corners/edges into zoom-canvas coordinates (`(x - srcOriginX) * zoomFactor`, `(y - srcOriginY) * zoomFactor`) and draw:
+   - Card edges with a thin fixed `lineWidth` (e.g. `1px`), using the user's selected line color and opacity (or rect-mode stroke color).
+   - Corner marker as a thin `1px` crosshair (and optional thin/subtle ring) that leaves the exact corner pixel visible.
+   - Omit oversized card numbers and dimension/angle labels from the zoom window so they don't cover the corner.
+3. **Rect mode:** clip each quadrant before drawing its card edges so lines from one quadrant don't bleed into neighboring quadrants.
+
+### UX
+- No new setting needed: the zoom window always shows sharp 1px guide lines and an unobstructed view of the card edge at every zoom level (`1x`, `2x`, `4x`, etc.).
+
+### Verification
+- Open a high-DPI scan (e.g. 600 DPI) in both Freeform and Rect modes and inspect the zoom window at `1x`, `2x`, and `4x`.
+- Confirm the card border and corner crosshair stay 1px thin, align exactly with the main canvas coordinates (including with non-zero canvas padding and near image edges), and no blown-up labels obscure the corner.

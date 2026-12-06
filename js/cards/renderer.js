@@ -366,7 +366,34 @@ export function updateZoomWindow() {
     }
 }
 
-// -- Freeform zoom (unchanged logic) ----------------------------------------
+// -- Shared zoom helper -----------------------------------------------------
+
+/**
+ * Draws a cropped region of dom.sourceCanvas into the destination rect of ctx,
+ * safely clamping when the requested source rect extends outside the image.
+ */
+function drawSourceCrop(ctx, imgX, imgY, srcW, srcH, dx, dy, dw, dh) {
+    const imgW = dom.sourceCanvas.width;
+    const imgH = dom.sourceCanvas.height;
+    const clipX0 = Math.max(0, imgX);
+    const clipY0 = Math.max(0, imgY);
+    const clipX1 = Math.min(imgW, imgX + srcW);
+    const clipY1 = Math.min(imgH, imgY + srcH);
+    if (clipX1 <= clipX0 || clipY1 <= clipY0) return;
+
+    const scaleX = dw / srcW;
+    const scaleY = dh / srcH;
+    ctx.drawImage(
+        dom.sourceCanvas,
+        clipX0, clipY0, clipX1 - clipX0, clipY1 - clipY0,
+        dx + (clipX0 - imgX) * scaleX,
+        dy + (clipY0 - imgY) * scaleY,
+        (clipX1 - clipX0) * scaleX,
+        (clipY1 - clipY0) * scaleY
+    );
+}
+
+// -- Freeform zoom ----------------------------------------------------------
 
 function updateZoomWindowFreeform() {
     if (!state.selectedPoint) {
@@ -424,16 +451,68 @@ function updateZoomWindowFreeform() {
         crosshairY = avgDy >= 0 ? margin : zoomHeight - margin;
     }
 
-    const pad = getPadding();
-    const sx = Math.round(state.selectedPoint.x + pad.x - (crosshairX / zoomFactor));
-    const sy = Math.round(state.selectedPoint.y + pad.y - (crosshairY / zoomFactor));
+    const imgX = Math.round(state.selectedPoint.x - (crosshairX / zoomFactor));
+    const imgY = Math.round(state.selectedPoint.y - (crosshairY / zoomFactor));
 
-    dom.zoomCtx.fillStyle = '#f8f9fa';
-    dom.zoomCtx.fillRect(0, 0, zoomWidth, zoomHeight);
-    dom.zoomCtx.imageSmoothingEnabled = false;
-    dom.zoomCtx.drawImage(dom.canvas, sx, sy, sourceSizeW, sourceSizeH, 0, 0, zoomWidth, zoomHeight);
+    const zCtx = dom.zoomCtx;
+    zCtx.fillStyle = '#f8f9fa';
+    zCtx.fillRect(0, 0, zoomWidth, zoomHeight);
+    zCtx.imageSmoothingEnabled = false;
+    drawSourceCrop(zCtx, imgX, imgY, sourceSizeW, sourceSizeH, 0, 0, zoomWidth, zoomHeight);
 
+    // Draw crisp 1px vector overlays directly in zoom-canvas coordinates
+    const colorRgb = hexToRgb(dom.lineColor.value);
+    const opacity = parseFloat(dom.lineOpacity.value);
+    const toZx = (x) => (x - imgX) * zoomFactor;
+    const toZy = (y) => (y - imgY) * zoomFactor;
 
+    zCtx.save();
+    for (let i = 0; i < state.detectedCards.length; i++) {
+        const card = state.detectedCards[i];
+        if (!card.length) continue;
+
+        zCtx.beginPath();
+        zCtx.moveTo(toZx(card[0].x), toZy(card[0].y));
+        for (let j = 1; j < card.length; j++) {
+            zCtx.lineTo(toZx(card[j].x), toZy(card[j].y));
+        }
+        zCtx.closePath();
+
+        zCtx.fillStyle = `rgba(${colorRgb.r}, ${colorRgb.g}, ${colorRgb.b}, ${opacity * 0.12})`;
+        zCtx.fill();
+        zCtx.strokeStyle = `rgba(${colorRgb.r}, ${colorRgb.g}, ${colorRgb.b}, ${opacity})`;
+        zCtx.lineWidth = 1;
+        zCtx.stroke();
+
+        for (let j = 0; j < card.length; j++) {
+            const pt = card[j];
+            const px = toZx(pt.x);
+            const py = toZy(pt.y);
+            if (px < -20 || px > zoomWidth + 20 || py < -20 || py > zoomHeight + 20) continue;
+
+            const isSelected = pt === state.selectedPoint;
+            const isHovered  = pt === state.hoveredPoint;
+            const color      = isSelected ? '#007bff' : isHovered ? 'orange' : 'red';
+            const radius     = isSelected ? 10 : 8;
+            const crossSize  = 6;
+
+            zCtx.beginPath();
+            zCtx.arc(px, py, radius, 0, 2 * Math.PI);
+            zCtx.strokeStyle = color;
+            zCtx.lineWidth = isSelected ? 1.5 : 1;
+            zCtx.stroke();
+
+            zCtx.beginPath();
+            zCtx.moveTo(px - crossSize, py);
+            zCtx.lineTo(px + crossSize, py);
+            zCtx.moveTo(px, py - crossSize);
+            zCtx.lineTo(px, py + crossSize);
+            zCtx.strokeStyle = color;
+            zCtx.lineWidth = 1;
+            zCtx.stroke();
+        }
+    }
+    zCtx.restore();
 }
 
 // -- Rect-mode zoom: 4-quadrant (one quadrant per corner) -------------------
@@ -469,8 +548,9 @@ function updateZoomWindowRect() {
     const qw = ZW / 2;
     const qh = ZH / 2;
 
-    dom.zoomCtx.fillStyle = '#f0f0f0';
-    dom.zoomCtx.fillRect(0, 0, ZW, ZH);
+    const zCtx = dom.zoomCtx;
+    zCtx.fillStyle = '#f0f0f0';
+    zCtx.fillRect(0, 0, ZW, ZH);
 
     const zf   = state.rectZoomLevel;
     const srcW = qw / zf;
@@ -502,28 +582,49 @@ function updateZoomWindowRect() {
         { cx: margin,        cy: qh - margin   },   // BL
     ];
 
-    dom.zoomCtx.imageSmoothingEnabled = false;
+    const allRectCorners = state.rectCards.map(c => getRectCardCorners(c));
+    zCtx.imageSmoothingEnabled = false;
 
     for (let i = 0; i < 4; i++) {
         const pt  = corners[i];
         const off = quadOffsets[i];
         const ch  = crosshairPositions[i];
 
-        const padOffset = getPadding();
-        const sx = Math.round(pt.x + padOffset.x - ch.cx / zf);
-        const sy = Math.round(pt.y + padOffset.y - ch.cy / zf);
+        const imgX = Math.round(pt.x - ch.cx / zf);
+        const imgY = Math.round(pt.y - ch.cy / zf);
 
-        dom.zoomCtx.drawImage(dom.canvas, sx, sy, srcW, srcH, off.dx, off.dy, qw, qh);
+        drawSourceCrop(zCtx, imgX, imgY, srcW, srcH, off.dx, off.dy, qw, qh);
 
+        // Draw crisp 1px card edges clipped to this quadrant
+        zCtx.save();
+        zCtx.beginPath();
+        zCtx.rect(off.dx, off.dy, qw, qh);
+        zCtx.clip();
 
+        for (let r = 0; r < allRectCorners.length; r++) {
+            const rc = allRectCorners[r];
+            const isSel = r === state.selectedRectCardIndex;
+            zCtx.beginPath();
+            zCtx.moveTo(off.dx + (rc[0].x - imgX) * zf, off.dy + (rc[0].y - imgY) * zf);
+            for (let j = 1; j < 4; j++) {
+                zCtx.lineTo(off.dx + (rc[j].x - imgX) * zf, off.dy + (rc[j].y - imgY) * zf);
+            }
+            zCtx.closePath();
+            zCtx.fillStyle = isSel ? 'rgba(0,123,255,0.08)' : 'rgba(180,0,0,0.04)';
+            zCtx.fill();
+            zCtx.strokeStyle = isSel ? '#007bff' : 'rgba(180,0,0,0.7)';
+            zCtx.lineWidth = 1;
+            zCtx.stroke();
+        }
+        zCtx.restore();
 
         // Corner label near the outer corner of each quadrant
         const labels = ['TL', 'TR', 'BR', 'BL'];
-        dom.zoomCtx.font         = 'bold 12px Arial';
-        dom.zoomCtx.fillStyle    = 'rgba(0,0,180,0.65)';
-        dom.zoomCtx.textAlign    = (i === 1 || i === 2) ? 'right' : 'left';
-        dom.zoomCtx.textBaseline = (i < 2) ? 'top' : 'bottom';
-        dom.zoomCtx.fillText(
+        zCtx.font         = 'bold 12px Arial';
+        zCtx.fillStyle    = 'rgba(0,0,180,0.65)';
+        zCtx.textAlign    = (i === 1 || i === 2) ? 'right' : 'left';
+        zCtx.textBaseline = (i < 2) ? 'top' : 'bottom';
+        zCtx.fillText(
             labels[i],
             (i === 1 || i === 2) ? off.dx + qw - 4 : off.dx + 4,
             (i < 2) ? off.dy + 4 : off.dy + qh - 4
