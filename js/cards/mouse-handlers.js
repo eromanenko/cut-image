@@ -204,6 +204,8 @@ function handleRectMouseMove(pos, e) {
 
 export function handleCanvasMouseDown(e) {
     if (!state.isImageLoaded) return;
+    // Only the primary button edits the canvas; right-click is handled by the context menu
+    if (e.button !== 0) return;
     dom.canvas.focus({ preventScroll: true });
 
     const pos = getMousePos(e);
