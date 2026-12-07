@@ -69,19 +69,14 @@ function loadImageFile(file) {
 // ---------------------------------------------------------------------------
 
 /**
- * Cut one card (defined by pts array) from srcCanvas.
- * Returns a Blob (PNG).
+ * Cut one card (defined by pts array) from srcCanvas using a shared warper.
+ * Returns a Blob (PNG or JPG).
  */
-async function cutCardToBlob(srcCanvas, pts, outW, outH, dpi, format = 'png', quality = 90) {
+async function cutCardToBlob(srcCanvas, warper, pts, outW, outH, dpi, format = 'png', quality = 90) {
     let tempCanvas;
 
     if (pts.length === 4) {
-        const warper = createWarper(srcCanvas);
-        try {
-            tempCanvas = warper.warp(pts, outW, outH);
-        } finally {
-            warper.dispose();
-        }
+        tempCanvas = warper.warp(pts, outW, outH);
     } else {
         tempCanvas = document.createElement('canvas');
         // Polygon clip (N-sided)
@@ -312,42 +307,48 @@ export async function runBatchExport(files, settings = {}) {
             const dpi = record.dpi || 300;
             const isRect = record.editMode === 'rect';
             const prefix = fileName.replace(/\.[^/.]+$/, ''); // strip extension
+            const hasQuad = isRect || cardList.some(pts => pts.length === 4);
+            const warper = hasQuad ? createWarper(srcCanvas) : null;
 
-            for (let i = 0; i < cardList.length; i++) {
-                let pts, outW, outH;
+            try {
+                for (let i = 0; i < cardList.length; i++) {
+                    let pts, outW, outH;
 
-                if (isRect) {
-                    pts = getRectCornersFromRecord(cardList[i], record.rectWidth, record.rectHeight, record.rectSkew || 0);
-                    outW = Math.round(record.rectWidth);
-                    outH = Math.round(record.rectHeight);
-                } else {
-                    pts = cardList[i];
-                    // Compute natural dimensions from the quad
-                    if (pts.length === 4) {
-                        const wA = Math.hypot(pts[2].x - pts[3].x, pts[2].y - pts[3].y);
-                        const wB = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-                        const hA = Math.hypot(pts[1].x - pts[2].x, pts[1].y - pts[2].y);
-                        const hB = Math.hypot(pts[0].x - pts[3].x, pts[0].y - pts[3].y);
-                        outW = Math.round(Math.max(wA, wB));
-                        outH = Math.round(Math.max(hA, hB));
+                    if (isRect) {
+                        pts = getRectCornersFromRecord(cardList[i], record.rectWidth, record.rectHeight, record.rectSkew || 0);
+                        outW = Math.round(record.rectWidth);
+                        outH = Math.round(record.rectHeight);
+                    } else {
+                        pts = cardList[i];
+                        // Compute natural dimensions from the quad
+                        if (pts.length === 4) {
+                            const wA = Math.hypot(pts[2].x - pts[3].x, pts[2].y - pts[3].y);
+                            const wB = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+                            const hA = Math.hypot(pts[1].x - pts[2].x, pts[1].y - pts[2].y);
+                            const hB = Math.hypot(pts[0].x - pts[3].x, pts[0].y - pts[3].y);
+                            outW = Math.round(Math.max(wA, wB));
+                            outH = Math.round(Math.max(hA, hB));
+                        }
+                        // For N-sided polygons outW/outH are computed inside cutCardToBlob
                     }
-                    // For N-sided polygons outW/outH are computed inside cutCardToBlob
-                }
 
-                const blob = await cutCardToBlob(srcCanvas, pts, outW, outH, dpi, format, quality);
-                const padIndex = String(i + 1).padStart(2, '0');
-                zip.file(`${prefix}-${padIndex}.${ext}`, blob);
-                currentZipSize += blob.size;
-                totalCards++;
+                    const blob = await cutCardToBlob(srcCanvas, warper, pts, outW, outH, dpi, format, quality);
+                    const padIndex = String(i + 1).padStart(2, '0');
+                    zip.file(`${prefix}-${padIndex}.${ext}`, blob);
+                    currentZipSize += blob.size;
+                    totalCards++;
 
-                if (currentZipSize >= MAX_ZIP_SIZE) {
-                    await downloadZip(zip, zipPart);
-                    zipPart++;
-                    zip = new JSZip();
-                    currentZipSize = 0;
-                    // Small delay to allow GC
-                    await new Promise(r => setTimeout(r, 500));
+                    if (currentZipSize >= MAX_ZIP_SIZE) {
+                        await downloadZip(zip, zipPart);
+                        zipPart++;
+                        zip = new JSZip();
+                        currentZipSize = 0;
+                        // Small delay to allow GC
+                        await new Promise(r => setTimeout(r, 500));
+                    }
                 }
+            } finally {
+                if (warper) warper.dispose();
             }
 
             processedFiles++;

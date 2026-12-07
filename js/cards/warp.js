@@ -1,5 +1,5 @@
 /**
- * Perspective warp helper with OpenCV fast path and pure-JS bilinear fallback.
+ * Perspective warp helper with OpenCV bicubic fast path and pure-JS bilinear fallback.
  * Keeps Card Extraction export working even when OpenCV.js fails to load.
  */
 
@@ -156,7 +156,7 @@ function warpCanvasJS(srcImageData, pts, outW, outH) {
 
 /**
  * Create a reusable perspective warper bound to srcCanvas.
- * Uses OpenCV when ready, otherwise falls back to pure-JS bilinear warping.
+ * Uses OpenCV bicubic warping when ready, otherwise falls back to pure-JS bilinear warping.
  * @param {HTMLCanvasElement} srcCanvas
  */
 export function createWarper(srcCanvas) {
@@ -184,7 +184,7 @@ export function createWarper(srcCanvas) {
                 const dst = new cv.Mat();
                 const dsize = new cv.Size(outW, outH);
                 try {
-                    cv.warpPerspective(srcMat, dst, M, dsize, cv.INTER_LINEAR, cv.BORDER_CONSTANT, new cv.Scalar(255, 255, 255, 255));
+                    cv.warpPerspective(srcMat, dst, M, dsize, cv.INTER_CUBIC, cv.BORDER_CONSTANT, new cv.Scalar(255, 255, 255, 255));
                     cv.imshow(tempCanvas, dst);
                 } finally {
                     srcTri.delete();

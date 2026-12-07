@@ -4,7 +4,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 
 | # | Item | Difficulty | Touches |
 |---|---|---|---|
-| 1 | Bicubic warp + one warper per image in batch export | XS | `warp.js`, `batch-export.js` |
+| 1 | ✅ Bicubic warp + one warper per image in batch export | XS | `warp.js`, `batch-export.js` |
 | 2 | ✅ Toggle dimension labels with `D` | S | `keyboard-handlers.js`, `renderer.js`, `ui.js`, `index.html` |
 | 3 | Normalize corner order (fix mirrored exports) | S | `utils.js`, `mouse-handlers.js`, `keyboard-handlers.js`, exports |
 | 4 | Faster manual quad drawing + snap to edges | S–M | `mouse-handlers.js`, `keyboard-handlers.js`, `renderer.js` |
@@ -28,7 +28,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 ## 1. Bicubic interpolation for perspective warp + one warper per image in batch export
 
 **Difficulty:** XS (two small, local changes)
-**Status:** planned (not started)
+**Status:** implemented 2026-12-07 (`cv.INTER_CUBIC` in `warp.js`, single warper per source image in `batch-export.js`; syntax-checked, browser check pending).
 **Reference code:** `C:\Projects\CardCrop\Card-crop\card_crop.py` (L579: `cv2.warpPerspective(..., flags=cv2.INTER_CUBIC)`)
 
 ### Context
