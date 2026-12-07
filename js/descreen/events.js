@@ -27,7 +27,12 @@ export function bindEvents() {
     });
     
     dom.filterMethod.addEventListener('change', (e) => {
-        e.currentTarget.closest('[data-method]').dataset.method = e.target.value;
+        const method = e.target.value;
+        e.currentTarget.closest('[data-method]').dataset.method = method;
+        const fftCard = document.getElementById('dsGuideFft');
+        const otherCard = document.getElementById('dsGuideOther');
+        if (fftCard) fftCard.classList.toggle('is-active', method === 'fft');
+        if (otherCard) otherCard.classList.toggle('is-active', method !== 'fft');
     });
     
     dom.compareCheckbox.addEventListener('change', (e) => {

@@ -295,6 +295,8 @@ export function applyModeUI(mode) {
     // Swap instruction text
     if (dom.instrFreeform) dom.instrFreeform.style.display = isRect ? 'none' : '';
     if (dom.instrRect) dom.instrRect.style.display = isRect ? '' : 'none';
+    if (dom.guideFreeform) dom.guideFreeform.classList.toggle('is-active', !isRect);
+    if (dom.guideRect) dom.guideRect.classList.toggle('is-active', isRect);
     if (dom.drawShapeBtn) dom.drawShapeBtn.style.display = isRect ? 'none' : '';
 }
 

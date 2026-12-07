@@ -9,7 +9,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 | 3 | ✅ Toggle dimension labels with `D` | S | `keyboard-handlers.js`, `renderer.js`, `ui.js`, `index.html` |
 | 4 | ✅ Normalize corner order (fix mirrored exports) | S | `utils.js`, `export-utils.js`, `mouse-handlers.js`, `keyboard-handlers.js`, exports |
 | 5 | ✅ Crisp thin overlay lines in the zoom window | S | `renderer.js` |
-| 6 | Add instructions below the canvas (Card Extractor & Grid Slicing) | S | `index.html`, `css/`, `js/cards/ui.js` |
+| 6 | ✅ Add instructions below the canvas (Card Extractor & Grid Slicing) | S | `index.html`, `css/`, `js/cards/ui.js`, `js/grid/ui.js` |
 | 7 | ✅ Card right-click context menu (save / set target size / delete) | S–M | `mouse-handlers.js`, `export.js`, `ui.js`, `css/`, `index.html` |
 | 8 | Faster manual quad drawing + snap to edges | S–M | `mouse-handlers.js`, `keyboard-handlers.js`, `renderer.js` |
 | 9 | Optional fill / square off rounded card corners on export | S–M | new `corner-fill.js`, exports, settings |
@@ -130,7 +130,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 ## 6. Add instructions below the canvas (Card Extractor & Grid Slicing)
 
 **Difficulty:** S
-**Status:** planned (not started)
+**Status:** implemented 2026-12-07 (below-canvas guide panels added for Card Extractor `#ceGuidePanel`, Grid Slicing `#gridGuidePanel`, and Descreen `#dsGuidePanel` with active-mode highlighting and zero inline styles; syntax-checked, browser check pending).
 
 ### Context
 - Currently instructions for **Card Extraction** (`#tab-cards`) and **Grid Slicing** (`#tab-grid`) are hidden inside the small hover `i` tooltip (`.info-tooltip`).

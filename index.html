@@ -147,7 +147,7 @@
     <header class="main-header">
         <div class="app-title-group">
             <h1 class="app-title">Image & PDF Slicer</h1>
-            <span class="app-version">v6.8.1</span>
+            <span class="app-version">v6.8.2</span>
         </div>
 
         <div class="tabs">
@@ -307,6 +307,133 @@
             <!-- Added tabindex="0" to allow the canvas to receive keyboard focus -->
             <canvas id="canvas" tabindex="0"></canvas>
         </div>
+
+        <section class="guide-panel" id="gridGuidePanel" aria-label="Grid Slicer instructions">
+            <h2 class="guide-title">How to Slice into a Grid</h2>
+
+            <div class="guide-section">
+                <h3 class="guide-section-label">1. Load Image or PDF</h3>
+                <ul class="guide-list">
+                    <li>
+                        <strong>Open a file:</strong> Click <strong>Open File</strong>
+                        <span class="guide-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z">
+                                </path>
+                            </svg>
+                        </span>
+                        or press <kbd class="guide-kbd">O</kbd> to load an image (JPG, PNG, TIFF) or a multi-page
+                        <strong>PDF</strong>.
+                    </li>
+                    <li>
+                        <strong>Set DPI (optional):</strong> Adjust <strong>DPI</strong> to match your scan or PDF
+                        resolution for accurate page rendering and mm filtering.
+                    </li>
+                </ul>
+            </div>
+
+            <div class="guide-section">
+                <h3 class="guide-section-label">2. Choose a Mode &amp; Place Cut Lines</h3>
+                <div class="guide-modes-grid">
+                    <div class="guide-mode-card is-active" id="gridGuideFree">
+                        <div class="guide-mode-head">
+                            <span class="guide-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                </svg>
+                            </span>
+                            <span>Free Mode</span>
+                        </div>
+                        <p class="guide-mode-desc">Place and adjust individual horizontal and vertical cut lines freely
+                            &mdash; best for custom layouts or sheets with cut marks.</p>
+                        <ol class="guide-list">
+                            <li>
+                                Press <kbd class="guide-kbd">A</kbd> (or click <strong>Auto-Detect</strong>) to find
+                                separator lines automatically, or add lines manually: <strong>Click</strong> adds a
+                                horizontal line, <kbd class="guide-kbd">Shift</kbd>+Click adds a vertical line.
+                            </li>
+                            <li>Hover over a line and hold <kbd class="guide-kbd">Shift</kbd> to <strong>drag</strong>
+                                it.</li>
+                            <li>
+                                Click a line to select it, then nudge with arrow keys (<kbd
+                                    class="guide-kbd">Shift</kbd>+Arrows moves 10 px), or press <kbd
+                                    class="guide-kbd">Delete</kbd> / <kbd class="guide-kbd">Backspace</kbd> to remove
+                                it.
+                            </li>
+                            <li>Click <strong>Reset Lines</strong> to clear all lines and start over.</li>
+                        </ol>
+                    </div>
+
+                    <div class="guide-mode-card" id="gridGuideGrid">
+                        <div class="guide-mode-head">
+                            <span class="guide-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="3" width="7" height="7"></rect>
+                                    <rect x="14" y="3" width="7" height="7"></rect>
+                                    <rect x="3" y="14" width="7" height="7"></rect>
+                                    <rect x="14" y="14" width="7" height="7"></rect>
+                                </svg>
+                            </span>
+                            <span>Grid Mode</span>
+                        </div>
+                        <p class="guide-mode-desc">Generate an evenly spaced grid automatically &mdash; best for uniform
+                            print-and-play PDFs and regular card sheets.</p>
+                        <ol class="guide-list">
+                            <li>Enter card <strong>W (px)</strong> and <strong>H (px)</strong> &mdash; or enter the
+                                number of <strong>Cards</strong> along <strong>X</strong> and <strong>Y</strong> to
+                                calculate card dimensions automatically.</li>
+                            <li>Set <strong>Gap</strong> (px) if there is spacing between cards.</li>
+                            <li>Leave <strong>Margin</strong> blank (<code>auto</code>) to center the grid
+                                automatically, or enter explicit left/top offsets in pixels.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <div class="guide-section">
+                <h3 class="guide-section-label">3. Export</h3>
+                <ul class="guide-list">
+                    <li>
+                        <strong>Download archive:</strong> Enter an optional filename prefix in <strong>Prefix</strong>,
+                        then press <kbd class="guide-kbd">S</kbd> (or click <strong>Download</strong>) to slice and save
+                        all pieces into a ZIP archive.
+                    </li>
+                </ul>
+            </div>
+
+            <div class="guide-section">
+                <h3 class="guide-section-label">Additional Features</h3>
+                <ul class="guide-features-grid">
+                    <li>
+                        <strong>Discard outer margins (Free mode):</strong> Enable <strong>Keep only inner slices
+                            (discard edges)</strong> to exclude outer page borders outside your outermost cut lines.
+                    </li>
+                    <li>
+                        <strong>Filter small fragments (Free mode):</strong> Set <strong>Min size (mm)</strong> to skip
+                        narrow strips or stray slivers from the archive.
+                    </li>
+                    <li>
+                        <strong>Multi-page PDFs:</strong> Preview any page with <strong>&larr; Previous</strong> /
+                        <strong>Next &rarr;</strong>, and keep <strong>All pages</strong> checked to apply the same cut
+                        layout across the entire PDF.
+                    </li>
+                    <li>
+                        <strong>Double-sided PDF pairing:</strong> With <strong>All pages</strong> checked on a
+                        multi-page PDF, pick <strong>Horizontal mirror</strong> (reverses columns on even/back pages) or
+                        <strong>Vertical mirror</strong> (reverses rows on even/back pages) to name front/back pairs
+                        <code>prefix1a</code> / <code>prefix1b</code> continuously across page pairs.
+                    </li>
+                    <li>
+                        <strong>Output format:</strong> Uses the <strong>PNG</strong> or <strong>JPG</strong> format and
+                        quality configured in Card Extraction Settings.
+                    </li>
+                </ul>
+            </div>
+        </section>
     </div>
 
     <!-- Tab: PDF Image Extractor -->
@@ -628,6 +755,200 @@
             <div class="filename-display" id="ceFileName"></div>
             <canvas id="ceCanvas" tabindex="0"></canvas>
         </div>
+
+        <section class="guide-panel" id="ceGuidePanel" aria-label="Card Extractor instructions">
+            <h2 class="guide-title">How to Extract Cards</h2>
+
+            <div class="guide-section">
+                <h3 class="guide-section-label">1. Load Scan</h3>
+                <ul class="guide-list">
+                    <li>
+                        <strong>Open a scan:</strong> Click <strong>Open File</strong>
+                        <span class="guide-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z">
+                                </path>
+                            </svg>
+                        </span>
+                        or press <kbd class="guide-kbd">O</kbd> to load an image (JPG, PNG, TIFF) or PDF.
+                    </li>
+                    <li>
+                        <strong>Expected card count (optional):</strong> Press <kbd class="guide-kbd">1</kbd>&ndash;<kbd
+                            class="guide-kbd">9</kbd>
+                        (<kbd class="guide-kbd">0</kbd> = Auto), or <kbd class="guide-kbd">Shift</kbd>+<kbd
+                            class="guide-kbd">A</kbd> /
+                        <kbd class="guide-kbd">Shift</kbd>+Click <strong>Auto-Detect</strong>, to tell the detector how
+                        many cards are on the sheet — helps warn you if a different number is found.
+                    </li>
+                </ul>
+            </div>
+
+            <div class="guide-section">
+                <h3 class="guide-section-label">2. Choose a Mode &amp; Align Cards</h3>
+                <div class="guide-modes-grid">
+                    <div class="guide-mode-card is-active" id="ceGuideFreeform">
+                        <div class="guide-mode-head">
+                            <span class="guide-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                </svg>
+                            </span>
+                            <span>Free Form</span>
+                        </div>
+                        <p class="guide-mode-desc">Each card has 4 independently adjustable corners &mdash; best for
+                            photos, perspective tilt, or uneven scans.</p>
+                        <ol class="guide-list">
+                            <li>
+                                <em>(Optional)</em> Open <strong>Settings</strong>
+                                <span class="guide-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                        stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="3"></circle>
+                                        <path
+                                            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
+                                        </path>
+                                    </svg>
+                                </span>
+                                and enter target card sizes in mm for more accurate detection.
+                            </li>
+                            <li>Press <kbd class="guide-kbd">A</kbd> (or click <strong>Auto-Detect</strong>) to detect
+                                cards.</li>
+                            <li>If a card is missed, click its center on the scan to place one manually.</li>
+                            <li>
+                                Drag corners with the mouse or move them with arrow keys (<kbd
+                                    class="guide-kbd">Shift</kbd>+Arrows moves an edge, <kbd
+                                    class="guide-kbd">Ctrl</kbd>+Arrows moves the whole card).
+                                Press <kbd class="guide-kbd">Tab</kbd> or <kbd class="guide-kbd">/</kbd> for the next
+                                corner, and <kbd class="guide-kbd">Enter</kbd> for the next card.
+                            </li>
+                        </ol>
+                    </div>
+
+                    <div class="guide-mode-card" id="ceGuideRect">
+                        <div class="guide-mode-head">
+                            <span class="guide-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                    stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                </svg>
+                            </span>
+                            <span>Rectangular</span>
+                        </div>
+                        <p class="guide-mode-desc">All cards share one fixed width, height, and skew &mdash; best for
+                            flat flatbed scans of identical cards.</p>
+                        <ol class="guide-list">
+                            <li>Enter the card <strong>Width</strong> and <strong>Height</strong> in pixels (or use the
+                                calculator button).</li>
+                            <li>Press <kbd class="guide-kbd">A</kbd> (or click <strong>Auto-Detect</strong>) to find
+                                cards, or click empty canvas to add one.</li>
+                            <li>Move the selected card by dragging with the mouse or pressing arrow keys (<kbd
+                                    class="guide-kbd">Ctrl</kbd>+Arrows for 10 px steps).</li>
+                            <li>Rotate with <kbd class="guide-kbd">/</kbd> (CW) or <kbd
+                                    class="guide-kbd">Shift</kbd>+<kbd class="guide-kbd">/</kbd> (CCW).</li>
+                            <li>If cards have scanner slant/distortion, enter a <strong>Skew (px)</strong> value to
+                                straighten them.</li>
+                            <li>Press <kbd class="guide-kbd">Enter</kbd> (or <kbd class="guide-kbd">Shift</kbd>+<kbd
+                                    class="guide-kbd">Enter</kbd>) to jump to the next card.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <div class="guide-section">
+                <h3 class="guide-section-label">3. Export</h3>
+                <ul class="guide-list">
+                    <li>
+                        <strong>Save cut cards:</strong> Set an optional filename prefix in the <strong>Prefix</strong>
+                        field, then press <kbd class="guide-kbd">S</kbd> (or click <strong>Download</strong>) to save
+                        all selected cards in a ZIP archive.
+                        <em>(Right-click any card to save just that card without a ZIP, use its size as the target size,
+                            or delete it.)</em>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="guide-section">
+                <h3 class="guide-section-label">Additional Features</h3>
+                <ul class="guide-features-grid">
+                    <li>
+                        <strong>Save, load &amp; merge coordinates:</strong> Export layouts to <code>.ini</code>
+                        <span class="guide-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                                <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                                <polyline points="7 3 7 8 15 8"></polyline>
+                            </svg>
+                        </span>,
+                        view saved layouts or run <strong>Batch Export</strong>
+                        <span class="guide-icon" aria-hidden="true"><span class="guide-icon-count">0</span></span>,
+                        and load or merge <code>.ini</code> files
+                        <span class="guide-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                        </span>.
+                    </li>
+                    <li>
+                        <strong>Detection engine:</strong> Switch between <strong>AI (YOLOv8)</strong>, <strong>Classic
+                            (OpenCV)</strong>, and <strong>Hough Transform</strong> in <strong>Settings</strong>
+                        <span class="guide-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="3"></circle>
+                                <path
+                                    d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
+                                </path>
+                            </svg>
+                        </span>.
+                    </li>
+                    <li>
+                        <strong>Canvas padding:</strong> Add X/Y padding in <strong>Settings</strong> when a card
+                        extends past the scan border.
+                    </li>
+                    <li>
+                        <strong>Non-rectangular cards:</strong> Click <strong>Draw Shape</strong>
+                        <span class="guide-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M5 14L8.5 7L15 8L19 16L12 21Z" stroke-dasharray="3 3"></path>
+                                <circle cx="5" cy="14" r="1.5" fill="currentColor"></circle>
+                                <circle cx="8.5" cy="7" r="1.5" fill="currentColor"></circle>
+                                <circle cx="15" cy="8" r="1.5" fill="currentColor"></circle>
+                                <circle cx="19" cy="16" r="1.5" fill="currentColor"></circle>
+                                <circle cx="12" cy="21" r="1.5" fill="currentColor"></circle>
+                            </svg>
+                        </span>
+                        (Free Form mode) to trace custom polygons (<kbd class="guide-kbd">Ctrl</kbd>+<kbd
+                            class="guide-kbd">Z</kbd> removes last point, <kbd class="guide-kbd">Enter</kbd> closes,
+                        <kbd class="guide-kbd">Esc</kbd> cancels).
+                    </li>
+                    <li>
+                        <strong>View helpers:</strong> Toggle the <strong>Zoom Window</strong> (<kbd
+                            class="guide-kbd">Z</kbd>, adjust with <kbd class="guide-kbd">+</kbd>/<kbd
+                            class="guide-kbd">-</kbd>), <strong>Minimap</strong> (<kbd class="guide-kbd">M</kbd>), and
+                        <strong>Card Dimensions</strong> (<kbd class="guide-kbd">D</kbd>) via shortcuts or Settings.
+                    </li>
+                    <li>
+                        <strong>Output format &amp; card names:</strong> Choose <strong>PNG</strong> or
+                        <strong>JPG</strong> (with quality) in <strong>Settings</strong>, and customize exported card
+                        filenames using the <strong>Prefix</strong> input.
+                    </li>
+                    <li>
+                        <strong>Undo / Redo:</strong> Step back or forward through card edits with <kbd
+                            class="guide-kbd">Ctrl</kbd>+<kbd class="guide-kbd">Z</kbd> / <kbd
+                            class="guide-kbd">Ctrl</kbd>+<kbd class="guide-kbd">Y</kbd> (or the toolbar undo/redo
+                        buttons).
+                    </li>
+                </ul>
+            </div>
+        </section>
     </div>
 
     <!-- Tab 3: Descreen -->
@@ -734,6 +1055,85 @@
             <div class="filename-display" id="dsFileName"></div>
             <canvas id="dsCanvas" class="full-canvas"></canvas>
         </div>
+
+        <section class="guide-panel" id="dsGuidePanel" aria-label="Descreen instructions">
+            <h2 class="guide-title">How to Remove Moir&eacute; Patterns (Descreen)</h2>
+
+            <div class="guide-section">
+                <h3 class="guide-section-label">1. Load Scan</h3>
+                <ul class="guide-list">
+                    <li>
+                        <strong>Open an image:</strong> Click <strong>Open File</strong>
+                        <span class="guide-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z">
+                                </path>
+                            </svg>
+                        </span>
+                        to load a scanned image (JPG, PNG, TIFF).
+                    </li>
+                    <li>
+                        <strong>Set DPI (optional):</strong> Adjust <strong>DPI</strong> to match your scan resolution
+                        (sizes the 2&times;2 cm live preview crop and embeds DPI into the exported PNG).
+                    </li>
+                </ul>
+            </div>
+
+            <div class="guide-section">
+                <h3 class="guide-section-label">2. Choose a Filter &amp; Tune Parameters</h3>
+                <div class="guide-modes-grid">
+                    <div class="guide-mode-card is-active" id="dsGuideFft">
+                        <div class="guide-mode-head">
+                            <span>FFT Descreen (Recommended)</span>
+                        </div>
+                        <p class="guide-mode-desc">Removes halftone dot grids and scan moir&eacute; in the frequency
+                            domain without blurring sharp text or line art.</p>
+                        <ol class="guide-list">
+                            <li>Click <strong>Tune Parameters</strong> to test settings on a fast live preview
+                                (~2&times;2 cm). Drag the preview to pan over text or halftone shading.</li>
+                            <li>Adjust <strong>Peak Threshold</strong> (lower values detect more moir&eacute; peaks;
+                                higher values are gentler) and <strong>Notch Radius</strong> (increase to remove wider
+                                interference patterns).</li>
+                            <li>Confirm in the tune dialog (<kbd class="guide-kbd">Enter</kbd> to apply, <kbd
+                                    class="guide-kbd">Esc</kbd> to cancel), then click <strong>Apply Filter</strong> to
+                                process the full image.</li>
+                        </ol>
+                    </div>
+
+                    <div class="guide-mode-card" id="dsGuideOther">
+                        <div class="guide-mode-head">
+                            <span>Classic Filters (Bilateral, Gaussian, Median)</span>
+                        </div>
+                        <p class="guide-mode-desc">Spatial smoothing alternatives for basic noise reduction or softer
+                            descreening.</p>
+                        <ol class="guide-list">
+                            <li><strong>Bilateral Filter:</strong> Smooths flat areas while preserving edges
+                                (<em>Diameter</em>, <em>SigmaColor</em>, <em>SigmaSpace</em>).</li>
+                            <li><strong>Gaussian Blur + Unsharp:</strong> Blurs halftone texture (<em>Blur (k)</em>) and
+                                restores crispness (<em>Amount</em>).</li>
+                            <li><strong>Median Blur:</strong> Replaces pixels with the neighborhood median
+                                (<em>Kernel</em>) &mdash; helpful for coarse halftone speckles.</li>
+                            <li>Preview any method in <strong>Tune Parameters</strong> before clicking <strong>Apply
+                                    Filter</strong>.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <div class="guide-section">
+                <h3 class="guide-section-label">3. Compare &amp; Export</h3>
+                <ul class="guide-list">
+                    <li><strong>Compare before/after:</strong> Toggle <strong>Compare (Original)</strong> to inspect the
+                        original scan versus the filtered result.</li>
+                    <li><strong>Undo &amp; multi-pass:</strong> Click <strong>Undo</strong> to revert the last applied
+                        filter (multiple passes can be stacked and undone step by step).</li>
+                    <li><strong>Save result:</strong> Click <strong>Download Image</strong> to export
+                        <code>&lt;filename&gt;_descreened.png</code> with the selected <strong>DPI</strong> embedded.
+                    </li>
+                </ul>
+            </div>
+        </section>
     </div>
 
     <!-- INI Stats Modal -->

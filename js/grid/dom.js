@@ -30,6 +30,8 @@ export function initDom() {
     dom.gridGridMode = document.getElementById("gridGridMode");
     dom.gridFreeControls = document.getElementById("gridFreeControls");
     dom.gridGridControls = document.getElementById("gridGridControls");
+    dom.gridGuideFree = document.getElementById("gridGuideFree");
+    dom.gridGuideGrid = document.getElementById("gridGuideGrid");
 
     // Grid mode inputs
     dom.gridCardW = document.getElementById("gridCardW");

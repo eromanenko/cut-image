@@ -57,6 +57,8 @@ export function switchGridMode(mode) {
     const isFree = mode === 'free';
     dom.gridFreeMode.classList.toggle('active', isFree);
     dom.gridGridMode.classList.toggle('active', !isFree);
+    if (dom.gridGuideFree) dom.gridGuideFree.classList.toggle('is-active', isFree);
+    if (dom.gridGuideGrid) dom.gridGuideGrid.classList.toggle('is-active', !isFree);
     dom.gridFreeControls.style.display = isFree ? '' : 'none';
     dom.gridGridControls.style.display = isFree ? 'none' : '';
 

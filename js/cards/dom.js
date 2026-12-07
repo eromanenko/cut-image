@@ -62,9 +62,11 @@ dom.dimensionsCheckbox = document.getElementById("ceDimensionsCheckbox");
     dom.freeformStylingRow = document.getElementById("ceFreeformStylingRow");
     dom.freeformDimensionsRow = document.getElementById("ceFreeformDimensionsRow");
 
-    // Mode-specific instruction spans
+    // Mode-specific instruction spans & guide cards
     dom.instrFreeform = document.getElementById("ceInstrFreeform");
     dom.instrRect     = document.getElementById("ceInstrRect");
+    dom.guideFreeform = document.getElementById("ceGuideFreeform");
+    dom.guideRect     = document.getElementById("ceGuideRect");
 
     // Calculator
     dom.calcBtnFreeform = document.getElementById("ceFreeformCalcBtn");
