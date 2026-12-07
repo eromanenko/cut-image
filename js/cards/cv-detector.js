@@ -5,6 +5,7 @@ import { redraw } from './renderer.js';
 import { updateButtonStates, scrollToCorner } from './ui.js';
 import { fitRectCardToDetected } from './rect-mode.js';
 import { showAlert, showConfirm } from '../dialogs.js';
+import { captureSnapshot, snapshotsEqual, pushSnapshot } from './history.js';
 
 export async function detectCards() {
     let src = cv.imread(dom.sourceCanvas);
@@ -228,6 +229,9 @@ export async function handleAutoDetect(e) {
     dom.processButton.disabled    = true;
     dom.processButton.textContent = "Processing...";
 
+    const modeBefore = state.editMode;
+    const beforeSnap = captureSnapshot(modeBefore);
+
     setTimeout(async () => {
         try {
             if (state.detectionEngine === 'ai') {
@@ -252,6 +256,11 @@ export async function handleAutoDetect(e) {
             } else {
                 await detectCards();
                 state.userEditedCoords = false;
+            }
+
+            const afterSnap = captureSnapshot(modeBefore);
+            if (!snapshotsEqual(beforeSnap, afterSnap, modeBefore)) {
+                pushSnapshot(beforeSnap, 'auto-detect', modeBefore);
             }
         } catch (err) {
             console.error("Processing Error:", err);

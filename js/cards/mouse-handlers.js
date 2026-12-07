@@ -7,6 +7,10 @@ import { showAlert } from '../dialogs.js';
 import { startAutoScroll, stopAutoScroll, updateAutoScrollMousePos } from './auto-scroll.js';
 import { saveCurrentToDatabase } from './ini-handler.js';
 import { updateButtonStates } from './ui.js';
+import { captureSnapshot, recordStep, recordMoveStep, closeOpenStep } from './history.js';
+
+let pendingDrag = null; // { snapshot, stepKey, label, committed }
+let isAddingCardDrag = false;
 
 function createFreeformCardAt(cx, cy) {
     const dpi  = parseFloat(dom.dpiInput.value) || 300;
@@ -56,6 +60,7 @@ function handleFreeformMouseDown(pos) {
             // If clicked near the first point, close the polygon
             if (dist < 20) {
                 if (state.draftPolygon.length >= 3) {
+                    recordStep('draw card', 'freeform');
                     state.detectedCards.push([...state.draftPolygon]);
                     saveCurrentToDatabase();
                     updateButtonStates();
@@ -75,18 +80,44 @@ function handleFreeformMouseDown(pos) {
     const hitPoint = findPointNear(pos.x, pos.y);
 
     if (hitPoint) {
+        const cardIdx = state.detectedCards.findIndex(c => c.includes(hitPoint));
+        const cornerIdx = cardIdx !== -1 ? state.detectedCards[cardIdx].indexOf(hitPoint) : 0;
+        const os = state.history.openStep;
+        if (!os || os.mode !== 'freeform' || os.kind !== 'corner' || os.cardIdx !== cardIdx || os.cornerIdx !== cornerIdx) {
+            closeOpenStep();
+        }
         state.selectedPoint   = hitPoint;
         state.isDraggingPoint = true;
         state.draggedPoint    = hitPoint;
+        isAddingCardDrag = false;
+        pendingDrag = {
+            snapshot: captureSnapshot('freeform'),
+            stepKey: { mode: 'freeform', kind: 'corner', cardIdx, cornerIdx },
+            label: 'move corner',
+            committed: false,
+        };
     } else {
         const hitCard = findCardContaining(pos.x, pos.y);
         if (hitCard) {
+            const cardIdx = state.detectedCards.indexOf(hitCard);
+            const os = state.history.openStep;
+            if (!os || os.mode !== 'freeform' || os.kind !== 'card' || os.cardIdx !== cardIdx) {
+                closeOpenStep();
+            }
             state.isDraggingCard = true;
             state.draggedCard    = hitCard;
             state.dragStartX     = pos.x;
             state.dragStartY     = pos.y;
             state.selectedPoint  = hitCard[0];
+            isAddingCardDrag = false;
+            pendingDrag = {
+                snapshot: captureSnapshot('freeform'),
+                stepKey: { mode: 'freeform', kind: 'card', cardIdx },
+                label: 'move card',
+                committed: false,
+            };
         } else {
+            recordStep('add card', 'freeform');
             const newCard = createFreeformCardAt(pos.x, pos.y);
             state.detectedCards.push(newCard);
             state.selectedPoint  = newCard[0];
@@ -94,6 +125,8 @@ function handleFreeformMouseDown(pos) {
             state.draggedCard    = newCard;
             state.dragStartX     = pos.x;
             state.dragStartY     = pos.y;
+            isAddingCardDrag = true;
+            pendingDrag = null;
         }
     }
 }
@@ -110,8 +143,16 @@ function handleFreeformMouseMove(pos, e) {
         const pad = getPadding();
         const imgW = dom.sourceCanvas.width;
         const imgH = dom.sourceCanvas.height;
-        state.draggedPoint.x = Math.max(-pad.x, Math.min(imgW + pad.x, pos.x));
-        state.draggedPoint.y = Math.max(-pad.y, Math.min(imgH + pad.y, pos.y));
+        const nextX = Math.max(-pad.x, Math.min(imgW + pad.x, pos.x));
+        const nextY = Math.max(-pad.y, Math.min(imgH + pad.y, pos.y));
+        if (nextX !== state.draggedPoint.x || nextY !== state.draggedPoint.y) {
+            if (pendingDrag && !pendingDrag.committed) {
+                recordMoveStep(pendingDrag.stepKey, pendingDrag.label, pendingDrag.snapshot);
+                pendingDrag.committed = true;
+            }
+            state.draggedPoint.x = nextX;
+            state.draggedPoint.y = nextY;
+        }
         dom.canvas.style.cursor = 'grabbing';
         startAutoScroll();
         redraw();
@@ -119,6 +160,10 @@ function handleFreeformMouseMove(pos, e) {
         updateAutoScrollMousePos(e.clientX, e.clientY);
         const dx = pos.x - state.dragStartX;
         const dy = pos.y - state.dragStartY;
+        if ((dx !== 0 || dy !== 0) && pendingDrag && !pendingDrag.committed && !isAddingCardDrag) {
+            recordMoveStep(pendingDrag.stepKey, pendingDrag.label, pendingDrag.snapshot);
+            pendingDrag.committed = true;
+        }
         for (const pt of state.draggedCard) {
             const pad = getPadding();
             const imgW = dom.sourceCanvas.width;
@@ -151,16 +196,28 @@ async function handleRectMouseDown(pos, e) {
     }
 
     if (hitIdx !== -1) {
+        const os = state.history.openStep;
+        if (!os || os.mode !== 'rect' || os.kind !== 'card' || os.cardIdx !== hitIdx) {
+            closeOpenStep();
+        }
         state.selectedRectCardIndex = hitIdx;
         state.isDraggingRectCard    = true;
         state.draggedRectCardIndex  = hitIdx;
         state.dragRectStartX        = pos.x;
         state.dragRectStartY        = pos.y;
+        isAddingCardDrag = false;
+        pendingDrag = {
+            snapshot: captureSnapshot('rect'),
+            stepKey: { mode: 'rect', kind: 'card', cardIdx: hitIdx },
+            label: 'move card',
+            committed: false,
+        };
     } else {
         if (state.rectWidth <= 0 || state.rectHeight <= 0) {
             await showAlert("Please set Width and Height (px) for Rectangle mode first.");
             return;
         }
+        recordStep('add card', 'rect');
         const angle = state.selectedRectCardIndex >= 0 && state.rectCards[state.selectedRectCardIndex] 
             ? state.rectCards[state.selectedRectCardIndex].angle 
             : 0;
@@ -171,6 +228,8 @@ async function handleRectMouseDown(pos, e) {
         state.draggedRectCardIndex = state.selectedRectCardIndex;
         state.dragRectStartX       = pos.x;
         state.dragRectStartY       = pos.y;
+        isAddingCardDrag = true;
+        pendingDrag = null;
     }
 }
 
@@ -181,6 +240,10 @@ function handleRectMouseMove(pos, e) {
         if (card) {
             const dx = pos.x - state.dragRectStartX;
             const dy = pos.y - state.dragRectStartY;
+            if ((dx !== 0 || dy !== 0) && pendingDrag && !pendingDrag.committed && !isAddingCardDrag) {
+                recordMoveStep(pendingDrag.stepKey, pendingDrag.label, pendingDrag.snapshot);
+                pendingDrag.committed = true;
+            }
             moveRectCard(card, dx, dy);
             state.dragRectStartX = pos.x;
             state.dragRectStartY = pos.y;
@@ -256,5 +319,11 @@ export function handleGlobalMouseUp() {
         coordsChanged = true;
         if (dom.canvas.matches(':hover')) dom.canvas.style.cursor = 'move';
     }
-    if (coordsChanged) saveCurrentToDatabase();
+    const actuallyChanged = isAddingCardDrag || (pendingDrag && pendingDrag.committed);
+    pendingDrag = null;
+    isAddingCardDrag = false;
+    if (coordsChanged && actuallyChanged) {
+        saveCurrentToDatabase();
+        updateButtonStates();
+    }
 }

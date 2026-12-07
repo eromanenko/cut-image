@@ -4,6 +4,8 @@ export function initDom() {
     dom.fileInput = document.getElementById("ceFileInput");
     dom.prefixInput = document.getElementById("cePrefixInput");
     dom.drawShapeBtn = document.getElementById("ceDrawShapeBtn");
+    dom.undoBtn = document.getElementById("ceUndoBtn");
+    dom.redoBtn = document.getElementById("ceRedoBtn");
     dom.processButton = document.getElementById("ceProcessButton");
     dom.downloadButton = document.getElementById("ceDownloadButton");
     dom.saveCoordsButton = document.getElementById("ceSaveCoordsButton");

@@ -16,6 +16,7 @@ import { handleGlobalKeyDown, handleGlobalKeyUp } from './keyboard-handlers.js';
 import { initCardContextMenu } from './context-menu.js';
 import { measureQuadMm } from './utils.js';
 import { handleCanvasMouseDown, handleCanvasMouseMove, handleGlobalMouseUp } from './mouse-handlers.js';
+import { undo, redo, captureSnapshot, snapshotsEqual, pushSnapshot } from './history.js';
 
 function syncRectDimensions() {
     const w = parseFloat(dom.rectWidthPx.value)  || 0;
@@ -39,6 +40,20 @@ export function bindEvents() {
             } else {
                 dom.drawShapeBtn.classList.remove('active');
             }
+            dom.canvas.focus({ preventScroll: true });
+        });
+    }
+
+    if (dom.undoBtn) {
+        dom.undoBtn.addEventListener('click', () => {
+            undo();
+            dom.canvas.focus({ preventScroll: true });
+        });
+    }
+
+    if (dom.redoBtn) {
+        dom.redoBtn.addEventListener('click', () => {
+            redo();
             dom.canvas.focus({ preventScroll: true });
         });
     }
@@ -80,7 +95,15 @@ export function bindEvents() {
             if (!file) return;
             const reader = new FileReader();
             reader.onload = (ev) => {
+                const beforeMode = state.editMode;
+                const beforeSnap = state.isImageLoaded ? captureSnapshot(beforeMode) : null;
                 parseIniToDatabase(ev.target.result);
+                if (beforeSnap && state.editMode === beforeMode) {
+                    const afterSnap = captureSnapshot(beforeMode);
+                    if (!snapshotsEqual(beforeSnap, afterSnap, beforeMode)) {
+                        pushSnapshot(beforeSnap, 'load layout', beforeMode);
+                    }
+                }
                 state.hasUnsavedChanges = false;
                 showIniStatsModal(state.coordsDatabase);
                 updateButtonStates();
@@ -109,7 +132,15 @@ export function bindEvents() {
             for (let i = 0; i < totalFiles; i++) {
                 const reader = new FileReader();
                 reader.onload = (ev) => {
+                    const beforeMode = state.editMode;
+                    const beforeSnap = state.isImageLoaded ? captureSnapshot(beforeMode) : null;
                     parseIniToDatabase(ev.target.result, true); // true = merge
+                    if (beforeSnap && state.editMode === beforeMode) {
+                        const afterSnap = captureSnapshot(beforeMode);
+                        if (!snapshotsEqual(beforeSnap, afterSnap, beforeMode)) {
+                            pushSnapshot(beforeSnap, 'load layout', beforeMode);
+                        }
+                    }
                     filesRead++;
                     if (filesRead === totalFiles) {
                         state.hasUnsavedChanges = false;

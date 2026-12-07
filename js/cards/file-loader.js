@@ -5,6 +5,7 @@ import { updateButtonStates } from './ui.js';
 import { extractTiffDpi, extractImageDpi } from '../grid/dpi.js';
 import { loadCurrentFromDatabase } from './ini-handler.js';
 import { showAlert } from '../dialogs.js';
+import { clearHistory } from './history.js';
 
 export async function renderPdfPageForPreview(pageNumber) {
     if (!state.pdfDoc) return;
@@ -34,6 +35,7 @@ export async function renderPdfPageForPreview(pageNumber) {
         state.isImageLoaded = true;
         dom.canvas.parentElement.style.display = 'inline-block';
         state.detectedCards = []; // clear previous detections on new page
+        clearHistory();
         
         const hasLoaded = loadCurrentFromDatabase();
         

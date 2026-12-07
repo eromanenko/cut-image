@@ -13,7 +13,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 | 7 | Optional fixed physical output size (mm @ DPI) | M | exports, settings, `renderer.js` |
 | 8 | Optional lighting normalization for photos | M | new `lighting.js`, exports, settings |
 | 9 | ✅ Use target card sizes in AI detection | M–L | `ml-detector.js`, `edge-refine.js`, `hough-detector.js` |
-| 10 | Undo / Redo for user edits | L | state, all edit handlers, toolbar |
+| 10 | ✅ Undo / Redo for user edits | L | state, all edit handlers, toolbar |
 | 11 | Clean up inline styles in HTML & JS | L (big but simple) | `index.html`, `css/`, most of `js/` |
 | 12 | Better edge detection on varied backgrounds | XL (research) | `edge-refine.js`, `cv-detector.js` |
 | 13 | ✅ Crisp thin overlay lines in the zoom window | S | `renderer.js` |
@@ -284,7 +284,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 ## 10. Undo / Redo for user edits
 
 **Difficulty:** L (touches every edit path; the "merge moves" rule needs care)
-**Status:** planned (not started). Requirements agreed on 2026-12-04.
+**Status:** implemented 2026-12-07 (`js/cards/history.js`, toolbar Undo/Redo buttons, `Ctrl+Z` / `Ctrl+Y` / `Ctrl+Shift+Z`, polygon draft undo, per-mode stacks, move merging, telemetry flag restore; syntax-checked and Node unit-tested, browser check pending). Requirements agreed on 2026-12-04.
 
 ### Agreed requirements
 1. **Lifetime:** history lives only while the current image stays open. Loading another image (or reloading the page) clears it. Not persisted.

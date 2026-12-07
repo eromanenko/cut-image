@@ -3,11 +3,13 @@ import { saveCurrentToDatabase } from './ini-handler.js';
 import { updateButtonStates, applyModeUI } from './ui.js';
 import { redraw } from './renderer.js';
 import { showConfirm } from '../dialogs.js';
+import { recordStep, closeOpenStep } from './history.js';
 
 export async function deleteSelectedCard() {
     if (!state.selectedPoint) return;
     const index = state.detectedCards.findIndex(card => card.includes(state.selectedPoint));
     if (index !== -1) {
+        recordStep('delete card', 'freeform');
         state.detectedCards.splice(index, 1);
         if (state.detectedCards.length > 0) {
             const nextIndex = Math.min(index, state.detectedCards.length - 1);
@@ -23,6 +25,7 @@ export async function deleteSelectedCard() {
 
 export async function deleteSelectedRectCard() {
     if (state.selectedRectCardIndex === -1) return;
+    recordStep('delete card', 'rect');
     state.rectCards.splice(state.selectedRectCardIndex, 1);
     state.selectedRectCardIndex = state.rectCards.length > 0
         ? Math.min(state.selectedRectCardIndex, state.rectCards.length - 1)
@@ -50,6 +53,7 @@ export async function switchMode(newMode) {
     state.selectedPoint = null;
     state.selectedRectCardIndex = -1;
     state.editMode = newMode;
+    closeOpenStep();
 
     saveCurrentToDatabase();
     applyModeUI(newMode);

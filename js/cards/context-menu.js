@@ -7,6 +7,7 @@ import { updateButtonStates, updateSettingsSummary, saveSettingsToStorage } from
 import { exportSingleCard, getCardFileName, getExportExt } from './export.js';
 import { deleteSelectedCard, deleteSelectedRectCard } from './card-operations.js';
 import { showToast } from '../dialogs.js';
+import { closeOpenStep } from './history.js';
 
 let menuEl = null;
 
@@ -119,6 +120,7 @@ export function handleCanvasContextMenu(e) {
         state.selectedPoint = card[0];
     }
 
+    closeOpenStep();
     updateButtonStates();
     redraw();
     openMenu(e.clientX, e.clientY, index, isRect);

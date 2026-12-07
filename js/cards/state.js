@@ -62,6 +62,15 @@ export const state = {
     detectionEngine: 'cv', // 'ai', 'cv', or 'hough'
 
     expectedCardCount: null, // null means "Auto", otherwise an integer
+
+    // -----------------------------------------------------------------------
+    // Undo / Redo History (in-memory only, per mode, cleared on image load)
+    // -----------------------------------------------------------------------
+    history: {
+        freeform: { undo: [], redo: [] },
+        rect: { undo: [], redo: [] },
+        openStep: null,
+    },
 };
 
 export function resetState() {
@@ -94,4 +103,10 @@ export function resetState() {
     state.dragRectStartX = 0;
     state.dragRectStartY = 0;
     state.hoveredRectCardIndex = -1;
+
+    state.history = {
+        freeform: { undo: [], redo: [] },
+        rect: { undo: [], redo: [] },
+        openStep: null,
+    };
 }

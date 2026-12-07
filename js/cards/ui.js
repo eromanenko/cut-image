@@ -16,6 +16,24 @@ export function updateButtonStates() {
         dom.drawShapeBtn.disabled = !state.isImageLoaded;
     }
 
+    if (dom.undoBtn || dom.redoBtn) {
+        const bucket = state.history && state.history[state.editMode];
+        const undoStack = bucket ? bucket.undo : [];
+        const redoStack = bucket ? bucket.redo : [];
+        if (dom.undoBtn) {
+            const canUndo = state.isImageLoaded && undoStack.length > 0;
+            dom.undoBtn.disabled = !canUndo;
+            const lastUndo = canUndo ? undoStack[undoStack.length - 1] : null;
+            dom.undoBtn.title = lastUndo ? `Undo: ${lastUndo.label} (Ctrl+Z)` : 'Undo (Ctrl+Z)';
+        }
+        if (dom.redoBtn) {
+            const canRedo = state.isImageLoaded && redoStack.length > 0;
+            dom.redoBtn.disabled = !canRedo;
+            const lastRedo = canRedo ? redoStack[redoStack.length - 1] : null;
+            dom.redoBtn.title = lastRedo ? `Redo: ${lastRedo.label} (Ctrl+Y)` : 'Redo (Ctrl+Y)';
+        }
+    }
+
     if (dom.viewCoordsCount) {
         let fileCount = 0;
         if (state.coordsDatabase) {
@@ -456,7 +474,11 @@ export async function showIniStatsModal(db) {
                     }
                 }
 
-                state.editMode = record.editMode || 'freeform';
+                const targetMode = record.editMode || 'freeform';
+                const historyMod = await import('./history.js');
+                const beforeSnap = state.editMode === targetMode ? historyMod.captureSnapshot(targetMode) : null;
+
+                state.editMode = targetMode;
                 if (record.dpi && dom.dpiInput) dom.dpiInput.value = record.dpi;
 
                 if (state.editMode === 'freeform') {
@@ -468,6 +490,15 @@ export async function showIniStatsModal(db) {
                     state.rectHeight = record.rectHeight || 0;
                     state.rectSkew = record.rectSkew || 0;
                     state.detectedCards = [];
+                }
+
+                if (beforeSnap) {
+                    const afterSnap = historyMod.captureSnapshot(targetMode);
+                    if (!historyMod.snapshotsEqual(beforeSnap, afterSnap, targetMode)) {
+                        historyMod.pushSnapshot(beforeSnap, 'load layout', targetMode);
+                    }
+                } else {
+                    historyMod.closeOpenStep();
                 }
 
                 if (dom.freeformModeBtn && dom.rectModeBtn) {

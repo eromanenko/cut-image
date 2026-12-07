@@ -147,7 +147,7 @@
     <header class="main-header">
         <div class="app-title-group">
             <h1 class="app-title">Image & PDF Slicer</h1>
-            <span class="app-version">v6.7.2</span>
+            <span class="app-version">v6.8.0</span>
         </div>
 
         <div class="tabs">
@@ -474,6 +474,22 @@
                     </svg>
                 </button>
 
+                <button id="ceUndoBtn" class="icon-btn" disabled title="Undo (Ctrl+Z)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <polyline points="9 14 4 9 9 4"></polyline>
+                        <path d="M20 20v-7a4 4 0 0 0-4-4H4"></path>
+                    </svg>
+                </button>
+
+                <button id="ceRedoBtn" class="icon-btn" disabled title="Redo (Ctrl+Y)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <polyline points="15 14 20 9 15 4"></polyline>
+                        <path d="M4 20v-7a4 4 0 0 1 4-4h12"></path>
+                    </svg>
+                </button>
+
                 <button id="ceProcessButton" disabled
                     title="Auto-Detect Cards (A). Shift+A or Shift+Click to set card count">Auto-Detect</button>
 
@@ -514,7 +530,10 @@
                             <b>Instruction:</b> Upload a scanned image or PDF. <b>Click and drag</b> the red corners to
                             adjust borders, or drag the whole card from the center.<br><br>
                             <b>Draw Shape:</b> Click the <b>Lasso icon</b> to manually draw custom polygons. Click to
-                            add points, press <b>Enter</b> to close the shape, or <b>Esc</b> to cancel.<br><br>
+                            add points, <b>Ctrl+Z</b> to remove the last point, <b>Enter</b> to close the shape, or
+                            <b>Esc</b> to cancel.<br><br>
+                            <b>Undo / Redo:</b> <b>Ctrl+Z</b> undoes the last edit, <b>Ctrl+Y</b> or
+                            <b>Ctrl+Shift+Z</b> redoes it.<br><br>
                             <b>Right-click a card:</b> save just that card (no ZIP), use its size as the
                             main target size, or delete it.<br><br>
                             <b>Navigation:</b> <b>Tab</b> cycles through corners. <b>Enter</b> jumps between cards.
@@ -537,6 +556,7 @@
                             corner to the <b>yellow
                                 frame</b>. <b>+</b> / <b>-</b> to adjust magnification.<br><br>
                             <b>D</b> toggles the size / angle labels, <b>M</b> toggles the minimap.
+                            <b>Ctrl+Z</b> undoes the last edit, <b>Ctrl+Y</b> / <b>Ctrl+Shift+Z</b> redoes it.
                         </span>
                     </div>
                 </div>

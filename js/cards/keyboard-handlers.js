@@ -7,6 +7,13 @@ import { saveCurrentToDatabase } from './ini-handler.js';
 import { updateButtonStates, scrollToCorner, scrollToRectCard, saveSettingsToStorage } from './ui.js';
 import { getPadding } from './utils.js';
 import { handleAutoDetect } from './cv-detector.js';
+import { captureSnapshot, recordStep, recordMoveStep, closeOpenStep, undo, redo } from './history.js';
+
+function isAnyModalOpen() {
+    if (document.querySelector('#custom-dialogs-container .ce-modal')) return true;
+    const modals = [dom.settingsModal, dom.calcModal, dom.iniStatsModal];
+    return modals.some(m => m && m.style.display === 'flex');
+}
 
 let isRotatingCard = false;
 let rotationDelta = 0;
@@ -55,6 +62,7 @@ function handleFreeformKeyDown(e) {
             scrollToCorner(state.selectedPoint, cornerIdx);
         }
 
+        closeOpenStep();
         updateButtonStates();
         redraw();
         return;
@@ -78,6 +86,7 @@ function handleFreeformKeyDown(e) {
         }
 
         scrollToCorner(state.selectedPoint, 0);
+        closeOpenStep();
         updateButtonStates();
         redraw();
         return;
@@ -108,7 +117,12 @@ function handleFreeformKeyDown(e) {
     else if (e.key === "ArrowDown") { dy = step; handled = true; }
     else if (e.key === "Delete" || e.key === "Backspace") { deleteSelectedCard(); handled = true; }
 
+    let moved = false;
     if (handled && (dx !== 0 || dy !== 0)) {
+        const cardIndex = state.detectedCards.findIndex(card => card.includes(state.selectedPoint));
+        const pointIndex = cardIndex !== -1 ? state.detectedCards[cardIndex].indexOf(state.selectedPoint) : 0;
+        const beforeSnap = captureSnapshot('freeform');
+
         const oldX = state.selectedPoint.x;
         const oldY = state.selectedPoint.y;
 
@@ -122,12 +136,9 @@ function handleFreeformKeyDown(e) {
         const actualDy = state.selectedPoint.y - oldY;
 
         if ((e.shiftKey || e.ctrlKey || e.metaKey) && (actualDx !== 0 || actualDy !== 0)) {
-            const cardIndex = state.detectedCards.findIndex(card => card.includes(state.selectedPoint));
             if (cardIndex !== -1) {
                 const card = state.detectedCards[cardIndex];
                 if (card.length === 4) {
-                    const pointIndex = card.indexOf(state.selectedPoint);
-
                     if (e.ctrlKey || e.metaKey) {
                         // Move the entire card
                         for (let i = 0; i < 4; i++) {
@@ -149,12 +160,26 @@ function handleFreeformKeyDown(e) {
                 }
             }
         }
+
+        if (actualDx !== 0 || actualDy !== 0) {
+            moved = true;
+            if (e.ctrlKey || e.metaKey) {
+                recordMoveStep({ mode: 'freeform', kind: 'card', cardIdx: cardIndex }, 'move card', beforeSnap);
+            } else if (e.shiftKey) {
+                recordMoveStep({ mode: 'freeform', kind: 'edge', cardIdx: cardIndex, cornerIdx: pointIndex }, 'move edge', beforeSnap);
+            } else {
+                recordMoveStep({ mode: 'freeform', kind: 'corner', cardIdx: cardIndex, cornerIdx: pointIndex }, 'move corner', beforeSnap);
+            }
+        }
     }
 
     if (handled) {
         e.preventDefault();
         redraw();
-        if (dx !== 0 || dy !== 0) saveCurrentToDatabase();
+        if (moved) {
+            saveCurrentToDatabase();
+            updateButtonStates();
+        }
     }
 }
 
@@ -178,6 +203,7 @@ function handleRectKeyDown(e) {
         const card = state.rectCards[state.selectedRectCardIndex];
         const corners = getRectCardCorners(card);
         scrollToRectCard(card, corners);
+        closeOpenStep();
         updateButtonStates();
         redraw();
         return;
@@ -192,8 +218,10 @@ function handleRectKeyDown(e) {
         if (e.repeat) return; // ignore auto-repeat, we handle it smoothly
 
         const delta = e.shiftKey ? -0.05 : 0.05;
+        recordMoveStep({ mode: 'rect', kind: 'card', cardIdx: state.selectedRectCardIndex }, 'rotate card');
         // immediate first step
         rotateRectCard(card, delta);
+        updateButtonStates();
         redraw();
 
         isRotatingCard = true;
@@ -222,22 +250,34 @@ function handleRectKeyDown(e) {
     }
 
     if (handled && (dx !== 0 || dy !== 0)) {
+        recordMoveStep({ mode: 'rect', kind: 'card', cardIdx: state.selectedRectCardIndex }, 'move card');
         moveRectCard(card, dx, dy);
     }
 
     if (handled) {
         e.preventDefault();
         redraw();
-        if (dx !== 0 || dy !== 0) saveCurrentToDatabase();
+        if (dx !== 0 || dy !== 0) {
+            saveCurrentToDatabase();
+            updateButtonStates();
+        }
     }
 }
 
 export function handleGlobalKeyDown(e) {
-    if (e.target.tagName === 'INPUT') return;
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
     const tabCards = document.getElementById("tab-cards");
     if (tabCards && !tabCards.classList.contains("active")) return;
 
     if (state.isDrawingPolygon) {
+        if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.code === 'KeyZ') {
+            if (state.draftPolygon.length > 0) {
+                state.draftPolygon.pop();
+                redraw();
+            }
+            e.preventDefault();
+            return;
+        }
         if (e.key === "Escape") {
             state.isDrawingPolygon = false;
             state.draftPolygon = [];
@@ -249,6 +289,7 @@ export function handleGlobalKeyDown(e) {
         }
         if (e.key === "Enter") {
             if (state.draftPolygon.length >= 3) {
+                recordStep('draw card', 'freeform');
                 state.detectedCards.push([...state.draftPolygon]);
                 saveCurrentToDatabase();
                 updateButtonStates();
@@ -259,6 +300,21 @@ export function handleGlobalKeyDown(e) {
             dom.canvas.style.cursor = 'crosshair';
             redraw();
             e.preventDefault();
+            return;
+        }
+    }
+
+    // Undo / Redo shortcuts (Ctrl+Z, Ctrl+Shift+Z, Ctrl+Y; match on e.code for Cyrillic layouts)
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !isAnyModalOpen()) {
+        if (e.code === 'KeyZ') {
+            e.preventDefault();
+            if (e.shiftKey) redo();
+            else undo();
+            return;
+        }
+        if (e.code === 'KeyY' && !e.shiftKey) {
+            e.preventDefault();
+            redo();
             return;
         }
     }
