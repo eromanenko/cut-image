@@ -1,7 +1,7 @@
 import { state } from './state.js';
 import { dom, getTargetSizes } from './dom.js';
 import { redraw } from './renderer.js';
-import { getMousePos, findPointNear, findCardContaining, getPadding } from './utils.js';
+import { getMousePos, findPointNear, findCardContaining, getPadding, orderPointsInPlace } from './utils.js';
 import { createRectCard, moveRectCard, pointInRectCard } from './rect-mode.js';
 import { showAlert } from '../dialogs.js';
 import { startAutoScroll, stopAutoScroll, updateAutoScrollMousePos } from './auto-scroll.js';
@@ -61,7 +61,9 @@ function handleFreeformMouseDown(pos) {
             if (dist < 20) {
                 if (state.draftPolygon.length >= 3) {
                     recordStep('draw card', 'freeform');
-                    state.detectedCards.push([...state.draftPolygon]);
+                    const newCard = [...state.draftPolygon];
+                    orderPointsInPlace(newCard);
+                    state.detectedCards.push(newCard);
                     saveCurrentToDatabase();
                     updateButtonStates();
                 }
@@ -296,7 +298,15 @@ export function handleCanvasMouseMove(e) {
 
 export function handleGlobalMouseUp() {
     let coordsChanged = false;
+    let reordered = false;
     if (state.isDraggingPoint) {
+        if (state.draggedPoint) {
+            const card = state.detectedCards.find(c => c.includes(state.draggedPoint));
+            if (card && card.length === 4) {
+                orderPointsInPlace(card);
+                reordered = true;
+            }
+        }
         state.isDraggingPoint = false;
         state.draggedPoint    = null;
         stopAutoScroll();
@@ -325,5 +335,6 @@ export function handleGlobalMouseUp() {
     if (coordsChanged && actuallyChanged) {
         saveCurrentToDatabase();
         updateButtonStates();
+        if (reordered) redraw();
     }
 }

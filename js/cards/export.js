@@ -7,6 +7,7 @@ import { generateCurrentIniFileContent } from './ini-handler.js';
 import { showAlert } from '../dialogs.js';
 import { sendTelemetryData } from './telemetry.js';
 import { createWarper } from './warp.js';
+import { prepareCardExport } from './export-utils.js';
 
 function getExportOptions() {
     const format = dom.exportFormatJpg && dom.exportFormatJpg.checked ? 'jpg' : 'png';
@@ -21,25 +22,18 @@ function getExportOptions() {
 
 /** Warps (or masks, for N-gons) one card and encodes it as a PNG/JPG blob. */
 async function renderCardBlob(warper, i, isRect, format, quality, dpi) {
-    const pts = isRect ? getRectCardCorners(state.rectCards[i]) : state.detectedCards[i];
+    const rawPts = isRect ? getRectCardCorners(state.rectCards[i]) : state.detectedCards[i];
     let tempCanvas;
 
-    if (pts.length === 4) {
-        let outW, outH;
-        if (isRect) {
-            outW = state.rectWidth;
-            outH = state.rectHeight;
-        } else {
-            const widthA = Math.hypot(pts[2].x - pts[3].x, pts[2].y - pts[3].y);
-            const widthB = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-            const heightA = Math.hypot(pts[1].x - pts[2].x, pts[1].y - pts[2].y);
-            const heightB = Math.hypot(pts[0].x - pts[3].x, pts[0].y - pts[3].y);
-            outW = Math.round(Math.max(widthA, widthB));
-            outH = Math.round(Math.max(heightA, heightB));
-        }
-
+    if (rawPts.length === 4) {
+        const { pts, outW, outH } = prepareCardExport(rawPts, {
+            isRect,
+            rectWidth: state.rectWidth,
+            rectHeight: state.rectHeight,
+        });
         tempCanvas = warper.warp(pts, outW, outH);
     } else {
+        const pts = rawPts;
         tempCanvas = document.createElement('canvas');
         // For N-sided polygons, find bounding box and mask
         let minX = Infinity, minY = Infinity;

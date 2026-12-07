@@ -512,6 +512,69 @@ function updateZoomWindowFreeform() {
             zCtx.stroke();
         }
     }
+    // Draw crisp dimension & angle HUD badge in the corner opposite the crosshair
+    if (state.showDimensions && cardIndex !== -1 && cornerIndex !== -1) {
+        const card = state.detectedCards[cardIndex];
+        const pt   = card[cornerIndex];
+        const prev = card[(cornerIndex + card.length - 1) % card.length];
+        const next = card[(cornerIndex + 1) % card.length];
+
+        const v1x = prev.x - pt.x, v1y = prev.y - pt.y;
+        const v2x = next.x - pt.x, v2y = next.y - pt.y;
+        const len1 = Math.hypot(v1x, v1y);
+        const len2 = Math.hypot(v2x, v2y);
+
+        const dpiNum = parseFloat(dom.dpiInput?.value) || 300;
+        const hudLines = [];
+
+        if (len1 > 0 && len2 > 0) {
+            const dot = (v1x * v2x + v1y * v2y) / (len1 * len2);
+            const angleDeg = (Math.acos(Math.max(-1, Math.min(1, dot))) * 180 / Math.PI).toFixed(2);
+            hudLines.push({ text: `${angleDeg}\u00B0`, color: '#800080' });
+        }
+
+        // Order the two adjacent edges as horizontal-ish × vertical-ish
+        const e1IsHoriz = Math.abs(v1x) >= Math.abs(v1y);
+        const wPx = Math.round(e1IsHoriz ? len1 : len2);
+        const hPx = Math.round(e1IsHoriz ? len2 : len1);
+        const wMm = (wPx * 25.4 / dpiNum).toFixed(1);
+        const hMm = (hPx * 25.4 / dpiNum).toFixed(1);
+        hudLines.push({ text: `${wPx} \u00D7 ${hPx} px`, color: '#007bff' });
+        hudLines.push({ text: `${wMm} \u00D7 ${hMm} mm`, color: '#007bff' });
+
+        zCtx.font = 'bold 11px Arial';
+        let maxW = 0;
+        for (const item of hudLines) {
+            const w = zCtx.measureText(item.text).width;
+            if (w > maxW) maxW = w;
+        }
+        const padX = 7, padY = 5, lineH = 14;
+        const boxW = maxW + padX * 2;
+        const boxH = hudLines.length * lineH + padY * 2;
+        const inset = 6;
+        const boxX = crosshairX < zoomWidth / 2 ? zoomWidth - boxW - inset : inset;
+        const boxY = crosshairY < zoomHeight / 2 ? zoomHeight - boxH - inset : inset;
+
+        zCtx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        if (zCtx.roundRect) {
+            zCtx.beginPath();
+            zCtx.roundRect(boxX, boxY, boxW, boxH, 4);
+            zCtx.fill();
+        } else {
+            zCtx.fillRect(boxX, boxY, boxW, boxH);
+        }
+        zCtx.strokeStyle = 'rgba(0, 0, 0, 0.25)';
+        zCtx.lineWidth = 1;
+        zCtx.stroke();
+
+        zCtx.textAlign = 'center';
+        zCtx.textBaseline = 'middle';
+        for (let l = 0; l < hudLines.length; l++) {
+            zCtx.fillStyle = hudLines[l].color;
+            zCtx.fillText(hudLines[l].text, boxX + boxW / 2, boxY + padY + lineH * (l + 0.5));
+        }
+    }
+
     zCtx.restore();
 }
 
@@ -648,6 +711,53 @@ function updateZoomWindowRect() {
     dom.zoomCtx.moveTo(0, qh);
     dom.zoomCtx.lineTo(ZW, qh);
     dom.zoomCtx.stroke();
+
+    // Compact dimension & angle pill at the center intersection (away from all 4 outer corners)
+    if (state.showDimensions) {
+        const dpiNum = parseFloat(dom.dpiInput?.value) || 300;
+        const wPx = Math.round(state.rectWidth);
+        const hPx = Math.round(state.rectHeight);
+        const wMm = (state.rectWidth * 25.4 / dpiNum).toFixed(1);
+        const hMm = (state.rectHeight * 25.4 / dpiNum).toFixed(1);
+        const angleStr = `${(card.angle || 0).toFixed(2)}\u00B0`;
+        const hudLines = [
+            { text: `${wPx} \u00D7 ${hPx} px (${wMm} \u00D7 ${hMm} mm)`, color: '#007bff' },
+            { text: angleStr, color: '#800080' },
+        ];
+
+        zCtx.save();
+        zCtx.font = 'bold 11px Arial';
+        let maxW = 0;
+        for (const item of hudLines) {
+            const w = zCtx.measureText(item.text).width;
+            if (w > maxW) maxW = w;
+        }
+        const padX = 7, padY = 4, lineH = 14;
+        const boxW = maxW + padX * 2;
+        const boxH = hudLines.length * lineH + padY * 2;
+        const boxX = qw - boxW / 2;
+        const boxY = qh - boxH / 2;
+
+        zCtx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        if (zCtx.roundRect) {
+            zCtx.beginPath();
+            zCtx.roundRect(boxX, boxY, boxW, boxH, 4);
+            zCtx.fill();
+        } else {
+            zCtx.fillRect(boxX, boxY, boxW, boxH);
+        }
+        zCtx.strokeStyle = 'rgba(0, 0, 0, 0.25)';
+        zCtx.lineWidth = 1;
+        zCtx.stroke();
+
+        zCtx.textAlign = 'center';
+        zCtx.textBaseline = 'middle';
+        for (let l = 0; l < hudLines.length; l++) {
+            zCtx.fillStyle = hudLines[l].color;
+            zCtx.fillText(hudLines[l].text, qw, boxY + padY + lineH * (l + 0.5));
+        }
+        zCtx.restore();
+    }
 
     dom.zoomCtx.textAlign    = 'start';
     dom.zoomCtx.textBaseline = 'alphabetic';

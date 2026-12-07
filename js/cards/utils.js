@@ -66,24 +66,53 @@ export function findCardContaining(x, y) {
     return null;
 }
 
+/**
+ * Order 4 quad corners clockwise starting from top-left (smallest x + y).
+ * Preserves the original point object references. Non-4-point arrays are
+ * returned as a shallow copy in their original order.
+ */
 export function orderPoints(pts) {
-    let ptsCopy = [...pts];
-    let cx = ptsCopy.reduce((sum, p) => sum + p.x, 0) / 4;
-    let cy = ptsCopy.reduce((sum, p) => sum + p.y, 0) / 4;
+    if (!pts || pts.length !== 4) return pts ? [...pts] : [];
 
-    ptsCopy.sort((a, b) => {
-        let angleA = Math.atan2(a.y - cy, a.x - cx);
-        let angleB = Math.atan2(b.y - cy, b.x - cx);
-        return angleA - angleB;
-    });
+    const cx = (pts[0].x + pts[1].x + pts[2].x + pts[3].x) / 4;
+    const cy = (pts[0].y + pts[1].y + pts[2].y + pts[3].y) / 4;
 
-    ptsCopy = [...pts];
-    ptsCopy.sort((a, b) => a.y - b.y);
+    // Sort clockwise around centroid (screen coords: x right, y down => ascending atan2 is CW)
+    const sorted = [...pts].sort((a, b) =>
+        Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx)
+    );
 
-    let topPts = [ptsCopy[0], ptsCopy[1]].sort((a, b) => a.x - b.x);
-    let botPts = [ptsCopy[2], ptsCopy[3]].sort((a, b) => b.x - a.x);
+    // Rotate so index 0 is the corner with the smallest x + y (top-left)
+    let tlIdx = 0;
+    let minSum = sorted[0].x + sorted[0].y;
+    for (let i = 1; i < 4; i++) {
+        const sum = sorted[i].x + sorted[i].y;
+        if (sum < minSum || (sum === minSum && sorted[i].y < sorted[tlIdx].y)) {
+            minSum = sum;
+            tlIdx = i;
+        }
+    }
 
-    return [topPts[0], topPts[1], botPts[0], botPts[1]];
+    return [
+        sorted[tlIdx],
+        sorted[(tlIdx + 1) % 4],
+        sorted[(tlIdx + 2) % 4],
+        sorted[(tlIdx + 3) % 4],
+    ];
+}
+
+/**
+ * Re-order a 4-point quad array in place (TL, TR, BR, BL) while keeping
+ * the same point object references so selectedPoint/hoveredPoint stay valid.
+ * N-gons (length !== 4) are left untouched.
+ */
+export function orderPointsInPlace(pts) {
+    if (!pts || pts.length !== 4) return pts;
+    const ordered = orderPoints(pts);
+    for (let i = 0; i < 4; i++) {
+        pts[i] = ordered[i];
+    }
+    return pts;
 }
 
 export function sortDetectedCards() {

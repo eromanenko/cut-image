@@ -2,6 +2,7 @@ import { state } from './state.js';
 import { dom } from './dom.js';
 import { injectPngDpi } from '../grid/png-modifier.js';
 import { createWarper } from './warp.js';
+import { prepareCardExport } from './export-utils.js';
 
 // ---------------------------------------------------------------------------
 // Geometry helpers (standalone, no state dependency)
@@ -312,25 +313,14 @@ export async function runBatchExport(files, settings = {}) {
 
             try {
                 for (let i = 0; i < cardList.length; i++) {
-                    let pts, outW, outH;
-
-                    if (isRect) {
-                        pts = getRectCornersFromRecord(cardList[i], record.rectWidth, record.rectHeight, record.rectSkew || 0);
-                        outW = Math.round(record.rectWidth);
-                        outH = Math.round(record.rectHeight);
-                    } else {
-                        pts = cardList[i];
-                        // Compute natural dimensions from the quad
-                        if (pts.length === 4) {
-                            const wA = Math.hypot(pts[2].x - pts[3].x, pts[2].y - pts[3].y);
-                            const wB = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-                            const hA = Math.hypot(pts[1].x - pts[2].x, pts[1].y - pts[2].y);
-                            const hB = Math.hypot(pts[0].x - pts[3].x, pts[0].y - pts[3].y);
-                            outW = Math.round(Math.max(wA, wB));
-                            outH = Math.round(Math.max(hA, hB));
-                        }
-                        // For N-sided polygons outW/outH are computed inside cutCardToBlob
-                    }
+                    const rawPts = isRect
+                        ? getRectCornersFromRecord(cardList[i], record.rectWidth, record.rectHeight, record.rectSkew || 0)
+                        : cardList[i];
+                    const { pts, outW, outH } = prepareCardExport(rawPts, {
+                        isRect,
+                        rectWidth: record.rectWidth,
+                        rectHeight: record.rectHeight,
+                    });
 
                     const blob = await cutCardToBlob(srcCanvas, warper, pts, outW, outH, dpi, format, quality);
                     const padIndex = String(i + 1).padStart(2, '0');

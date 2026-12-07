@@ -6,7 +6,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 |---|---|---|---|
 | 1 | ✅ Bicubic warp + one warper per image in batch export | XS | `warp.js`, `batch-export.js` |
 | 2 | ✅ Toggle dimension labels with `D` | S | `keyboard-handlers.js`, `renderer.js`, `ui.js`, `index.html` |
-| 3 | Normalize corner order (fix mirrored exports) | S | `utils.js`, `mouse-handlers.js`, `keyboard-handlers.js`, exports |
+| 3 | ✅ Normalize corner order (fix mirrored exports) | S | `utils.js`, `export-utils.js`, `mouse-handlers.js`, `keyboard-handlers.js`, exports |
 | 4 | Faster manual quad drawing + snap to edges | S–M | `mouse-handlers.js`, `keyboard-handlers.js`, `renderer.js` |
 | 5 | ✅ Card right-click context menu (save / set target size / delete) | S–M | `mouse-handlers.js`, `export.js`, `ui.js`, `css/`, `index.html` |
 | 6 | Optional inner edge trim (crop margin) | M | `warp.js`, exports, settings, `renderer.js` |
@@ -19,7 +19,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 | 13 | ✅ Crisp thin overlay lines in the zoom window | S | `renderer.js` |
 
 ### Shared notes for items that touch export or settings
-- **Export size and warp code is duplicated** in `js/cards/export.js` (L41–58) and `js/cards/batch-export.js` (L319–337). Items 3, 5, 6, 7 and 8 all change it. When the first of them is done, extract one shared helper (e.g. `prepareCardExport(pts, opts) → { pts, outW, outH }` in a new `js/cards/export-utils.js`) and use it from both files, so later items change one place only.
+- **Export size and warp preparation** is shared via `prepareCardExport(pts, opts) → { pts, outW, outH }` in `js/cards/export-utils.js`, used by both `js/cards/export.js` and `js/cards/batch-export.js` (extracted in item 3). Items 6, 7 and 8 should extend it in one place.
 - **New persisted settings** must be added to `DEFAULT_SETTINGS`, `saveSettingsToStorage` (including the `isDefault` comparison, `js/cards/ui.js` L123–161), `resetSettingsToDefault`, and the settings summary row (`updateSettingsSummary`).
 - **New shortcuts or behaviour** must be added to the instructions text in `index.html` (`#ceInstrFreeform` / `#ceInstrRect`, ~L513–534).
 
@@ -75,7 +75,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 ## 3. Normalize corner order of manually drawn / edited quads (fix mirrored exports)
 
 **Difficulty:** S (likely a real bug)
-**Status:** planned (not started)
+**Status:** implemented 2026-12-07 (robust centroid-angle `orderPoints` + `orderPointsInPlace` in `utils.js`, shared `prepareCardExport` in `export-utils.js`, normalized on manual draw close, corner drag mouse-up, and arrow-key moves; syntax-checked and Node unit-tested, browser check pending).
 **Reference code:** `C:\Projects\CardCrop\Card-crop\card_crop.py` (L42–51 `order_points`; re-applied after the 4th click L531 and after every corner drag on mouse-up L462–467)
 
 ### Context

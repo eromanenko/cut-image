@@ -21,8 +21,8 @@ export const state = {
 
     isCvReady: window.openCvReady === true,
 
-    zoomLevel: 1,
-    rectZoomLevel: 1,       // separate zoom for rect-mode 4-quadrant view
+    zoomLevel: 2,
+    rectZoomLevel: 2,       // separate zoom for rect-mode 4-quadrant view
     showDimensions: true,   // side lengths / angles / size labels (toggle with D)
 
     // -----------------------------------------------------------------------

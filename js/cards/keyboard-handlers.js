@@ -5,7 +5,7 @@ import { getRectCardCorners, rotateRectCard, moveRectCard } from './rect-mode.js
 import { deleteSelectedCard, deleteSelectedRectCard } from './card-operations.js';
 import { saveCurrentToDatabase } from './ini-handler.js';
 import { updateButtonStates, scrollToCorner, scrollToRectCard, saveSettingsToStorage } from './ui.js';
-import { getPadding } from './utils.js';
+import { getPadding, orderPointsInPlace } from './utils.js';
 import { handleAutoDetect } from './cv-detector.js';
 import { captureSnapshot, recordStep, recordMoveStep, closeOpenStep, undo, redo } from './history.js';
 
@@ -170,6 +170,9 @@ function handleFreeformKeyDown(e) {
             } else {
                 recordMoveStep({ mode: 'freeform', kind: 'corner', cardIdx: cardIndex, cornerIdx: pointIndex }, 'move corner', beforeSnap);
             }
+            if (cardIndex !== -1 && state.detectedCards[cardIndex].length === 4) {
+                orderPointsInPlace(state.detectedCards[cardIndex]);
+            }
         }
     }
 
@@ -290,7 +293,9 @@ export function handleGlobalKeyDown(e) {
         if (e.key === "Enter") {
             if (state.draftPolygon.length >= 3) {
                 recordStep('draw card', 'freeform');
-                state.detectedCards.push([...state.draftPolygon]);
+                const newCard = [...state.draftPolygon];
+                orderPointsInPlace(newCard);
+                state.detectedCards.push(newCard);
                 saveCurrentToDatabase();
                 updateButtonStates();
             }
