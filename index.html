@@ -10,12 +10,12 @@
     <!-- Open Graph (Facebook, Telegram, LinkedIn, etc.) -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://cut-image.netlify.app/">
-    <meta property="og:title" content="Image & PDF Slicer — Cut, Extract & Descreen">
+    <meta property="og:title" content="AI Image & PDF Slicer — Cut, Extract & Descreen">
     <meta property="og:description"
         content="Free online tool to slice images and PDFs into grids, extract cards from scanned sheets, and remove moiré patterns. No signup required.">
     <meta property="og:image" content="https://cut-image.netlify.app/og-preview.png">
-    <meta property="og:image:width" content="1024">
-    <meta property="og:image:height" content="1024">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
@@ -942,17 +942,17 @@
                             <label
                                 style="display: flex; align-items: center; gap: 5px; text-transform: none; font-weight: normal;">
                                 <input type="checkbox" id="ceZoomCheckbox" checked>
-                                Zoom Window
+                                [Z]oom
                             </label>
                             <label
                                 style="display: flex; align-items: center; gap: 5px; text-transform: none; font-weight: normal;">
                                 <input type="checkbox" id="ceMinimapCheckbox" checked>
-                                Minimap
+                                [M]inimap
                             </label>
                             <label
                                 style="display: flex; align-items: center; gap: 5px; text-transform: none; font-weight: normal;">
                                 <input type="checkbox" id="ceDimensionsCheckbox" checked>
-                                Show dimensions
+                                [D]imensions
                             </label>
                         </div>
                     </div>
@@ -991,7 +991,7 @@
                                 <label for="ceDpiInput"
                                     style="text-transform: none; font-size: 13px; color: var(--text); font-weight: normal; margin-bottom: 0;">DPI:</label>
                                 <input type="number" id="ceDpiInput" value="300" min="72" step="1"
-                                    class="input-narrow-sm" style="width: 90px;">
+                                    class="input-narrow-sm" style="width: 71px;">
                             </div>
                             <button id="ceAddSizeBtn" title="Add another target size"
                                 style="padding: 0 12px; height: var(--control-height);">+ Add Size</button>
@@ -1094,8 +1094,8 @@
                         <label>Detection Engine</label>
                         <select id="ceDetectionEngineSelect" class="input-narrow-sm"
                             style="width: 100%; margin-bottom: 8px;">
+                            <option value="ai" selected>AI Detection (YOLOv8)</option>
                             <option value="cv">Classic Detection (OpenCV)</option>
-                            <option value="ai">AI Detection (YOLOv8)</option>
                             <option value="hough">Hough Transform (Beta)</option>
                         </select>
                         <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">

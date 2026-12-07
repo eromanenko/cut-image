@@ -59,7 +59,7 @@ export const state = {
     hasUnsavedChanges: false,
     userEditedCoords: false,
     
-    detectionEngine: 'cv', // 'ai', 'cv', or 'hough'
+    detectionEngine: 'ai', // 'ai', 'cv', or 'hough'
 
     expectedCardCount: null, // null means "Auto", otherwise an integer
 

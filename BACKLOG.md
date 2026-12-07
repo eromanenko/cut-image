@@ -1,27 +1,32 @@
 # Backlog
 
-Items are sorted **from easiest to hardest to implement** (effort + risk). Reviewed and re-sorted on 2026-12-04.
+Items are sorted **from easiest to hardest to implement** (effort + risk). Reviewed and re-sorted on 2026-12-07.
 
 | # | Item | Difficulty | Touches |
 |---|---|---|---|
 | 1 | ✅ Bicubic warp + one warper per image in batch export | XS | `warp.js`, `batch-export.js` |
-| 2 | ✅ Toggle dimension labels with `D` | S | `keyboard-handlers.js`, `renderer.js`, `ui.js`, `index.html` |
-| 3 | ✅ Normalize corner order (fix mirrored exports) | S | `utils.js`, `export-utils.js`, `mouse-handlers.js`, `keyboard-handlers.js`, exports |
-| 4 | Faster manual quad drawing + snap to edges | S–M | `mouse-handlers.js`, `keyboard-handlers.js`, `renderer.js` |
-| 5 | ✅ Card right-click context menu (save / set target size / delete) | S–M | `mouse-handlers.js`, `export.js`, `ui.js`, `css/`, `index.html` |
-| 6 | Optional inner edge trim (crop margin) | M | `warp.js`, exports, settings, `renderer.js` |
-| 7 | Optional fixed physical output size (mm @ DPI) | M | exports, settings, `renderer.js` |
-| 8 | Optional lighting normalization for photos | M | new `lighting.js`, exports, settings |
-| 9 | ✅ Use target card sizes in AI detection | M–L | `ml-detector.js`, `edge-refine.js`, `hough-detector.js` |
-| 10 | ✅ Undo / Redo for user edits | L | state, all edit handlers, toolbar |
-| 11 | Clean up inline styles in HTML & JS | L (big but simple) | `index.html`, `css/`, most of `js/` |
-| 12 | Better edge detection on varied backgrounds | XL (research) | `edge-refine.js`, `cv-detector.js` |
-| 13 | ✅ Crisp thin overlay lines in the zoom window | S | `renderer.js` |
+| 2 | ✅ Redesign OG preview image (`og-preview.png`) | XS | `og-preview.png`, `index.html` |
+| 3 | ✅ Toggle dimension labels with `D` | S | `keyboard-handlers.js`, `renderer.js`, `ui.js`, `index.html` |
+| 4 | ✅ Normalize corner order (fix mirrored exports) | S | `utils.js`, `export-utils.js`, `mouse-handlers.js`, `keyboard-handlers.js`, exports |
+| 5 | ✅ Crisp thin overlay lines in the zoom window | S | `renderer.js` |
+| 6 | Add instructions below the canvas (Card Extractor & Grid Slicing) | S | `index.html`, `css/`, `js/cards/ui.js` |
+| 7 | ✅ Card right-click context menu (save / set target size / delete) | S–M | `mouse-handlers.js`, `export.js`, `ui.js`, `css/`, `index.html` |
+| 8 | Faster manual quad drawing + snap to edges | S–M | `mouse-handlers.js`, `keyboard-handlers.js`, `renderer.js` |
+| 9 | Optional fill / square off rounded card corners on export | S–M | new `corner-fill.js`, exports, settings |
+| 10 | Optional inner edge trim (crop margin) | M | `warp.js`, `export-utils.js`, exports, settings, `renderer.js` |
+| 11 | Optional fixed physical output size (mm @ DPI) | M | `export-utils.js`, exports, settings, `renderer.js` |
+| 12 | Optional lighting normalization for photos | M | new `lighting.js`, exports, settings |
+| 13 | Multi-image queue (load multiple images & step Prev/Next) | M | `file-loader.js`, `events.js`, `state.js`, `index.html` |
+| 14 | ✅ Use target card sizes in AI detection | M–L | `ml-detector.js`, `edge-refine.js`, `hough-detector.js` |
+| 15 | ✅ Undo / Redo for user edits | L | `history.js`, state, all edit handlers, toolbar |
+| 16 | Clean up inline styles in HTML & JS | L (big but simple) | `index.html`, `css/`, most of `js/` |
+| 17 | UI localization (EN default, UK, RU) | L (big but simple) | new `js/i18n.js`, `index.html`, most of `js/` |
+| 18 | Better edge detection on varied backgrounds | XL (research) | `edge-refine.js`, `cv-detector.js` |
 
 ### Shared notes for items that touch export or settings
-- **Export size and warp preparation** is shared via `prepareCardExport(pts, opts) → { pts, outW, outH }` in `js/cards/export-utils.js`, used by both `js/cards/export.js` and `js/cards/batch-export.js` (extracted in item 3). Items 6, 7 and 8 should extend it in one place.
-- **New persisted settings** must be added to `DEFAULT_SETTINGS`, `saveSettingsToStorage` (including the `isDefault` comparison, `js/cards/ui.js` L123–161), `resetSettingsToDefault`, and the settings summary row (`updateSettingsSummary`).
-- **New shortcuts or behaviour** must be added to the instructions text in `index.html` (`#ceInstrFreeform` / `#ceInstrRect`, ~L513–534).
+- **Export size and warp preparation** is shared via `prepareCardExport(pts, opts) → { pts, outW, outH }` in `js/cards/export-utils.js`, used by both `js/cards/export.js` and `js/cards/batch-export.js` (extracted in item 4). Items 9, 10, 11 and 12 should extend export preparation/post-processing in one place.
+- **New persisted settings** must be added to `DEFAULT_SETTINGS`, `saveSettingsToStorage` (including the `isDefault` comparison, `js/cards/ui.js`), `resetSettingsToDefault`, and the settings summary row (`updateSettingsSummary`).
+- **New shortcuts or behaviour** must be added to the instructions text in `index.html` (`#ceInstrFreeform` / `#ceInstrRect`, and the below-canvas instructions once item 6 is implemented).
 
 ---
 
@@ -29,18 +34,18 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 
 **Difficulty:** XS (two small, local changes)
 **Status:** implemented 2026-12-07 (`cv.INTER_CUBIC` in `warp.js`, single warper per source image in `batch-export.js`; syntax-checked, browser check pending).
-**Reference code:** `C:\Projects\CardCrop\Card-crop\card_crop.py` (L579: `cv2.warpPerspective(..., flags=cv2.INTER_CUBIC)`)
+**Reference code:** `C:\Projects\CardCrop\card_crop_layout_py\card_crop.py` (L1233: `cv2.warpPerspective(..., flags=cv2.INTER_CUBIC)`)
 
 ### Context
-- `js/cards/warp.js` (L187) calls `cv.warpPerspective` with `cv.INTER_LINEAR`. When cards are rotated or straightened for PnP printing, bicubic (`cv.INTER_CUBIC`) keeps small text and thin lines sharper.
-- **Found in review:** `batch-export.js` `cutCardToBlob` (L75–84) calls `createWarper(srcCanvas)` **for every card**, and that runs `cv.imread` on the whole scan each time (an A4 @ 600 DPI is ≈ 140 MB RGBA per copy). Single export (`export.js` L38) already creates one warper per image.
+- `js/cards/warp.js` previously called `cv.warpPerspective` with `cv.INTER_LINEAR`. When cards are rotated or straightened for PnP printing, bicubic (`cv.INTER_CUBIC`) keeps small text and thin lines sharper.
+- `batch-export.js` previously called `createWarper(srcCanvas)` for every card, running `cv.imread` on the whole scan each time (an A4 @ 600 DPI is ≈ 140 MB RGBA per copy).
 
 ### Tasks
-1. Switch `cv.INTER_LINEAR` → `cv.INTER_CUBIC` in `createWarper` (`warp.js` L187). Keep the pure-JS fallback `warpCanvasJS` bilinear (it's only used when OpenCV fails to load), and fix the file header comment to match.
+1. Switch `cv.INTER_LINEAR` → `cv.INTER_CUBIC` in `createWarper` (`warp.js`). Keep the pure-JS fallback `warpCanvasJS` bilinear and update comments to match.
 2. In `batch-export.js`, create one warper per source image, pass it to `cutCardToBlob`, and `dispose()` it once that image's cards are done.
 
 ### UX
-- No new setting: sharper output by default. Batch export of multi-card scans gets faster and uses less memory (fewer tab crashes on big scans).
+- No new setting: sharper output by default. Batch export of multi-card scans gets faster and uses less memory.
 
 ### Verification
 - Export the same card before and after and compare small text at 200–400 % zoom.
@@ -48,78 +53,140 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 
 ---
 
-## 2. Toggle dimension labels (sizes + angles) with the `D` key
+## 2. Redesign OG preview image (`og-preview.png`)
+
+**Difficulty:** XS (asset replacement + optional meta tag dimension update)
+**Status:** implemented 2026-12-07 (1200×630 PNG depicting scanned tabletop card sheet with precision crop frames and extracted cards; updated `og:image` dimensions in `index.html`).
+
+### Context
+- The current `og-preview.png` (referenced by `og:image` and `twitter:image` in `index.html` L16–26) depicts a nature photo being cut by scissors, which gives the wrong association for a board-game / PnP card scan cutter and PDF sheet slicer.
+- Link previews in Telegram, Discord, Facebook, LinkedIn, and X should immediately convey cutting a **scanned sheet of tabletop/board-game cards** (not a nature photograph).
+
+### Tasks
+1. Design/generate a new `og-preview.png` showing a **scanned card sheet** (e.g. a grid of illustrated board-game/playing cards on a scan sheet) with clean crop frames / cut guide lines and extracted straightened cards — matching the app's clean teal accent palette (`#0D9488`).
+2. Consider using the standard `1200×630` Open Graph aspect ratio (since `twitter:card` is `summary_large_image`), and update `og:image:width` / `og:image:height` in `index.html` (L17–18) to match the new image's actual dimensions.
+
+### Verification
+- Inspect `og-preview.png` at thumbnail size (e.g. Telegram/Discord card width) to confirm the scan-sheet + card-cutting concept reads clearly at a glance.
+- Verify `og:image:width` and `og:image:height` in `index.html` match the actual pixel dimensions of `og-preview.png`.
+
+---
+
+## 3. Toggle dimension labels (sizes + angles) with the `D` key
 
 **Difficulty:** S
 **Status:** implemented 2026-12-05 (`D` / `В` key, "Show dimensions" checkbox, persisted setting, toast, instructions; syntax-checked, browser check pending).
 
 ### Context
-- In Freeform mode `js/cards/renderer.js` (L130–210) draws side lengths (`px` + `mm`) and corner angles (`°`) for the selected / hovered / dragged card. In Rect mode (L317–344) it draws `W × H px (mm)` and the card angle.
-- These labels help when aligning precisely, but they cover the edges and corners you're trying to see.
+- In Freeform mode `js/cards/renderer.js` draws side lengths (`px` + `mm`) and corner angles (`°`) for the selected / hovered / dragged card. In Rect mode it draws `W × H px (mm)` and the card angle.
+- These labels help when aligning precisely, but they can cover the edges and corners you're trying to see.
 
 ### Tasks
-1. Add `showDimensions` (default `true`, so nothing changes for current users) to the persisted settings (see shared notes), mirrored in `state.showDimensions`.
-2. In `handleGlobalKeyDown` (`js/cards/keyboard-handlers.js`, "Global shortcuts" block ~L267), toggle it on `key === 'd' || key === 'в' || code === 'KeyD'` (no Ctrl/Meta/Alt, ignored while typing in inputs; `в` covers the Ukrainian/Russian layout), then `saveSettingsToStorage()` and `redraw()`.
-3. In `renderer.js`, skip the side-length / angle labels (Freeform) and the size / angle info (Rect) when `showDimensions` is `false`. Card numbers and corner markers stay visible.
+1. Add `showDimensions` (default `true`) to persisted settings, mirrored in `state.showDimensions`.
+2. In `handleGlobalKeyDown` (`js/cards/keyboard-handlers.js`), toggle on `D` / `В` / `KeyD` (no Ctrl/Meta/Alt, ignored while typing in inputs), then `saveSettingsToStorage()` and `redraw()`.
+3. In `renderer.js`, skip dimension/angle labels when `showDimensions` is `false`.
 
 ### UX
-- Short toast "Dimensions: on" / "Dimensions: off", like the existing card-count toast.
-- Also add a **"Show dimensions"** checkbox in Settings next to *Zoom Window* / *Minimap*, kept in sync with the key, so mouse users can find the option.
-- Add `D` to the instructions text next to `Z` (zoom) and `M` (minimap).
-
-### Verification
-- `D` and `В` both toggle labels in Freeform and Rect modes, the checkbox follows, and the setting survives a reload. Typing "d" in a text input does not toggle it.
+- Short toast "Dimensions: on" / "Dimensions: off".
+- **"Show dimensions"** checkbox in Settings next to *Zoom Window* / *Minimap*, kept in sync with the key.
+- Document `D` in the instructions text.
 
 ---
 
-## 3. Normalize corner order of manually drawn / edited quads (fix mirrored exports)
+## 4. Normalize corner order of manually drawn / edited quads (fix mirrored exports)
 
 **Difficulty:** S (likely a real bug)
 **Status:** implemented 2026-12-07 (robust centroid-angle `orderPoints` + `orderPointsInPlace` in `utils.js`, shared `prepareCardExport` in `export-utils.js`, normalized on manual draw close, corner drag mouse-up, and arrow-key moves; syntax-checked and Node unit-tested, browser check pending).
-**Reference code:** `C:\Projects\CardCrop\Card-crop\card_crop.py` (L42–51 `order_points`; re-applied after the 4th click L531 and after every corner drag on mouse-up L462–467)
+**Reference code:** `C:\Projects\CardCrop\card_crop_layout_py\card_crop.py` (L72–81 `order_points`; re-applied after 4th click L1168 and after corner drag release L1065)
 
 ### Context
-- Freeform export (`export.js` L41–58, `batch-export.js` L319–337) passes `state.detectedCards[i]` to `warper.warp` **as-is**, assuming TL, TR, BR, BL order.
-- Detectors already call `orderPoints` (`ml-detector.js`, `cv-detector.js`, `hough-detector.js`), but manual paths do not:
-  - "Draw shape" polygon (`mouse-handlers.js` L59, `keyboard-handlers.js` L252) stores points in **click order** ⇒ a 4-point quad drawn counter-clockwise or starting from another corner exports **mirrored / rotated**.
-  - Dragging a corner past its neighbour leaves the array in a now-wrong order ⇒ flipped output.
-- `utils.js` `orderPoints` (L69–87) sorts by Y then X, which is ambiguous for cards rotated ≈45°. It also contains dead code (an angle sort around the centroid whose result is thrown away).
+- Freeform export previously passed `state.detectedCards[i]` to `warper.warp` as-is, assuming TL, TR, BR, BL order.
+- Manually drawn quads or corners dragged past a neighbour could export mirrored or rotated.
+- `utils.js` `orderPoints` had dead code and sorted by Y then X (ambiguous near 45°).
 
 ### Tasks
-1. Make `orderPoints` robust: sort by angle around the centroid (clockwise in screen coordinates), then rotate the array so index 0 is the corner with the smallest `x + y` (TL). Remove the dead code. Only apply it to 4-point cards; N-gons keep their order.
-2. Re-order **in place** (keep the same point objects so `state.selectedPoint` / `hoveredPoint` references stay valid): when a drawn polygon is closed with exactly 4 points, and in `handleGlobalMouseUp` after `isDraggingPoint`, and after arrow-key moves.
-3. As a safety net, order 4-point quads right before warping (in the shared export helper, see shared notes).
-
-### UX
-- Users never get mirrored cards. The card number label (drawn at `card[0]`) always appears in the top-left corner of the card instead of wherever the first click was.
-
-### Verification
-- Draw a quad counter-clockwise starting at BR ⇒ export is upright and not mirrored.
-- Drag TL corner to the right of TR ⇒ export still upright.
-- ML-detected card rotated ~45° ⇒ export orientation is consistent.
+1. Make `orderPoints` robust: sort clockwise around centroid, rotate so index 0 has smallest `x + y` (TL). Only apply to 4-point cards; N-gons keep their order.
+2. Re-order **in place** (`orderPointsInPlace`) on polygon close (4 points), `handleGlobalMouseUp` after `isDraggingPoint`, and arrow-key moves.
+3. Safety net: order 4-point Freeform quads right before warping in shared `export-utils.js`.
 
 ---
 
-## 4. Faster manual quad drawing (4-click auto-close, undo last point, snap to edges)
+## 5. Crisp thin overlay lines in the zoom window
 
-**Difficulty:** S–M (depends on item 3)
-**Status:** planned (not started)
-**Reference code:** `C:\Projects\CardCrop\Card-crop\card_crop.py` (L527–534 auto-complete on 4th click; L494–500 RMB undo last point; L385–389 rubber-band preview incl. closing edge to the first point after 3 clicks)
+**Difficulty:** S (localized to `js/cards/renderer.js`)
+**Status:** done (plus crisp HUD dimension/angle badges restored in zoom window 2026-12-07; default zoom set to `2x`).
 
 ### Context
-- In our "Draw shape" mode a polygon is finished only by clicking near the first point (<20 px) or pressing Enter. A misplaced point can only be fixed by cancelling the whole drawing (Esc).
-- The preview (`renderer.js` L213–240) draws only the edge from the last point to the mouse, not the closing edge.
+- `updateZoomWindowFreeform` and `updateZoomWindowRect` previously copied pixels from `dom.canvas`, blowing up main-canvas overlays at `2x`–`4x` zoom.
+
+### Tasks
+1. Draw cropped pixels from clean `dom.sourceCanvas` instead of `dom.canvas`.
+2. Render crisp `1px` vector edges and corner crosshairs directly on `dom.zoomCtx`.
+3. Clip each Rect-mode quadrant before drawing card edges.
+4. Show compact, fixed-size dimension & angle HUD badges (away from corners, toggled with `D`).
+
+---
+
+## 6. Add instructions below the canvas (Card Extractor & Grid Slicing)
+
+**Difficulty:** S
+**Status:** planned (not started)
+
+### Context
+- Currently instructions for **Card Extraction** (`#tab-cards`) and **Grid Slicing** (`#tab-grid`) are hidden inside the small hover `i` tooltip (`.info-tooltip`).
+- Before a user uploads a file (when `#ceCanvasContainer` / `#gridCanvasContainer` is hidden), the workspace below the toolbar is completely empty, and while working users have to hover the `i` icon to check shortcuts.
+
+### Tasks
+1. Add a clean, styled instructions / quick-reference section below `#ceCanvasContainer` in `#tab-cards` and below `#gridCanvasContainer` in `#tab-grid`, using CSS classes (no inline styles) matching the existing surface/border/typography design tokens.
+2. In Card Extraction, sync the mode-specific guide (Freeform vs Rectangular) in `applyModeUI()` (`js/cards/ui.js`) so the user sees the relevant controls and shortcuts for the active mode.
+3. Keep the content concise and well-structured (quick start steps + key shortcuts), and avoid duplicating stale prose between the `i` tooltip and the below-canvas panel (either make the `i` tooltip compact/summary or keep one clear structure ready for item 17 localization).
+
+### UX
+- Visible immediately on landing (helpful empty-state onboarding) and remains reachable right below the canvas once an image is loaded.
+- Clean responsive layout that doesn't crowd the canvas or interfere with scrolling/zoom windows.
+
+### Verification
+- Open both Card Extractor (Freeform and Rect modes) and Grid Slicing before and after loading an image ⇒ instructions render cleanly below the canvas with no layout overflow.
+
+---
+
+## 7. Card right-click context menu (save single card / set target size / delete)
+
+**Difficulty:** S–M
+**Status:** implemented 2026-12-05 (`js/cards/context-menu.js`; syntax-checked, browser check pending). Right-click while drawing a polygon is swallowed until item 8 adds undo-last-point.
+
+### Context
+- Exporting always packed every card into a `.zip`, grabbing target size required opening Settings, and deleting required selecting first.
+
+### Tasks
+1. Hit-test & select card on canvas `contextmenu`; ignore while drawing a polygon (deferred to item 8).
+2. Lightweight floating menu styled with CSS classes, clamped to viewport, dismissed on outside click / `Esc` / resize / scroll.
+3. Direct single-card download (`exportSingleCard`, no ZIP).
+4. "Set as main target size" using shared `measureQuadMm` helper.
+5. "Delete card" reusing `deleteSelectedCard()` / `deleteSelectedRectCard()`.
+
+---
+
+## 8. Faster manual quad drawing (4-click auto-close, undo last point, snap to edges)
+
+**Difficulty:** S–M (depends on item 4, which is now done)
+**Status:** planned (not started)
+**Reference code:** `C:\Projects\CardCrop\card_crop_layout_py\card_crop.py` (L1164–1171 auto-complete on 4th click; L1106–1111 RMB undo last point; L953–957 rubber-band preview incl. closing edge to first point after 3 clicks)
+
+### Context
+- In "Draw shape" mode a polygon is finished only by clicking near the first point (<20 px) or pressing Enter. A misplaced point can be undone with `Ctrl+Z` (added in item 15), but not with right-click or `Backspace`.
+- The preview (`renderer.js`) draws only the edge from the last point to the mouse, not the closing edge.
 - For cards (the main use case) 4 points are always enough. CardCrop's flow: click 4 corners ⇒ card done, right-click ⇒ remove last point.
 
 ### Tasks
-1. **Undo last point:** right-click (`contextmenu` + `preventDefault`), `Backspace` and `Ctrl+Z` remove the last draft point. With an empty draft they do nothing (they never delete cards).
-2. **Auto-close on the 4th click (default).** Holding `Shift` while placing the 4th point continues drawing an N-gon (finish with Enter or by clicking the first point, as today). Then order the corners (item 3).
+1. **Undo last point:** right-click (`contextmenu` + `preventDefault`) and `Backspace` (in addition to existing `Ctrl+Z`) remove the last draft point. With an empty draft they do nothing (they never delete cards).
+2. **Auto-close on the 4th click (default).** Holding `Shift` while placing the 4th point continues drawing an N-gon (finish with Enter or by clicking the first point, as today). Order corners in place (item 4).
 3. **Full preview:** after 3 points, also draw the edge from the mouse to the first point (dashed), so the whole quad is visible before the 4th click.
-4. **Snap to edges (proposal):** after auto-close, if *Refine corners* is enabled, run `refineCardCorners(dom.sourceCanvas, quad, { band })` (`edge-refine.js` L356, same as `ml-detector.js` L164) on the drawn quad. The user clicks roughly near the corners and the card snaps to the real edges. If refinement fails, its sanity checks return the clicked corners unchanged.
+4. **Snap to edges (proposal):** after auto-close, if *Refine corners* is enabled, run `refineCardCorners(dom.sourceCanvas, quad, { band })` (`edge-refine.js`) on the drawn quad. The user clicks roughly near the corners and the card snaps to the real edges.
 
 ### UX
 - Show a small "2/4" point counter next to the cursor while drawing.
-- Update the *Draw Shape* instructions text (4 clicks, Shift for more points, right-click / Backspace to undo a point).
+- Update the *Draw Shape* instructions text (4 clicks, Shift for more points, right-click / Backspace / Ctrl+Z to undo a point).
 
 ### Verification
 - 4 clicks ⇒ card is created, upright, and snapped to the edges when refinement is on.
@@ -128,58 +195,52 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 
 ---
 
-## 5. Card right-click context menu (save single card / set target size / delete)
+## 9. Optional fill / square off rounded card corners on export
 
-**Difficulty:** S–M
-**Status:** implemented 2026-12-05 (`js/cards/context-menu.js`; syntax-checked, browser check pending). Right-click while drawing a polygon is swallowed and does nothing until item 4 adds undo-last-point.
+**Difficulty:** S–M (pure-JS `ImageData` pass on 4 small corner patches; no OpenCV needed)
+**Status:** planned (not started)
+**Reference code:** `C:\Projects\CardCrop\card_crop_layout_py\card_crop.py` (L510–580 `get_dominant_color` & `fill_rounded_corners`, called at L1235)
 
 ### Context
-- Exporting currently always packs every card on the scan into a `.zip` archive (`js/cards/export.js`), even when the user only wants to re-export or grab one card.
-- Grabbing a card's dimensions as the target size for auto-detect currently requires opening the Settings modal and clicking the "Get from card" button (`js/cards/events.js` L226–246).
-- Deleting a card requires selecting it first and pressing `Delete` / `Backspace` or clicking the toolbar button.
-- There is currently no `contextmenu` handler on the canvas.
+- Physical cards have rounded corners, so when scanned/photographed and warped into a rectangle, tiny triangular slivers of scanner/table background remain in the 4 sharp corners.
+- For Print-and-Play (PnP) sheets, squared-off corners (filled with the card's border color) print and cut much cleaner than leaving dark/white background triangles.
+- CardCrop's `fill_rounded_corners` works cleanly on each of the 4 `r × r` corner patches (where `r ≈ 0.11 * min(w, h)`):
+  1. Sample pixels in an inner arc ring (`0.65r ≤ dist ≤ 0.92r` from the arc center `(r, r)`) right inside the card's border.
+  2. Find the dominant color by quantizing RGB in steps of 8, taking the most frequent bucket, and computing the median RGB of pixels in that bucket (`get_dominant_color`).
+  3. Blend pixels outside the arc (`dist > r - 1.5`, with ~2.5 px soft anti-aliasing) toward that dominant color (with a subtle gradient toward the tip so it looks natural).
 
 ### Tasks
-1. **Hit-test & selection on right-click.** Listen to `contextmenu` on `dom.canvas`.
-   - If `state.isDrawingPolygon` is active, defer to item 4's undo-last-point behaviour instead of opening the menu.
-   - Otherwise, check whether the cursor is over a card (`findCardContaining` in Freeform, `pointInRectCard` in Rect). If not on a card, close any open menu and do nothing.
-   - If on a card, call `e.preventDefault()`, select that card (so the user sees which card is targeted), and open the custom menu at `(e.clientX, e.clientY)` clamped within the viewport.
-2. **Custom menu UI.** Lightweight floating menu styled with CSS classes/variables (no inline styles except `left`/`top`). Dismiss on outside click, `Esc`, window resize/blur, or canvas scroll.
-3. **Save single card (no ZIP).** Extract single-card warp + PNG/JPG encoding (with DPI injection, current format/quality, and filename `${prefix}${padIndex}.${ext}`) from `export.js` into a reusable `exportSingleCard(cardIndex)` helper, and trigger a direct file download.
-4. **Use size as main target size.** Compute the card's `mmW × mmH` using the same logic as `events.js` L226–245 (average opposite sides → `min`/`max` → convert with current DPI to mm, or `state.rectWidth`/`state.rectHeight` in Rect mode; hide/disable for N-gons with ≠ 4 corners). Write the values into the **first** `.ce-size-row` (`.ceWidthInput` / `.ceHeightInput`) in `dom.sizeListContainer`, call `updateSettingsSummary()`, and show a confirmation toast (e.g. `Target size set: 63.0 × 88.0 mm`). Extract the shared measurement helper so `events.js` and the context menu don't duplicate it.
-5. **Delete card.** Reuse `deleteSelectedCard()` / `deleteSelectedRectCard()` (since right-clicking already selects the card) so DB saving, UI updates, and future Undo (item 10) stay consistent.
+1. New pure-JS module `js/cards/corner-fill.js` exporting `fillRoundedCorners(canvas, { radiusRatio = 0.11 })` operating directly on `ctx.getImageData` for only the 4 `r × r` corner squares (fast, zero OpenCV dependency).
+2. Add an optional export setting **"Fill rounded corners (for PnP)"** (checkbox, **off by default**, plus optional radius % input or default 11%) to Settings (see shared notes).
+3. Apply it as a post-warp step in both `export.js` and `batch-export.js` (only for 4-corner warped cards, after warp and lighting normalization).
 
 ### UX
-- Show contextual details right in the menu items (e.g. **Save card #3 (PNG)**, **Set as main target size (63.0 × 88.0 mm)**, **Delete card #3**), with subtle danger styling on Delete.
-- Works in both Freeform and Rect modes (N-gons omit or disable the target-size item).
-- Mention right-click on a card in the instructions text (`index.html`).
+- Off by default so scans of square-cornered tokens or transparent N-gons are untouched.
+- Show in settings summary row when enabled (e.g. `Fill corners`).
+- Optional: show a tiny preview or subtle corner arc overlay on the selected card so the user can check the radius.
 
 ### Verification
-- Right-click on card #2 in Freeform or Rect mode ⇒ card #2 highlights, menu opens inside viewport bounds.
-- Click "Save card #2" ⇒ downloads `${prefix}02.png` (or `.jpg`) directly without a `.zip`, respecting DPI and quality settings.
-- Click "Set as main target size" ⇒ first target size row in Settings updates to the card's `mm` dimensions, settings summary updates, toast appears.
-- Click "Delete card #2" ⇒ removes card #2, updates card count and saved DB.
-- Right-click empty canvas or while drawing a polygon ⇒ context menu does not appear.
-- Press `Esc` or click elsewhere ⇒ menu closes.
+- Export a rounded-corner playing card on a dark/colored background with the option off vs on ⇒ background triangles vanish and blend seamlessly into the card border with no jagged step.
+- Verify white-bordered, black-bordered, and colored-bordered cards.
 
 ---
 
-## 6. Optional inner edge trim (crop margin) during warp
+## 10. Optional inner edge trim (crop margin) during warp
 
 **Difficulty:** M
 **Status:** planned (not started)
-**Reference code:** `C:\Projects\CardCrop\Card-crop\card_crop.py` (L29 `CROP_MARGIN = 3`; L232–241 `get_output_size_and_dst` expanding `target_dst` to `(-CROP_MARGIN, -CROP_MARGIN)` .. `(w_px - 1 + CROP_MARGIN, h_px - 1 + CROP_MARGIN)`)
+**Reference code:** `C:\Projects\CardCrop\card_crop_layout_py\card_crop.py` (L59 `CROP_MARGIN = 3`)
 
 ### Context
-- `warp.js` maps the 4 card corners exactly to `(0, 0)` .. `(outW - 1, outH - 1)` (L97–102 in `warpCanvasJS`, L177–182 in the OpenCV path).
+- `warp.js` maps the 4 card corners exactly to `(0, 0)` .. `(outW - 1, outH - 1)` (in both `warpCanvasJS` and the OpenCV path).
 - Moving the destination quad outward by a small margin trims 1–3 px on every side in the same warp pass (no second resampling). This removes leftover slivers of scanner background or small corner misalignment.
 
 ### Tasks
 1. Add `opts.cropMargin` (px, default `0`) to `warper.warp(pts, outW, outH, opts)` in both the OpenCV and pure-JS paths.
-2. Add a **"Trim edges (px)"** setting (number 0–10, default 0) to the Card Extraction settings (see shared notes) and pass it from the shared export helper. Applies to both Freeform and Rect mode.
+2. Add a **"Trim edges (px)"** setting (number 0–10, default 0) to the Card Extraction settings (see shared notes) and pass it from `export-utils.js` / exports. Applies to both Freeform and Rect mode.
 
 ### UX
-- **Output size stays the same.** The card content is scaled up very slightly, so a 63 × 88 mm card is still 63 × 88 mm (matters for item 7).
+- **Output size stays the same.** The card content is scaled up very slightly, so a 63 × 88 mm card is still 63 × 88 mm (matters for item 11).
 - When the trim is > 0, draw a thin dashed inner outline on the selected card on canvas, so the user sees what will be cut off.
 - Show it in the settings summary row (e.g. "trim 2px").
 
@@ -188,24 +249,24 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 
 ---
 
-## 7. Optional fixed physical output size (`W × H mm @ DPI`) in Freeform export
+## 11. Optional fixed physical output size (`W × H mm @ DPI`) in Freeform export
 
 **Difficulty:** M
 **Status:** planned (not started)
-**Reference code:** `C:\Projects\CardCrop\Card-crop\card_crop.py` (L22–27 `CARD_WIDTH_MM`/`OUT_WIDTH`/`OUT_HEIGHT`; L232–241 `get_output_size_and_dst`; L189–217 inline editable W/H mm panel)
+**Reference code:** `C:\Projects\CardCrop\card_crop_layout_py\card_crop.py` (L54–56 `CARD_WIDTH_MM`/`CARD_HEIGHT_MM`; L775–785 `get_output_size_and_dst`; L424–476 inline editable W/H mm panel)
 
 ### Context
-- In Freeform mode `export.js` (L49–56) and `batch-export.js` (L327–333) always compute `outW`/`outH` from the pixel edge lengths of the source quad (`max(widthA, widthB)` × `max(heightA, heightB)`), even when Target Sizes (mm) + DPI are set.
+- In Freeform mode `export-utils.js` always computes `outW`/`outH` from the pixel edge lengths of the source quad (`max(widthA, widthB)` × `max(heightA, heightB)`), even when Target Sizes (mm) + DPI are set.
 - For cards photographed at an angle this gives inconsistent or squashed sizes instead of uniform PnP-ready cards.
 
 ### Tasks
 1. Add an export option **"Resize to target size"** (default off), available when Target Sizes are set.
-2. For each card pick the target size that matches best: compare the measured long/short sides with each target (orientation-independent). Landscape cards get `W` and `H` swapped. Then `outW = round(wMm / 25.4 * dpi)`, `outH = round(hMm / 25.4 * dpi)`.
+2. In `export-utils.js`, for each card pick the target size that matches best: compare the measured long/short sides with each target (orientation-independent). Landscape cards get `W` and `H` swapped. Then `outW = round(wMm / 25.4 * dpi)`, `outH = round(hMm / 25.4 * dpi)`.
 3. If no target is within ±10 %, export that card at its measured size (don't squash it to a wrong size).
 
 ### UX
 - After export, a toast like "9 cards resized to 63×88 mm, 1 card kept at measured size (no matching target)".
-- When the option is on and dimensions are shown (item 2), add the matched target to the selected card's label, e.g. "→ 63 × 88 mm", so the user knows before exporting.
+- When the option is on and dimensions are shown (item 3), add the matched target to the selected card's label, e.g. "→ 63 × 88 mm", so the user knows before exporting.
 - Show it in the settings summary row.
 
 ### Verification
@@ -214,22 +275,22 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 
 ---
 
-## 8. Optional lighting normalization for photographed cards (LAB + CLAHE)
+## 12. Optional lighting normalization for photographed cards (LAB + CLAHE)
 
 **Difficulty:** M (OpenCV.js port + memory handling + tuning)
 **Status:** planned (not started)
-**Reference code:** `C:\Projects\CardCrop\Card-crop\card_crop.py` (L60–79 `flatten_full_image_lighting`, L54–58 `normalize_lighting`, used at L574–581)
+**Reference code:** `C:\Projects\CardCrop\card_crop_layout_py\card_crop.py` (L90–109 `flatten_full_image_lighting`, L84–88 `normalize_lighting`, used at L1229–1234)
 
 ### Context
 - Cards photographed on a phone often have uneven lighting, shadows or vignetting.
-- The newer CardCrop version does it in **two stages**:
+- CardCrop does it in **two stages**:
   1. `flatten_full_image_lighting(img)`: once per source image, **before** warping. LAB → take `L`, downscale it to 256 px wide, Gaussian blur (`sigma=55`) on the small copy (milliseconds instead of a huge blur on the full scan), upscale the light map back with `INTER_CUBIC`, then `L_corr = L / illum * percentile(illum_small, 85)`. The 85th percentile (instead of the mean) aims at the well-lit area, so shadows are brightened rather than highlights dimmed. `a/b` are untouched.
   2. `normalize_lighting(warped)`: per exported card, **after** warping. Gentle CLAHE on `L` only (`clipLimit=1.2, tileGridSize=(8, 8)`).
 - Flattening the full image (not each card) gives a smoother, more consistent light estimate across all cards of one photo, and the background around the cards helps the estimate.
 
 ### Tasks
 1. New module `js/cards/lighting.js` with an OpenCV.js port of both stages (RGBA ↔ RGB ↔ LAB, free every intermediate `cv.Mat`). If OpenCV isn't loaded, skip with a toast instead of failing the export.
-2. Compute the flattened source **once per image** per export run (single and batch) and build the warper from it (depends on item 1's one-warper-per-image change).
+2. Compute the flattened source **once per image** per export run (single and batch) and build the warper from it (builds on item 1's one-warper-per-image change).
 3. Add a **"Normalize lighting (for photos)"** export setting, **off by default** so flatbed scans are untouched.
 4. Later, separately: test the flattening step as pre-processing before Canny in `cv-detector.js` on shadowed photos.
 
@@ -243,99 +304,65 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 
 ---
 
-## 9. Use target card sizes in AI (YOLOv8) detection
+## 13. Multi-image queue (load multiple images & step Prev/Next)
+
+**Difficulty:** M
+**Status:** planned (not started)
+**Reference code:** `C:\Projects\CardCrop\card_crop_layout_py\card_crop.py` (L662–762 folder image queue, L1220 `Enter`/`N` next image)
+
+### Context
+- Currently `#ceFileInput` only loads a single file at a time. When scanning or photographing a deck across 10–30 images, the user has to click Upload and pick each file manually one by one.
+- Because layouts are already auto-saved per filename in `state.coordsDatabase` (`ini-handler.js`), adding a multi-file queue lets users load all scans at once, auto-detect / tweak each image, and step through them seamlessly — then use *Batch Export* (or download per image) at the end.
+
+### Tasks
+1. Add `multiple` attribute to `#ceFileInput` (and support multi-file drop if drag-and-drop is used).
+2. Store `state.imageQueue = []` and `state.currentQueueIndex = -1`. When 2+ non-PDF images are selected, sort them naturally by filename and load index `0`.
+3. Add a compact navigation bar (reusing the `#cePdfControls` layout/style): `← Prev`, `Image 2 / 12 (scan_02.jpg)`, `Next →`, hidden when only 1 file is loaded.
+4. Before switching to the prev/next image, call `saveCurrentToDatabase(false)` (if modified) and clear per-image Undo history (item 15), then load the next file and restore any existing `coordsDatabase` entry automatically.
+5. Optional shortcut: `PageUp` / `PageDown` (or `[` / `]`) to step between queued images.
+
+### UX
+- Single-file upload behaves identically to today (no extra UI shown).
+- Multi-file upload shows the `Prev / Next` bar and lets the user quickly review/fix auto-detected layouts across an entire deck of scans before batch exporting.
+
+### Verification
+- Select 5 scans ⇒ navigation bar shows `1 / 5`, edits on scan 1 are preserved when stepping to scan 2 and back to scan 1, and Undo history resets cleanly on each image switch.
+
+---
+
+## 14. Use target card sizes in AI (YOLOv8) detection
 
 **Difficulty:** M–L (filter is easy; refinement fallback needs geometry work and tests)
 **Status:** implemented 2026-12-05 (tasks 1–5 + toasts; synthetic Node test passes). Browser check on real scans still pending. Optional "faint dashed ignored detections" not done.
 
 ### Context
 - Target sizes (mm, "Target Sizes for Auto-Detect" + DPI) are read with `getTargetSizes()` in `js/cards/dom.js`.
-- Currently used only by:
-  - Classic OpenCV detector `js/cards/cv-detector.js` (~L27–40): converts mm → px with DPI, filters contours by area, aspect ratio, min/max side.
-  - Manual card creation by click: `mouse-handlers.js` `createFreeformCardAt` (~L30–34).
-- **Not** used by:
-  - AI detector `ml-detector.js`.
-  - Corner refinement `edge-refine.js` (`refineQuadOnGray` / `refineCardCorners`).
-  - Hough detector `hough-detector.js` (imports `getTargetSizes` on L1 but never calls it).
-- Conversion: `px = mm * dpi / 25.4`. A wrong DPI gives wrong pixel sizes, so every size check must be tolerant and switch itself off when sizes aren't set.
+- Previously used only by `cv-detector.js` and manual click creation, not by `ml-detector.js` or `edge-refine.js`.
 
 ### Tasks
-1. **Quick win (do any time):** Hough: remove the unused `getTargetSizes` import, or use it for filtering like OpenCV.
-2. **Filter AI false positives by size.** In `ml-detector.js`, after NMS and conversion to source coordinates, if target sizes are set: compute each detection's long/short side (OBB w/h ÷ scale) and drop detections whose sides or aspect ratio differ from every target by more than a tolerance (e.g. ±15 % sides, ±10 % aspect). Never drop everything: if all would be dropped, keep the original list (DPI is probably wrong).
-3. **Fallback for failed sides in corner refinement.** In `refineQuadOnGray`, accept an optional `opts.expectedSize = { w, h }` (px). When exactly one side fails to fit but its opposite side succeeded, rebuild the failed side as a line parallel to the opposite one at the expected distance, instead of falling back to the raw AI side.
-4. **Check the refined result against the expected size.** If the refined quad's average width/height (orientation-matched) differ from `expectedSize` by more than ~2 %, treat refinement as failed and use the raw AI corners (or the fallback from task 3).
-5. Pass `expectedSize` from `ml-detector.js` (the target closest to the raw detection when several are set).
-
-### UX
-- Toast when detections are filtered: "Ignored 2 detections that don't match the target sizes".
-- Toast when everything would be filtered: "No detection matches the target sizes. Check the DPI setting", and keep all detections.
-- Optional later: draw the ignored detections as faint dashed outlines that the user can click to accept.
-
-### Verification
-- Extend the synthetic Node test (`edge-refine-test.mjs` in the conversation scratch dir; copy `edge-refine.js` to an `.mjs` file before importing because `package.json` is CommonJS): (a) one side with no contrast + `expectedSize` ⇒ corners still within 1 px; (b) wrong `expectedSize` ⇒ raw corners returned.
-- Browser check on real scans: AI detect with sizes set vs not set, with refinement on and off.
-
-### Related notes
-- Corner refinement (done): profiles perpendicular to each AI side within ±band (≈ ±6 model px, `band = clamp(round(6/scale), 10, 60)`), outermost gradient peak with sub-pixel parabola, robust TLS line fit (inlier threshold capped at 3 px, final MAD ≤ 1 px), corners = intersections. Sanity checks: shift ≤ 1.5·band, angles 60–120°, convex. Setting `ceRefineCornersCheckbox` (default on).
-- Why the model alone isn't pixel-accurate: input downscaled to 1024 px (≈3.4 source px per model px on A4 @ 300 DPI), OBB = rotated rectangle (can't express skew/perspective), smallest model (`yolov8n-obb`). More training scans give little gain on corner accuracy (v0.1 512 imgs vs v0.3 1216 imgs: mAP50-95 0.982 vs 0.981).
+1. Hough: remove unused `getTargetSizes` import or use it for filtering.
+2. Filter AI false positives by target size (±15 % sides, ±10 % aspect; never drop everything).
+3. Fallback for a single failed side in `refineQuadOnGray` using `expectedSize`.
+4. Sanity-check refined quad against `expectedSize` (~2 % tolerance).
+5. Pass closest target as `expectedSize` from `ml-detector.js`.
 
 ---
 
-## 10. Undo / Redo for user edits
+## 15. Undo / Redo for user edits
 
 **Difficulty:** L (touches every edit path; the "merge moves" rule needs care)
 **Status:** implemented 2026-12-07 (`js/cards/history.js`, toolbar Undo/Redo buttons, `Ctrl+Z` / `Ctrl+Y` / `Ctrl+Shift+Z`, polygon draft undo, per-mode stacks, move merging, telemetry flag restore; syntax-checked and Node unit-tested, browser check pending). Requirements agreed on 2026-12-04.
 
 ### Agreed requirements
-1. **Lifetime:** history lives only while the current image stays open. Loading another image (or reloading the page) clears it. Not persisted.
-2. **Scope:** only card geometry edits. **Settings are not in history** (DPI, target sizes, rect W/H/skew inputs, colors, export options, etc.).
-3. **Mode switch** (Freeform ↔ Rect) is **not** a history step and does not clear history. Each mode keeps its own history (agreed).
-4. **Batch processing** (multi-image auto-detect) is **out of scope**.
-5. **Corner moving = one step until the user switches to another corner.** All moves of the same corner (any mix of mouse drags and arrow-key nudges) merge into one undo step. The step closes when the user selects another corner or card (click, Tab, Enter), or makes any other edit.
-6. **Card moving = one step until the user switches to another card.** Same rule for moving a whole card (Freeform drag / Ctrl+arrows, Rect-mode move / rotate).
-
-### Approach: snapshot history
-- There's already a single choke point: `saveCurrentToDatabase()` (`js/cards/ini-handler.js` L15) deep-copies the current card geometry after each finished user edit. Every place that calls it (`mouse-handlers.js` on mouse-up, `keyboard-handlers.js`, `card-operations.js`) is a natural "commit" point.
-- `state.history = { freeform: { undo: [], redo: [] }, rect: { undo: [], redo: [] }, openStep: null }`. Snapshot = `detectedCards` (Freeform) or `rectCards` (Rect). Cap at ~50 steps per mode. Reset in `resetState()` / on image load.
-- Before a new step starts, push the current snapshot to `undo` and clear `redo`.
-- Merging rule (requirements 5 and 6): `openStep = { kind: 'corner' | 'card', cardIdx, cornerIdx }`. On a move, if `openStep` matches the same corner / same card, don't push a new snapshot (the one saved before the first move is still the "before" state). Otherwise push and set a new `openStep`. Any other action (add, delete, auto-detect, selecting a different target, undo / redo) sets `openStep = null`.
-- Snapshots instead of a command pattern: card data is tiny (a few dozen points), so cloning is cheap, and no inverse logic is needed for each operation.
-
-### What counts as one undo step
-| Action | Undo step |
-|---|---|
-| Auto-detect (ML / CV / Hough), replacing all cards | 1 step (very important: one key brings back manual work that auto-detect overwrote) |
-| Add card (click / draw shape) | 1 |
-| Delete card | 1 |
-| Moving one corner (drags + arrow nudges) | 1 for the whole series, until another corner or card is selected |
-| Moving one card (drags + arrow nudges; Rect move / rotate) | 1 for the whole series, until another card is selected |
-| Clear all cards / load coordinates from INI | 1 |
-| **Not** in history | zoom, pan, selection itself, minimap, all settings (incl. rect W/H/skew inputs), colors, mode switch |
-
-### Keys and UI
-- `Ctrl+Z` = undo, `Ctrl+Shift+Z` / `Ctrl+Y` = redo. Match on `e.code` (`KeyZ`, `KeyY`) so it works on Cyrillic layouts. Plain `Z` still toggles zoom (the global shortcuts block skips Ctrl).
-- Undo / Redo toolbar buttons with tooltips naming the action ("Undo: move corner"), disabled when the stack is empty.
-- Short toast after each undo / redo ("Undo: delete card").
-- After undo, select the card that changed and scroll it into view if it's off-screen (the user sees what was undone).
-- While drawing a polygon, `Ctrl+Z` removes the last draft point instead (item 4).
-- Add the shortcuts to the instructions text.
-
-### Implementation notes
-- After restoring a snapshot, clear `hoveredPoint` / `draggedCard` and reselect by card index + corner index (they point at objects from the old arrays).
-- Restoring must call `saveCurrentToDatabase(..., isUserAction)` without pushing to history (needs a flag), plus `updateButtonStates()` and `redraw()`.
-- Telemetry: an undo that brings back the exact AI output should reset `userEditedCoords`, so unchanged AI results aren't uploaded as "corrections".
-
-### Verification
-- Drag the same corner 3 times and nudge it with arrows, then `Ctrl+Z` ⇒ the corner goes back to where it was before the first drag, in one step.
-- Move corner A, then corner B, then `Ctrl+Z` twice ⇒ B is restored first, then A.
-- Auto-detect over manual cards, then `Ctrl+Z` ⇒ manual cards come back. `Ctrl+Y` ⇒ detection result again.
-- Change DPI / target sizes ⇒ nothing is added to history.
-- Switch to Rect and back ⇒ Freeform history is still there.
-- Load another image ⇒ Undo / Redo buttons are disabled.
+1. **Lifetime:** in-memory only while the current image/page stays open.
+2. **Scope:** card geometry edits only (settings excluded).
+3. **Mode switch:** not a history step, does not clear history; separate stacks per mode.
+4. **Batch processing:** out of scope.
+5. **Corner / card move merging:** consecutive drags & arrow nudges on the same corner/card (and Rect rotation) merge into one undo step until another target is selected or another edit happens.
 
 ---
 
-## 11. Clean up inline styles in HTML & JS
+## 16. Clean up inline styles in HTML & JS
 
 **Difficulty:** L by volume (≈215 places), low complexity, no user-visible change
 **Status:** planned (not started)
@@ -351,14 +378,39 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 3. In `js/`, toggle classes (`classList.toggle('is-hidden', …)`) instead of setting `.style.display`. Keep `.style` only for truly dynamic values (progress bar width, zoom/minimap positions, dynamic colors).
 
 ### Approach
-- Do it **gradually, one area per PR** (settings modal, toolbar, PDF extract, descreen, grid), and visually check each area, instead of one big change. New items (2, 4, 5, 6, 7, 8, 10) should use classes from the start so the count doesn't grow.
+- Do it **gradually, one area per PR** (settings modal, toolbar, PDF extract, descreen, grid), and visually check each area, instead of one big change. New items should use classes from the start so the count doesn't grow.
 
 ---
 
-## 12. Improve edge detection across varied backgrounds (white, black, colored)
+## 17. UI localization (EN default, UK, RU)
+
+**Difficulty:** L by volume (many strings across HTML and JS), low complexity
+**Status:** planned (not started)
+
+### Context
+- All UI labels, tooltips, instructions, modals, alerts/confirmations, toasts, and context-menu items across the 4 tabs (Grid, Card Extraction, Descreen, PDF Extract) are currently hardcoded in English in `index.html` and `js/`.
+- The project has **zero build step**, so localization should be a lightweight native ES module with no external library required.
+
+### Tasks
+1. Create `js/i18n.js` with `en` (default), `uk` (Ukrainian), and `ru` (Russian) translation dictionaries, a `t(key, vars)` helper (with simple `{name}` interpolation and fallback to `en`), and `applyTranslations(root)` for static DOM elements (`data-i18n`, `data-i18n-title`, `data-i18n-placeholder`, `data-i18n-html` for formatted instructions).
+2. Add a compact language selector (`EN` / `UK` / `RU`) in the top bar or header, persisted in `localStorage` (default `'en'`, updating `<html lang="...">`).
+3. Annotate static text, button tooltips, modal labels, and instructions in `index.html` with `data-i18n*` attributes.
+4. Replace hardcoded user-facing strings in JS (toasts, `showAlert` / `showConfirm`, dynamic button labels like `Download N cards`, context menu items, Undo/Redo labels, settings summary) with `t(...)`.
+
+### Approach
+- Roll out **one tab at a time** (header/shared dialogs → Card Extraction → Grid → Descreen → PDF Extract) so each PR is easy to review and verify visually.
+
+### Verification
+- Default load shows English (`en`).
+- Switching `EN` ↔ `UK` ↔ `RU` immediately updates all visible labels, tooltips, instructions, modals, and subsequent toasts/dialogs without reload, and persists across page reloads.
+
+---
+
+## 18. Better edge detection across varied backgrounds (white, black, colored)
 
 **Difficulty:** XL (research: needs real failure cases and step-by-step trials)
 **Status:** planned (not started)
+**Reference code:** `C:\Projects\CardCrop\card_crop_layout_py\card_crop.py` (L219–282 `split_box_by_gaps`, L285–421 `auto_detect_cards`: multi-channel RGB+LAB Canny, border flood-fill foreground mask, 2-pass faint-card detection)
 
 ### Context
 - The app is used by different people on varied scan backgrounds: white scanner bed (most common), black, red and other colored sheets.
@@ -366,34 +418,10 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 - Before adding background estimation or UI controls, test the current refinement on real scans and apply simple, no-UI wins first.
 
 ### Prioritized steps
-1. **Collect real-scan failure cases.** Test `edge-refine.js` on real scans (white, black, colored backgrounds; cards with and without borders) and note where corners still miss. **Proposal:** use telemetry. Today `telemetry.js` uploads only the final (user-corrected) corners. Also sending the original AI/refined corners would let us sort uploads by how far the user moved them and find the worst failures automatically.
-2. **Color gradient instead of grayscale (cheap win).** In `edge-refine.js`, compute the edge gradient across RGB channels (e.g. max of ΔR, ΔG, ΔB) instead of grayscale. Fixes colored backgrounds with the same brightness as the card edge, with no background estimation or UI.
-3. **White-on-white shadow handling.** On a white scanner bed with white-bordered cards, only a thin shadow line along the edge separates card from background (two close, opposite gradients). Detect this narrow dark dip and take the correct side of the shadow as the card edge.
-4. **Automatic background color estimation (if steps 2–3 aren't enough).** Estimate the local background color and spread from an outer ring around each AI quad (or a border strip of the whole image for the `cv-detector.js` foreground mask), with a fallback when the background is too uneven.
-5. **Eyedropper tool (only if needed).** Manual background picker (e.g. 7×7 median patch + "Reset to Auto"), only if real scans show cases where the automatic handling fails.
-
----
-
-## 13. Crisp thin overlay lines in the zoom window
-
-**Difficulty:** S (localized to `js/cards/renderer.js`)
-**Status:** done
-
-### Context
-- Both `updateZoomWindowFreeform` (`renderer.js` L434) and `updateZoomWindowRect` (`renderer.js` L516) copy pixels from `dom.canvas`, which already has the main-canvas overlays baked in.
-- Main-canvas overlays are scaled by `getRenderScale()` (`canvas.width / canvas.clientWidth`, often 3–6× on high-DPI scans) so they stay readable when zoomed out. When `zoomCanvas` copies that region — even at `1x`, and worse at `2x`–`4x` — the card edge lines (`1.5 * scale`), corner rings (`3 * scale`), card numbers and angle badges (`90.16°`) appear huge and obscure the actual card corner.
-
-### Tasks
-1. **Draw the clean image in the zoom window.** In `updateZoomWindowFreeform` and `updateZoomWindowRect`, draw the cropped area from `dom.sourceCanvas` instead of `dom.canvas` (adjusting `sx`/`sy` for canvas padding `pad.x`/`pad.y` and handling crops that extend outside image bounds cleanly).
-2. **Render crisp 1px vector overlays on `dom.zoomCtx`.** Transform the relevant card corners/edges into zoom-canvas coordinates (`(x - srcOriginX) * zoomFactor`, `(y - srcOriginY) * zoomFactor`) and draw:
-   - Card edges with a thin fixed `lineWidth` (e.g. `1px`), using the user's selected line color and opacity (or rect-mode stroke color).
-   - Corner marker as a thin `1px` crosshair (and optional thin/subtle ring) that leaves the exact corner pixel visible.
-   - Omit oversized card numbers and dimension/angle labels from the zoom window so they don't cover the corner.
-3. **Rect mode:** clip each quadrant before drawing its card edges so lines from one quadrant don't bleed into neighboring quadrants.
-
-### UX
-- No new setting needed: the zoom window always shows sharp 1px guide lines and an unobstructed view of the card edge at every zoom level (`1x`, `2x`, `4x`, etc.).
-
-### Verification
-- Open a high-DPI scan (e.g. 600 DPI) in both Freeform and Rect modes and inspect the zoom window at `1x`, `2x`, and `4x`.
-- Confirm the card border and corner crosshair stay 1px thin, align exactly with the main canvas coordinates (including with non-zero canvas padding and near image edges), and no blown-up labels obscure the corner.
+1. **Collect real-scan failure cases.** Test `edge-refine.js` on real scans (white, black, colored backgrounds; cards with and without borders) and note where corners still miss. **Proposal:** use telemetry — also sending the original AI/refined corners alongside user-corrected corners would let us sort uploads by how far the user moved them and find the worst failures automatically.
+2. **Color gradient instead of grayscale (cheap win).** In `edge-refine.js`, compute the edge gradient across RGB channels (e.g. max of ΔR, ΔG, ΔB) instead of grayscale. In `cv-detector.js`, combine Canny across RGB + normalized LAB `a`/`b` channels (as in CardCrop `auto_detect_cards` L293–309). Fixes colored backgrounds with the same brightness as the card edge, with no UI.
+3. **Border flood-fill & 2-pass faint-card detection (for `cv-detector.js`).** CardCrop's `auto_detect_cards` (L311–421) closes edges with a small `5×5` kernel and flood-fills the exterior background from image borders (avoiding merging neighbouring cards), then runs a 2nd pass on remaining free space using connected-component-filtered edges + bright-over-median-background pixels to catch pale/white cards without triggering on table glare.
+4. **Split merged adjacent cards (`split_box_by_gaps`).** When two close cards merge into one contour, warp the box's background-difference map and look for columns/rows that are >65 % background to split the merged box into individual cards (CardCrop L219–282).
+5. **White-on-white shadow handling.** On a white scanner bed with white-bordered cards, only a thin shadow line along the edge separates card from background (two close, opposite gradients). Detect this narrow dark dip and take the correct side of the shadow as the card edge.
+6. **Automatic background color estimation (if steps 2–5 aren't enough).** Estimate the local background color and spread from an outer ring around each AI quad (or a border strip of the whole image for the `cv-detector.js` foreground mask), with a fallback when the background is too uneven.
+7. **Eyedropper tool (only if needed).** Manual background picker (e.g. 7×7 median patch + "Reset to Auto"), only if real scans show cases where the automatic handling fails.

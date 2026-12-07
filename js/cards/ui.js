@@ -78,7 +78,7 @@ export function updateButtonStates() {
 const SETTINGS_KEY = 'ce_user_settings';
 const DEFAULT_SETTINGS = {
     shareData: false,
-    detectionEngine: 'cv',
+    detectionEngine: 'ai',
     refineCorners: true,
     lineColor: '#007bff',
     lineOpacity: '0.50',
