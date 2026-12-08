@@ -59,7 +59,6 @@ dom.dimensionsCheckbox = document.getElementById("ceDimensionsCheckbox");
     dom.rectSkewPx = document.getElementById("ceRectSkewPx");
 
     // Freeform-only rows (for show/hide on mode switch)
-    dom.freeformStylingRow = document.getElementById("ceFreeformStylingRow");
     dom.freeformDimensionsRow = document.getElementById("ceFreeformDimensionsRow");
 
     // Mode-specific instruction spans & guide cards

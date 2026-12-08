@@ -147,7 +147,7 @@
     <header class="main-header">
         <div class="app-title-group">
             <h1 class="app-title">Image & PDF Slicer</h1>
-            <span class="app-version">v6.8.2</span>
+            <span class="app-version">v6.8.3</span>
         </div>
 
         <div class="tabs">
@@ -1312,8 +1312,8 @@
             </div>
             <div class="ce-modal-body">
 
-                <div class="ce-calc-row">
-                    <div class="ce-calc-group" id="ceFreeformStylingRow">
+                <div class="ce-calc-row" id="ceDisplayStyleRow">
+                    <div class="ce-calc-group">
                         <label>Line Style</label>
                         <div class="input-container justify-space-between">
                             <div class="flex-row align-center gap-5">
@@ -1489,33 +1489,38 @@
                     </div>
                 </div>
 
-                <div class="ce-calc-row">
+                <div class="ce-calc-row" id="ceDetectionRow">
                     <div class="ce-calc-group">
-                        <label>Detection Engine</label>
-                        <select id="ceDetectionEngineSelect" class="input-narrow-sm"
-                            style="width: 100%; margin-bottom: 8px;">
-                            <option value="ai" selected>AI Detection (YOLOv8)</option>
-                            <option value="cv">Classic Detection (OpenCV)</option>
-                            <option value="hough">Hough Transform (Beta)</option>
-                        </select>
-                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
-                            <input type="checkbox" id="ceRefineCornersCheckbox" checked
-                                style="margin: 0; accent-color: var(--accent); width: 14px; height: 14px; cursor: pointer;">
-                            <label for="ceRefineCornersCheckbox"
-                                style="text-transform: none; font-size: 13px; color: var(--text); font-weight: 500; margin-bottom: 0; cursor: pointer;">Refine
-                                corners by detecting edges</label>
+                        <div class="ce-detection-col">
+                            <label>Detection Engine</label>
+                            <select id="ceDetectionEngineSelect" class="input-narrow-sm"
+                                style="width: 100%; margin-bottom: 8px;">
+                                <option value="ai" selected>AI Detection (YOLOv8)</option>
+                                <option value="cv">Classic Detection (OpenCV)</option>
+                                <option value="hough">Hough Transform (Beta)</option>
+                            </select>
+                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+                                <input type="checkbox" id="ceRefineCornersCheckbox" checked
+                                    style="margin: 0; accent-color: var(--accent); width: 14px; height: 14px; cursor: pointer;">
+                                <label for="ceRefineCornersCheckbox"
+                                    style="text-transform: none; font-size: 13px; color: var(--text); font-weight: 500; margin-bottom: 0; cursor: pointer;">Refine
+                                    corners by detecting edges</label>
+                            </div>
                         </div>
-                        <label>Data Sharing</label>
-                        <div class="muted-small">
-                            This data is collected anonymously and helps us train AI models to improve the accuracy of
-                            automatic card detection.
-                        </div>
-                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
-                            <input type="checkbox" id="ceShareDataCheckbox" checked
-                                style="margin: 0; accent-color: var(--accent); width: 14px; height: 14px; cursor: pointer;">
-                            <label for="ceShareDataCheckbox"
-                                style="text-transform: none; font-size: 13px; color: var(--text); font-weight: 500; margin-bottom: 0; cursor: pointer;">Share
-                                data for AI</label>
+                        <div class="ce-detection-col">
+                            <label>Data Sharing</label>
+                            <div class="muted-small">
+                                This data is collected anonymously and helps us train AI models to improve the accuracy
+                                of
+                                automatic card detection.
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                                <input type="checkbox" id="ceShareDataCheckbox" checked
+                                    style="margin: 0; accent-color: var(--accent); width: 14px; height: 14px; cursor: pointer;">
+                                <label for="ceShareDataCheckbox"
+                                    style="text-transform: none; font-size: 13px; color: var(--text); font-weight: 500; margin-bottom: 0; cursor: pointer;">Share
+                                    data for AI</label>
+                            </div>
                         </div>
                     </div>
                 </div>

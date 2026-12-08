@@ -92,19 +92,6 @@ function handleFreeformKeyDown(e) {
         return;
     }
 
-    // Color cycle (freeform only)
-    if (!e.ctrlKey && !e.metaKey && !e.altKey) {
-        const key = e.key.toLowerCase();
-        if (key === 'c' || key === 'с') {
-            const colors = ['#000000', '#ffffff', '#808080', '#00ff00', '#0000ff', '#ff0000'];
-            let currentIndex = colors.indexOf(dom.lineColor.value.toLowerCase());
-            const nextIndex = currentIndex === -1 ? 0 : (currentIndex + 1) % colors.length;
-            dom.lineColor.value = colors[nextIndex];
-            redraw();
-            return;
-        }
-    }
-
     if (!state.selectedPoint) return;
 
     let step = 1;
@@ -352,6 +339,16 @@ export function handleGlobalKeyDown(e) {
                 dom.minimapCheckbox.checked = !dom.minimapCheckbox.checked;
                 dom.minimapCheckbox.dispatchEvent(new Event('change'));
             }
+            return;
+        }
+        if (key === 'c' || key === 'с' || code === 'KeyC') {
+            const colors = ['#000000', '#ffffff', '#808080', '#00ff00', '#0000ff', '#ff0000'];
+            const currentIndex = colors.indexOf(dom.lineColor.value.toLowerCase());
+            const nextIndex = currentIndex === -1 ? 0 : (currentIndex + 1) % colors.length;
+            dom.lineColor.value = colors[nextIndex];
+            saveSettingsToStorage();
+            redraw();
+            e.preventDefault();
             return;
         }
         if (key === '+' || key === '=') {

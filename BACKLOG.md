@@ -15,7 +15,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 | 9 | Optional fill / square off rounded card corners on export | S–M | new `corner-fill.js`, exports, settings |
 | 10 | Optional inner edge trim (crop margin) | M | `warp.js`, `export-utils.js`, exports, settings, `renderer.js` |
 | 11 | Optional fixed physical output size (mm @ DPI) | M | `export-utils.js`, exports, settings, `renderer.js` |
-| 12 | Optional lighting normalization for photos | M | new `lighting.js`, exports, settings |
+| 12 | Optional lighting normalization & white balance for photos | M | new `lighting.js`, exports, settings |
 | 13 | Multi-image queue (load multiple images & step Prev/Next) | M | `file-loader.js`, `events.js`, `state.js`, `index.html` |
 | 14 | ✅ Use target card sizes in AI detection | M–L | `ml-detector.js`, `edge-refine.js`, `hough-detector.js` |
 | 15 | ✅ Undo / Redo for user edits | L | `history.js`, state, all edit handlers, toolbar |
@@ -275,31 +275,43 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 
 ---
 
-## 12. Optional lighting normalization for photographed cards (LAB + CLAHE)
+## 12. Optional lighting normalization & white balance for photos (LAB + CLAHE + white-paper WB)
 
 **Difficulty:** M (OpenCV.js port + memory handling + tuning)
 **Status:** planned (not started)
 **Reference code:** `C:\Projects\CardCrop\card_crop_layout_py\card_crop.py` (L90–109 `flatten_full_image_lighting`, L84–88 `normalize_lighting`, used at L1229–1234)
 
 ### Context
-- Cards photographed on a phone often have uneven lighting, shadows or vignetting.
-- CardCrop does it in **two stages**:
+- Cards photographed on a phone often have uneven lighting, shadows or vignetting, as well as warm/cool color casts from indoor bulbs.
+- **Lighting normalization** (from CardCrop) works in **two stages**:
   1. `flatten_full_image_lighting(img)`: once per source image, **before** warping. LAB → take `L`, downscale it to 256 px wide, Gaussian blur (`sigma=55`) on the small copy (milliseconds instead of a huge blur on the full scan), upscale the light map back with `INTER_CUBIC`, then `L_corr = L / illum * percentile(illum_small, 85)`. The 85th percentile (instead of the mean) aims at the well-lit area, so shadows are brightened rather than highlights dimmed. `a/b` are untouched.
   2. `normalize_lighting(warped)`: per exported card, **after** warping. Gentle CLAHE on `L` only (`clipLimit=1.2, tileGridSize=(8, 8)`).
 - Flattening the full image (not each card) gives a smoother, more consistent light estimate across all cards of one photo, and the background around the cards helps the estimate.
+- **White balance (white paper background):**
+  - Because all card polygons are already known, we can exclude all cards and sample background pixels in a ring around them (e.g. 10–40 px outside each card) so we measure the white paper right next to the cards rather than the table edges or card art.
+  - Filter sampled pixels to the ~50–90th luminance percentile (dropping dark shadows/table and specular lamp glare) and take the median paper color `(Rw, Gw, Bw)`.
+  - Apply physical Von Kries RGB gain scaling (`gainC = L_ref / Cw`, clamped to a safe range) instead of shifting `a/b` in LAB, so black card borders remain neutral black.
+  - Include a saturation sanity check: if the sampled background is clearly colored (user forgot to uncheck on a colored mat), skip WB and warn with a toast rather than tinting the export.
+- **Pipeline order** when both are enabled: **White Balance first → `flatten_full_image_lighting` → warp → `normalize_lighting` (CLAHE)**.
 
 ### Tasks
-1. New module `js/cards/lighting.js` with an OpenCV.js port of both stages (RGBA ↔ RGB ↔ LAB, free every intermediate `cv.Mat`). If OpenCV isn't loaded, skip with a toast instead of failing the export.
-2. Compute the flattened source **once per image** per export run (single and batch) and build the warper from it (builds on item 1's one-warper-per-image change).
-3. Add a **"Normalize lighting (for photos)"** export setting, **off by default** so flatbed scans are untouched.
+1. New module `js/cards/lighting.js` containing:
+   - Pure-JS white-paper auto white balance on `ImageData` (works even without OpenCV).
+   - OpenCV.js port of both lighting stages (RGBA ↔ RGB ↔ LAB, free every intermediate `cv.Mat`); if OpenCV isn't loaded, skip lighting normalization with a toast instead of failing the export.
+2. Compute the color-balanced / flattened source **once per image** per export run (single and batch) and build the warper from it (builds on item 1's one-warper-per-image change).
+3. Add two independent checkboxes in the photo-correction section of Settings (both **off by default** so flatbed scans are untouched; see shared notes for persistence and summary row `Lighting`, `WB`):
+   - **"Normalize lighting (for photos)"**
+   - **"Auto white balance (white paper background)"**
 4. Later, separately: test the flattening step as pre-processing before Canny in `cv-detector.js` on shadowed photos.
 
 ### UX
 - Apply only to exported cards. The canvas, detection and telemetry keep using the original image.
-- Proposal: a small before/after preview of the selected card next to the setting, so users can judge whether it helps their photo before exporting.
+- Proposal: a small before/after preview of the selected card next to the two checkboxes, so users can judge whether lighting normalization / white balance helps their photo before exporting.
 
 ### Verification
-- Photo with a strong shadow ⇒ evenly lit cards, colors unchanged. Flatbed scan with the option off ⇒ byte-identical output to before.
+- Photo with a strong shadow ⇒ evenly lit cards, colors unchanged. Flatbed scan with both options off ⇒ byte-identical output to before.
+- Photo taken under warm/cool lighting on white paper with WB on ⇒ paper & card whites turn neutral while black borders stay black (no color cast).
+- Photo on a colored mat with WB accidentally enabled ⇒ detected as non-white background, skipped safely with a toast.
 - Batch of 10 photos ⇒ no growth in memory between images (all Mats freed).
 
 ---

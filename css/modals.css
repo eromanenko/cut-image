@@ -482,10 +482,31 @@
     border: 1px solid var(--border);
 }
 
+.ce-detection-col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+#ceSettingsModal.is-rect-mode #ceDetectionRow {
+    grid-column: 1 / -1;
+}
+
+#ceSettingsModal.is-rect-mode #ceDetectionRow .ce-calc-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: start;
+}
+
 @media (max-width: 680px) {
     #ceSettingsModal .ce-modal-body {
         grid-template-columns: 1fr;
         gap: 12px;
+    }
+
+    #ceSettingsModal.is-rect-mode #ceDetectionRow .ce-calc-group {
+        grid-template-columns: 1fr;
     }
 }
 

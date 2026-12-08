@@ -286,10 +286,10 @@ export function applyModeUI(mode) {
     dom.freeformModeBtn.classList.toggle('active', !isRect);
     dom.rectModeBtn.classList.toggle('active', isRect);
 
-    // Show/hide toolbar rows
-    if (dom.freeformStylingRow) dom.freeformStylingRow.style.display = isRect ? 'none' : '';
+    // Show/hide toolbar rows & sync Settings modal layout
     if (dom.freeformDimensionsRow) dom.freeformDimensionsRow.style.display = isRect ? 'none' : '';
     if (dom.settingsSummaryRow) dom.settingsSummaryRow.style.display = isRect ? 'none' : 'flex';
+    if (dom.settingsModal) dom.settingsModal.classList.toggle('is-rect-mode', isRect);
     if (dom.rectControls) dom.rectControls.style.display = isRect ? '' : 'none';
 
     // Swap instruction text

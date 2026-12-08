@@ -256,6 +256,8 @@ function redrawFreeformMode() {
 function redrawRectMode() {
     sortRectCards();
     const scale = getRenderScale();
+    const colorRgb = hexToRgb(dom.lineColor.value);
+    const opacity = parseFloat(dom.lineOpacity.value);
 
     for (let i = 0; i < state.rectCards.length; i++) {
         const card = state.rectCards[i];
@@ -271,35 +273,31 @@ function redrawRectMode() {
         for (let j = 1; j < 4; j++) dom.ctx.lineTo(corners[j].x, corners[j].y);
         dom.ctx.closePath();
 
-        let strokeColor, fillAlpha, lineWidth;
+        let strokeAlpha, fillAlpha, lineWidth;
         if (isSelected) {
-            strokeColor = '#007bff';
-            fillAlpha   = 0.15;
-            lineWidth   = 2.5 * scale;
+            strokeAlpha = Math.min(1, opacity + 0.35);
+            fillAlpha   = Math.min(0.45, opacity * 0.32);
+            lineWidth   = 3 * scale;
         } else if (isHovered) {
-            strokeColor = 'orange';
-            fillAlpha   = 0.10;
-            lineWidth   = 2 * scale;
+            strokeAlpha = Math.min(1, opacity + 0.2);
+            fillAlpha   = Math.min(0.35, opacity * 0.22);
+            lineWidth   = 2.2 * scale;
         } else {
-            strokeColor = 'rgba(180,0,0,0.7)';
-            fillAlpha   = 0.06;
+            strokeAlpha = opacity;
+            fillAlpha   = opacity * 0.12;
             lineWidth   = 1.5 * scale;
         }
 
-        dom.ctx.fillStyle = isSelected
-            ? `rgba(0,123,255,${fillAlpha})`
-            : isHovered
-                ? `rgba(255,165,0,${fillAlpha})`
-                : `rgba(180,0,0,${fillAlpha})`;
+        dom.ctx.fillStyle   = `rgba(${colorRgb.r}, ${colorRgb.g}, ${colorRgb.b}, ${fillAlpha})`;
         dom.ctx.fill();
-        dom.ctx.strokeStyle = strokeColor;
+        dom.ctx.strokeStyle = `rgba(${colorRgb.r}, ${colorRgb.g}, ${colorRgb.b}, ${strokeAlpha})`;
         dom.ctx.lineWidth   = lineWidth;
         dom.ctx.stroke();
 
         // Card number near TL corner
         const numFontSize = Math.max(16, Math.round(28 * scale));
         dom.ctx.font = `bold ${numFontSize}px Arial`;
-        dom.ctx.fillStyle = isSelected ? '#007bff' : 'rgba(180,0,0,0.8)';
+        dom.ctx.fillStyle = `rgba(${colorRgb.r}, ${colorRgb.g}, ${colorRgb.b}, ${isSelected ? Math.max(0.85, opacity) : Math.max(0.65, opacity)})`;
         dom.ctx.textAlign = 'left';
         dom.ctx.textBaseline = 'top';
         const labelPad = 6 * scale;
@@ -646,6 +644,8 @@ function updateZoomWindowRect() {
     ];
 
     const allRectCorners = state.rectCards.map(c => getRectCardCorners(c));
+    const colorRgb = hexToRgb(dom.lineColor.value);
+    const opacity = parseFloat(dom.lineOpacity.value);
     zCtx.imageSmoothingEnabled = false;
 
     for (let i = 0; i < 4; i++) {
@@ -673,10 +673,10 @@ function updateZoomWindowRect() {
                 zCtx.lineTo(off.dx + (rc[j].x - imgX) * zf, off.dy + (rc[j].y - imgY) * zf);
             }
             zCtx.closePath();
-            zCtx.fillStyle = isSel ? 'rgba(0,123,255,0.08)' : 'rgba(180,0,0,0.04)';
+            zCtx.fillStyle = `rgba(${colorRgb.r}, ${colorRgb.g}, ${colorRgb.b}, ${opacity * (isSel ? 0.18 : 0.08)})`;
             zCtx.fill();
-            zCtx.strokeStyle = isSel ? '#007bff' : 'rgba(180,0,0,0.7)';
-            zCtx.lineWidth = 1;
+            zCtx.strokeStyle = `rgba(${colorRgb.r}, ${colorRgb.g}, ${colorRgb.b}, ${isSel ? Math.min(1, opacity + 0.25) : opacity * 0.75})`;
+            zCtx.lineWidth = isSel ? 1.5 : 1;
             zCtx.stroke();
         }
         zCtx.restore();
