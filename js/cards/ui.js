@@ -16,6 +16,15 @@ export function updateButtonStates() {
         dom.drawShapeBtn.disabled = !state.isImageLoaded;
     }
 
+    if (dom.rectMeasureWBtn) {
+        dom.rectMeasureWBtn.disabled = !state.isImageLoaded;
+        dom.rectMeasureWBtn.classList.toggle('active', state.rectMeasureAxis === 'w');
+    }
+    if (dom.rectMeasureHBtn) {
+        dom.rectMeasureHBtn.disabled = !state.isImageLoaded;
+        dom.rectMeasureHBtn.classList.toggle('active', state.rectMeasureAxis === 'h');
+    }
+
     if (dom.undoBtn || dom.redoBtn) {
         const bucket = state.history && state.history[state.editMode];
         const undoStack = bucket ? bucket.undo : [];
@@ -277,6 +286,14 @@ export function updateSettingsSummary() {
     }
 
     dom.settingsSummaryText.textContent = text;
+}
+
+export function cancelRectMeasure() {
+    state.rectMeasureAxis = null;
+    state.rectMeasureStart = null;
+    state.rectMeasureEnd = null;
+    if (dom.rectMeasureWBtn) dom.rectMeasureWBtn.classList.remove('active');
+    if (dom.rectMeasureHBtn) dom.rectMeasureHBtn.classList.remove('active');
 }
 
 export function applyModeUI(mode) {

@@ -4,7 +4,7 @@ import { redraw, updateZoomWindow } from './renderer.js';
 import { handleAutoDetect } from './cv-detector.js';
 import { exportCards } from './export.js';
 import { handleFileUpload, renderPdfPageForPreview } from './file-loader.js';
-import { updateButtonStates, applyModeUI, showIniStatsModal, pulseViewCoordsButton, updateSettingsSummary, loadSettingsFromStorage, saveSettingsToStorage, resetSettingsToDefault, isIniEnabled } from './ui.js';
+import { updateButtonStates, applyModeUI, showIniStatsModal, pulseViewCoordsButton, updateSettingsSummary, loadSettingsFromStorage, saveSettingsToStorage, resetSettingsToDefault, isIniEnabled, cancelRectMeasure } from './ui.js';
 import { showAlert } from '../dialogs.js';
 import { initCalculator, openCalculator } from './calculator.js';
 import { saveCurrentToDatabase, serializeDatabaseToIni, parseIniToDatabase } from './ini-handler.js';
@@ -225,6 +225,24 @@ export function bindEvents() {
     [dom.rectWidthPx, dom.rectHeightPx, dom.rectSkewPx].forEach(input => {
         input.addEventListener('input', () => { syncRectDimensions(); redraw(); });
     });
+
+    // Rect-mode ruler buttons → toggle edge-to-edge measurement on canvas
+    const toggleRectMeasure = (axis) => {
+        if (!state.isImageLoaded) return;
+        if (state.rectMeasureAxis === axis) {
+            cancelRectMeasure();
+        } else {
+            state.rectMeasureAxis = axis;
+            state.rectMeasureStart = null;
+            state.rectMeasureEnd = null;
+            updateButtonStates();
+            dom.canvas.style.cursor = 'crosshair';
+        }
+        dom.canvas.focus({ preventScroll: true });
+        redraw();
+    };
+    if (dom.rectMeasureWBtn) dom.rectMeasureWBtn.addEventListener('click', () => toggleRectMeasure('w'));
+    if (dom.rectMeasureHBtn) dom.rectMeasureHBtn.addEventListener('click', () => toggleRectMeasure('h'));
 
     dom.dpiInput.addEventListener('change', () => {
         if (state.isPdf && state.pdfDoc) {

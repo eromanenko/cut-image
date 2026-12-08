@@ -1,6 +1,6 @@
 import { state } from './state.js';
 import { saveCurrentToDatabase } from './ini-handler.js';
-import { updateButtonStates, applyModeUI } from './ui.js';
+import { updateButtonStates, applyModeUI, cancelRectMeasure } from './ui.js';
 import { redraw } from './renderer.js';
 import { showConfirm } from '../dialogs.js';
 import { recordStep, closeOpenStep } from './history.js';
@@ -53,6 +53,7 @@ export async function switchMode(newMode) {
     state.selectedPoint = null;
     state.selectedRectCardIndex = -1;
     state.editMode = newMode;
+    cancelRectMeasure();
     closeOpenStep();
 
     saveCurrentToDatabase();

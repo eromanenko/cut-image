@@ -1,8 +1,8 @@
 import { dom } from './dom.js';
 import { state } from './state.js';
 import { orderPoints, sortDetectedCards, getPolygonArea } from './utils.js';
-import { fitRectCardToDetected } from './rect-mode.js';
-import { updateButtonStates, scrollToCorner } from './ui.js';
+import { applyDetectedToRectMode, getRectCardCorners } from './rect-mode.js';
+import { updateButtonStates, scrollToCorner, scrollToRectCard } from './ui.js';
 import { showAlert } from '../dialogs.js';
 import { redraw } from './renderer.js';
 
@@ -151,13 +151,10 @@ export async function detectCardsHough() {
     }
 
     if (state.editMode === 'rect') {
-        if (state.rectWidth <= 0 || state.rectHeight <= 0) {
-            await showAlert("Please set Width and Height (px) for Rectangle mode before Auto-Detect.");
-            state.detectedCards.length = 0;
-        } else {
-            state.rectCards = state.detectedCards.map(corners => fitRectCardToDetected(corners));
-            state.detectedCards.length = 0;
-            state.selectedRectCardIndex = state.rectCards.length > 0 ? 0 : -1;
+        applyDetectedToRectMode(dom);
+        if (state.selectedRectCardIndex >= 0) {
+            const c = state.rectCards[state.selectedRectCardIndex];
+            scrollToRectCard(c, getRectCardCorners(c));
         }
     } else {
         if (state.detectedCards.length > 0) {

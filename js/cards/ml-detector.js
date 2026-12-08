@@ -1,7 +1,7 @@
 import { state } from './state.js';
 import { dom, getTargetSizes } from './dom.js';
 import { orderPoints, sortDetectedCards, getPolygonArea } from './utils.js';
-import { fitRectCardToDetected } from './rect-mode.js';
+import { applyDetectedToRectMode } from './rect-mode.js';
 import { refineCardCorners } from './edge-refine.js';
 
 let session = null;
@@ -240,11 +240,7 @@ export async function detectCardsML() {
 
     // Populate rect mode cards if needed
     if (state.editMode === 'rect') {
-        if (state.rectWidth > 0 && state.rectHeight > 0) {
-            state.rectCards = state.detectedCards.map(corners => fitRectCardToDetected(corners));
-            state.detectedCards.length = 0;
-            state.selectedRectCardIndex = state.rectCards.length > 0 ? 0 : -1;
-        }
+        applyDetectedToRectMode(dom);
     }
 
     if (state.expectedCardCount !== null) {

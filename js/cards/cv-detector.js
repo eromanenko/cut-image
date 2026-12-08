@@ -2,8 +2,8 @@ import { dom, getTargetSizes } from './dom.js';
 import { state } from './state.js';
 import { orderPoints, getPolygonArea, sortDetectedCards } from './utils.js';
 import { redraw } from './renderer.js';
-import { updateButtonStates, scrollToCorner } from './ui.js';
-import { fitRectCardToDetected } from './rect-mode.js';
+import { updateButtonStates, scrollToCorner, scrollToRectCard } from './ui.js';
+import { applyDetectedToRectMode, getRectCardCorners } from './rect-mode.js';
 import { showAlert, showConfirm } from '../dialogs.js';
 import { captureSnapshot, snapshotsEqual, pushSnapshot } from './history.js';
 
@@ -164,14 +164,10 @@ export async function detectCards() {
 
     // ── Rect mode: convert detected quads to rect-mode cards ─────────────
     if (state.editMode === 'rect') {
-        if (state.rectWidth <= 0 || state.rectHeight <= 0) {
-            await showAlert("Please set Width and Height (px) for Rectangle mode before Auto-Detect.");
-            state.detectedCards.length = 0;
-            state.rectCards = [];
-        } else {
-            state.rectCards = state.detectedCards.map(corners => fitRectCardToDetected(corners));
-            state.detectedCards.length = 0;
-            state.selectedRectCardIndex = state.rectCards.length > 0 ? 0 : -1;
+        applyDetectedToRectMode(dom);
+        if (state.selectedRectCardIndex >= 0) {
+            const c = state.rectCards[state.selectedRectCardIndex];
+            scrollToRectCard(c, getRectCardCorners(c));
         }
     } else {
         // Freeform mode: select the first corner of the first card
@@ -244,6 +240,9 @@ export async function handleAutoDetect(e) {
                     if (state.editMode === 'freeform') {
                         state.selectedPoint = state.detectedCards[0][0];
                         scrollToCorner(state.selectedPoint, 0);
+                    } else if (state.editMode === 'rect' && state.selectedRectCardIndex >= 0) {
+                        const c = state.rectCards[state.selectedRectCardIndex];
+                        scrollToRectCard(c, getRectCardCorners(c));
                     }
                     state.userEditedCoords = false;
                     import('./ini-handler.js').then(m => m.saveCurrentToDatabase(true, false));

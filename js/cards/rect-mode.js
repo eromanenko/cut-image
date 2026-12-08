@@ -193,3 +193,60 @@ export function sortRectCards() {
         state.selectedRectCardIndex = state.rectCards.indexOf(selectedCard);
     }
 }
+
+function median(values) {
+    const sorted = [...values].sort((a, b) => a - b);
+    const mid = Math.floor(sorted.length / 2);
+    return sorted.length % 2 !== 0 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
+/**
+ * Convert detected 4-point quads in state.detectedCards into rect-mode cards.
+ * If rectWidth or rectHeight is not set yet (<= 0), auto-measures the median
+ * width/height from the detected quads and fills the inputs.
+ */
+export function applyDetectedToRectMode(dom) {
+    if (state.detectedCards.length === 0) {
+        state.rectCards = [];
+        state.selectedRectCardIndex = -1;
+        return { count: 0, autoMeasured: null };
+    }
+
+    const needW = !(state.rectWidth > 0);
+    const needH = !(state.rectHeight > 0);
+    let autoMeasured = null;
+
+    if (needW || needH) {
+        const widths = [];
+        const heights = [];
+        for (const c of state.detectedCards) {
+            if (!c || c.length !== 4) continue;
+            widths.push((Math.hypot(c[1].x - c[0].x, c[1].y - c[0].y) + Math.hypot(c[2].x - c[3].x, c[2].y - c[3].y)) / 2);
+            heights.push((Math.hypot(c[2].x - c[1].x, c[2].y - c[1].y) + Math.hypot(c[3].x - c[0].x, c[3].y - c[0].y)) / 2);
+        }
+        if (widths.length > 0 && heights.length > 0) {
+            if (needW) {
+                state.rectWidth = Math.max(1, Math.round(median(widths)));
+                if (dom?.rectWidthPx) dom.rectWidthPx.value = state.rectWidth;
+            }
+            if (needH) {
+                state.rectHeight = Math.max(1, Math.round(median(heights)));
+                if (dom?.rectHeightPx) dom.rectHeightPx.value = state.rectHeight;
+            }
+            const dpi = parseFloat(dom?.dpiInput?.value) || 300;
+            const wMm = (state.rectWidth * 25.4 / dpi).toFixed(1);
+            const hMm = (state.rectHeight * 25.4 / dpi).toFixed(1);
+            autoMeasured = { width: state.rectWidth, height: state.rectHeight, wMm, hMm };
+            if (typeof document !== 'undefined') {
+                import('../dialogs.js').then(d => d.showToast(
+                    `Auto-measured card size: ${state.rectWidth} × ${state.rectHeight} px (${wMm} × ${hMm} mm)`
+                ));
+            }
+        }
+    }
+
+    state.rectCards = state.detectedCards.map(corners => fitRectCardToDetected(corners));
+    state.detectedCards.length = 0;
+    state.selectedRectCardIndex = state.rectCards.length > 0 ? 0 : -1;
+    return { count: state.rectCards.length, autoMeasured };
+}

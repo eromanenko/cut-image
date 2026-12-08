@@ -345,6 +345,86 @@ function redrawRectMode() {
             dom.ctx.textBaseline = 'alphabetic';
         }
     }
+
+    // Active ruler measurement overlay
+    if (state.rectMeasureStart && state.rectMeasureEnd) {
+        const s = state.rectMeasureStart;
+        const end = state.rectMeasureEnd;
+        const dx = end.x - s.x;
+        const dy = end.y - s.y;
+        const dist = Math.hypot(dx, dy);
+
+        dom.ctx.save();
+        // White casing for contrast on any card background
+        dom.ctx.beginPath();
+        dom.ctx.moveTo(s.x, s.y);
+        dom.ctx.lineTo(end.x, end.y);
+        dom.ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+        dom.ctx.lineWidth = 4 * scale;
+        dom.ctx.stroke();
+
+        // Teal measurement line
+        dom.ctx.beginPath();
+        dom.ctx.moveTo(s.x, s.y);
+        dom.ctx.lineTo(end.x, end.y);
+        dom.ctx.strokeStyle = '#0D9488';
+        dom.ctx.lineWidth = 2 * scale;
+        dom.ctx.stroke();
+
+        // Perpendicular end ticks + endpoint dots
+        if (dist > 0) {
+            const nx = (-dy / dist) * (8 * scale);
+            const ny = (dx / dist) * (8 * scale);
+            dom.ctx.beginPath();
+            dom.ctx.moveTo(s.x - nx, s.y - ny);
+            dom.ctx.lineTo(s.x + nx, s.y + ny);
+            dom.ctx.moveTo(end.x - nx, end.y - ny);
+            dom.ctx.lineTo(end.x + nx, end.y + ny);
+            dom.ctx.strokeStyle = '#0D9488';
+            dom.ctx.lineWidth = 2 * scale;
+            dom.ctx.stroke();
+        }
+        for (const pt of [s, end]) {
+            dom.ctx.beginPath();
+            dom.ctx.arc(pt.x, pt.y, 4 * scale, 0, Math.PI * 2);
+            dom.ctx.fillStyle = '#0D9488';
+            dom.ctx.fill();
+            dom.ctx.strokeStyle = '#fff';
+            dom.ctx.lineWidth = 1.5 * scale;
+            dom.ctx.stroke();
+        }
+
+        // Midpoint measurement pill
+        const px = Math.round(dist);
+        const dpiNum = parseFloat(dom.dpiInput?.value) || 300;
+        const mm = (dist * 25.4 / dpiNum).toFixed(1);
+        const axisLabel = state.rectMeasureAxis === 'w' ? 'W' : 'H';
+        const label = `${axisLabel}: ${px} px (${mm} mm)`;
+        const mx = (s.x + end.x) / 2;
+        const my = (s.y + end.y) / 2;
+
+        dom.ctx.font = `bold ${Math.max(12, Math.round(14 * scale))}px Arial`;
+        dom.ctx.textAlign = 'center';
+        dom.ctx.textBaseline = 'middle';
+        const pw = dom.ctx.measureText(label).width + 16 * scale;
+        const ph = 22 * scale;
+        const labelY = my - 18 * scale;
+
+        dom.ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+        if (dom.ctx.roundRect) {
+            dom.ctx.beginPath();
+            dom.ctx.roundRect(mx - pw / 2, labelY - ph / 2, pw, ph, 4 * scale);
+            dom.ctx.fill();
+        } else {
+            dom.ctx.fillRect(mx - pw / 2, labelY - ph / 2, pw, ph);
+        }
+        dom.ctx.strokeStyle = '#0D9488';
+        dom.ctx.lineWidth = 1.5 * scale;
+        dom.ctx.stroke();
+        dom.ctx.fillStyle = '#0F766E';
+        dom.ctx.fillText(label, mx, labelY);
+        dom.ctx.restore();
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -358,10 +438,75 @@ export function updateZoomWindow() {
     }
 
     if (state.editMode === 'rect') {
-        updateZoomWindowRect();
+        if (state.rectMeasureAxis) {
+            updateZoomWindowMeasure();
+        } else {
+            updateZoomWindowRect();
+        }
     } else {
         updateZoomWindowFreeform();
     }
+}
+
+function updateZoomWindowMeasure() {
+    const focusPt = state.rectMeasureEnd || state.currentMousePos;
+    if (!focusPt) {
+        dom.zoomContainer.style.display = 'none';
+        return;
+    }
+
+    dom.zoomContainer.style.display = 'block';
+    const zf = state.rectZoomLevel;
+    const ZW = dom.zoomCanvas.width;
+    const ZH = dom.zoomCanvas.height;
+    const srcW = ZW / zf;
+    const srcH = ZH / zf;
+
+    if (dom.zoomTitle) {
+        const axisText = state.rectMeasureAxis === 'w' ? 'Measure Width' : 'Measure Height';
+        dom.zoomTitle.textContent = `${axisText} [${zf}x]  (+/-)`;
+        dom.zoomTitle.classList.remove('is-last-card');
+    }
+
+    const imgX = Math.round(focusPt.x - srcW / 2);
+    const imgY = Math.round(focusPt.y - srcH / 2);
+
+    const zCtx = dom.zoomCtx;
+    zCtx.fillStyle = '#f8f9fa';
+    zCtx.fillRect(0, 0, ZW, ZH);
+    zCtx.imageSmoothingEnabled = false;
+    drawSourceCrop(zCtx, imgX, imgY, srcW, srcH, 0, 0, ZW, ZH);
+
+    const toZx = (x) => (x - imgX) * zf;
+    const toZy = (y) => (y - imgY) * zf;
+
+    zCtx.save();
+    if (state.rectMeasureStart && state.rectMeasureEnd) {
+        zCtx.beginPath();
+        zCtx.moveTo(toZx(state.rectMeasureStart.x), toZy(state.rectMeasureStart.y));
+        zCtx.lineTo(toZx(state.rectMeasureEnd.x), toZy(state.rectMeasureEnd.y));
+        zCtx.strokeStyle = '#0D9488';
+        zCtx.lineWidth = 1.5;
+        zCtx.stroke();
+    }
+
+    const cx = toZx(focusPt.x);
+    const cy = toZy(focusPt.y);
+    zCtx.beginPath();
+    zCtx.arc(cx, cy, 8, 0, Math.PI * 2);
+    zCtx.strokeStyle = '#0D9488';
+    zCtx.lineWidth = 1.5;
+    zCtx.stroke();
+
+    zCtx.beginPath();
+    zCtx.moveTo(cx - 12, cy);
+    zCtx.lineTo(cx + 12, cy);
+    zCtx.moveTo(cx, cy - 12);
+    zCtx.lineTo(cx, cy + 12);
+    zCtx.strokeStyle = '#0D9488';
+    zCtx.lineWidth = 1;
+    zCtx.stroke();
+    zCtx.restore();
 }
 
 // -- Shared zoom helper -----------------------------------------------------

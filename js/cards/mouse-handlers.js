@@ -3,10 +3,10 @@ import { dom, getTargetSizes } from './dom.js';
 import { redraw } from './renderer.js';
 import { getMousePos, findPointNear, findCardContaining, getPadding, orderPointsInPlace } from './utils.js';
 import { createRectCard, moveRectCard, pointInRectCard } from './rect-mode.js';
-import { showAlert } from '../dialogs.js';
+import { showAlert, showToast } from '../dialogs.js';
 import { startAutoScroll, stopAutoScroll, updateAutoScrollMousePos } from './auto-scroll.js';
 import { saveCurrentToDatabase } from './ini-handler.js';
-import { updateButtonStates } from './ui.js';
+import { updateButtonStates, cancelRectMeasure } from './ui.js';
 import { captureSnapshot, recordStep, recordMoveStep, closeOpenStep } from './history.js';
 
 let pendingDrag = null; // { snapshot, stepKey, label, committed }
@@ -189,6 +189,13 @@ function handleFreeformMouseMove(pos, e) {
 }
 
 async function handleRectMouseDown(pos, e) {
+    if (state.rectMeasureAxis) {
+        state.rectMeasureStart = { x: pos.x, y: pos.y };
+        state.rectMeasureEnd = { x: pos.x, y: pos.y };
+        state.currentMousePos = { x: pos.x, y: pos.y };
+        return;
+    }
+
     let hitIdx = -1;
     for (let i = state.rectCards.length - 1; i >= 0; i--) {
         if (pointInRectCard(pos.x, pos.y, state.rectCards[i])) {
@@ -236,6 +243,18 @@ async function handleRectMouseDown(pos, e) {
 }
 
 function handleRectMouseMove(pos, e) {
+    if (state.rectMeasureAxis) {
+        state.currentMousePos = { x: pos.x, y: pos.y };
+        if (state.rectMeasureStart) {
+            state.rectMeasureEnd = { x: pos.x, y: pos.y };
+            updateAutoScrollMousePos(e.clientX, e.clientY);
+            startAutoScroll();
+        }
+        dom.canvas.style.cursor = 'crosshair';
+        redraw();
+        return;
+    }
+
     if (state.isDraggingRectCard) {
         updateAutoScrollMousePos(e.clientX, e.clientY);
         const card = state.rectCards[state.draggedRectCardIndex];
@@ -297,6 +316,36 @@ export function handleCanvasMouseMove(e) {
 }
 
 export function handleGlobalMouseUp() {
+    if (state.rectMeasureAxis && state.rectMeasureStart && state.rectMeasureEnd) {
+        stopAutoScroll();
+        const dist = Math.round(Math.hypot(
+            state.rectMeasureEnd.x - state.rectMeasureStart.x,
+            state.rectMeasureEnd.y - state.rectMeasureStart.y
+        ));
+        if (dist >= 5) {
+            const axis = state.rectMeasureAxis;
+            if (axis === 'w') {
+                state.rectWidth = dist;
+                if (dom.rectWidthPx) dom.rectWidthPx.value = dist;
+            } else {
+                state.rectHeight = dist;
+                if (dom.rectHeightPx) dom.rectHeightPx.value = dist;
+            }
+            const dpi = parseFloat(dom.dpiInput?.value) || 300;
+            const mm = (dist * 25.4 / dpi).toFixed(1);
+            showToast(`${axis === 'w' ? 'Width' : 'Height'} set: ${dist} px (${mm} mm)`);
+            cancelRectMeasure();
+            saveCurrentToDatabase();
+            updateButtonStates();
+            redraw();
+        } else {
+            state.rectMeasureStart = null;
+            state.rectMeasureEnd = null;
+            redraw();
+        }
+        return;
+    }
+
     let coordsChanged = false;
     let reordered = false;
     if (state.isDraggingPoint) {

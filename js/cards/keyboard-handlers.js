@@ -4,7 +4,7 @@ import { redraw } from './renderer.js';
 import { getRectCardCorners, rotateRectCard, moveRectCard } from './rect-mode.js';
 import { deleteSelectedCard, deleteSelectedRectCard } from './card-operations.js';
 import { saveCurrentToDatabase } from './ini-handler.js';
-import { updateButtonStates, scrollToCorner, scrollToRectCard, saveSettingsToStorage } from './ui.js';
+import { updateButtonStates, scrollToCorner, scrollToRectCard, saveSettingsToStorage, cancelRectMeasure } from './ui.js';
 import { getPadding, orderPointsInPlace } from './utils.js';
 import { handleAutoDetect } from './cv-detector.js';
 import { captureSnapshot, recordStep, recordMoveStep, closeOpenStep, undo, redo } from './history.js';
@@ -199,6 +199,46 @@ function handleRectKeyDown(e) {
         return;
     }
 
+    // Alt + Arrows: fine-tune global Rect Width / Height (±1 px), or Alt+Shift+Up/Down for Skew
+    if (e.altKey && !e.ctrlKey && !e.metaKey) {
+        let sizeChanged = false;
+        if (e.shiftKey) {
+            if (e.key === "ArrowUp") {
+                state.rectSkew -= 1;
+                if (dom.rectSkewPx) dom.rectSkewPx.value = state.rectSkew;
+                sizeChanged = true;
+            } else if (e.key === "ArrowDown") {
+                state.rectSkew += 1;
+                if (dom.rectSkewPx) dom.rectSkewPx.value = state.rectSkew;
+                sizeChanged = true;
+            }
+        } else {
+            if (e.key === "ArrowLeft") {
+                state.rectWidth = Math.max(1, state.rectWidth - 1);
+                if (dom.rectWidthPx) dom.rectWidthPx.value = state.rectWidth;
+                sizeChanged = true;
+            } else if (e.key === "ArrowRight") {
+                state.rectWidth += 1;
+                if (dom.rectWidthPx) dom.rectWidthPx.value = state.rectWidth;
+                sizeChanged = true;
+            } else if (e.key === "ArrowUp") {
+                state.rectHeight = Math.max(1, state.rectHeight - 1);
+                if (dom.rectHeightPx) dom.rectHeightPx.value = state.rectHeight;
+                sizeChanged = true;
+            } else if (e.key === "ArrowDown") {
+                state.rectHeight += 1;
+                if (dom.rectHeightPx) dom.rectHeightPx.value = state.rectHeight;
+                sizeChanged = true;
+            }
+        }
+        if (sizeChanged) {
+            e.preventDefault();
+            redraw();
+            saveCurrentToDatabase();
+        }
+        return;
+    }
+
     if (state.selectedRectCardIndex === -1) return;
 
     const card = state.rectCards[state.selectedRectCardIndex];
@@ -258,6 +298,13 @@ export function handleGlobalKeyDown(e) {
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
     const tabCards = document.getElementById("tab-cards");
     if (tabCards && !tabCards.classList.contains("active")) return;
+
+    if (state.editMode === 'rect' && state.rectMeasureAxis && e.key === 'Escape') {
+        cancelRectMeasure();
+        redraw();
+        e.preventDefault();
+        return;
+    }
 
     if (state.isDrawingPolygon) {
         if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.code === 'KeyZ') {

@@ -57,6 +57,8 @@ dom.dimensionsCheckbox = document.getElementById("ceDimensionsCheckbox");
     dom.rectWidthPx = document.getElementById("ceRectWidthPx");
     dom.rectHeightPx = document.getElementById("ceRectHeightPx");
     dom.rectSkewPx = document.getElementById("ceRectSkewPx");
+    dom.rectMeasureWBtn = document.getElementById("ceRectMeasureWBtn");
+    dom.rectMeasureHBtn = document.getElementById("ceRectMeasureHBtn");
 
     // Freeform-only rows (for show/hide on mode switch)
     dom.freeformDimensionsRow = document.getElementById("ceFreeformDimensionsRow");

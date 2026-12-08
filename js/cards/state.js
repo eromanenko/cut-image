@@ -50,6 +50,11 @@ export const state = {
     rectHeight: 0,
     rectSkew: 0,
 
+    // Ruler measurement tool (rect mode)
+    rectMeasureAxis: null,          // null | 'w' | 'h'
+    rectMeasureStart: null,         // { x, y } | null
+    rectMeasureEnd: null,           // { x, y } | null
+
     // -----------------------------------------------------------------------
     // Persistent Coordinates
     // -----------------------------------------------------------------------
@@ -103,6 +108,9 @@ export function resetState() {
     state.dragRectStartX = 0;
     state.dragRectStartY = 0;
     state.hoveredRectCardIndex = -1;
+    state.rectMeasureAxis = null;
+    state.rectMeasureStart = null;
+    state.rectMeasureEnd = null;
 
     state.history = {
         freeform: { undo: [], redo: [] },

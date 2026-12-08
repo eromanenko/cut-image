@@ -677,6 +677,7 @@
                             <b>Right-click a card:</b> save just that card (no ZIP), use its size as the
                             main target size, or delete it.<br><br>
                             <b>Move:</b> Drag any card. <b>Arrow Keys</b> for precise 1px steps.<br><br>
+                            <b>Measure / Size:</b> Use the <b>ruler buttons</b> next to Width/Height to measure on the scan, or leave them empty and press <b>A</b> (Auto-Detect) to auto-measure. Fine-tune with <b>Alt+Arrows</b> (<b>Alt+Shift+Up/Down</b> for Skew).<br><br>
                             <b>Rotate:</b> Press <b>/</b> (0.05&deg; CW) or <b>Shift+/</b> (0.05&deg; CCW). <b>Enter</b>
                             / <b>Shift+Enter</b> to jump between cards.<br><br>
                             <b>Zoom Window:</b> Open Settings to toggle. Shows all 4 corners simultaneously. Align each
@@ -703,10 +704,28 @@
                     <label for="ceRectWidthPx">Width (px):</label>
                     <input type="number" id="ceRectWidthPx" min="1" step="1" class="input-narrow-lg">
                 </div>
+                <button id="ceRectMeasureWBtn" class="icon-btn" disabled title="Measure Width on scan (drag edge to edge, Esc to cancel)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="7" width="20" height="10" rx="1"></rect>
+                        <line x1="6" y1="7" x2="6" y2="11"></line>
+                        <line x1="10" y1="7" x2="10" y2="13"></line>
+                        <line x1="14" y1="7" x2="14" y2="11"></line>
+                        <line x1="18" y1="7" x2="18" y2="13"></line>
+                    </svg>
+                </button>
                 <div class="input-container">
                     <label for="ceRectHeightPx">Height (px):</label>
                     <input type="number" id="ceRectHeightPx" min="1" step="1" class="input-narrow-lg">
                 </div>
+                <button id="ceRectMeasureHBtn" class="icon-btn" disabled title="Measure Height on scan (drag edge to edge, Esc to cancel)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="7" y="2" width="10" height="20" rx="1"></rect>
+                        <line x1="7" y1="6" x2="11" y2="6"></line>
+                        <line x1="7" y1="10" x2="13" y2="10"></line>
+                        <line x1="7" y1="14" x2="11" y2="14"></line>
+                        <line x1="7" y1="18" x2="13" y2="18"></line>
+                    </svg>
+                </button>
                 <button id="ceRectCalcBtn" class="ce-calc-btn" title="Open Pixel Calculator">
                     <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"
                         stroke-linecap="round" stroke-linejoin="round">
@@ -840,12 +859,11 @@
                         <p class="guide-mode-desc">All cards share one fixed width, height, and skew &mdash; best for
                             flat flatbed scans of identical cards.</p>
                         <ol class="guide-list">
-                            <li>Enter the card <strong>Width</strong> and <strong>Height</strong> in pixels (or use the
-                                calculator button).</li>
+                            <li>Enter the card <strong>Width</strong> and <strong>Height</strong> in pixels, measure them on the scan with the <strong>ruler buttons</strong>, or leave them empty and press <kbd class="guide-kbd">A</kbd> (Auto-Detect) to auto-measure.</li>
                             <li>Press <kbd class="guide-kbd">A</kbd> (or click <strong>Auto-Detect</strong>) to find
                                 cards, or click empty canvas to add one.</li>
                             <li>Move the selected card by dragging with the mouse or pressing arrow keys (<kbd
-                                    class="guide-kbd">Ctrl</kbd>+Arrows for 10 px steps).</li>
+                                    class="guide-kbd">Ctrl</kbd>+Arrows for 10 px steps). Fine-tune Width/Height by 1 px with <kbd class="guide-kbd">Alt</kbd>+Arrows (<kbd class="guide-kbd">Alt</kbd>+<kbd class="guide-kbd">Shift</kbd>+&uarr;/&darr; for Skew).</li>
                             <li>Rotate with <kbd class="guide-kbd">/</kbd> (CW) or <kbd
                                     class="guide-kbd">Shift</kbd>+<kbd class="guide-kbd">/</kbd> (CCW).</li>
                             <li>If cards have scanner slant/distortion, enter a <strong>Skew (px)</strong> value to
