@@ -1,0 +1,68 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "index.html"
+      - "favicon.svg"
+      - "og-preview.png"
+      - "css/**"
+      - "js/**"
+      - "assets/**"
+      - "models/best.onnx"
+      - ".github/pages/**"
+      - ".github/workflows/deploy-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare static site
+        run: |
+          rm -rf _site
+          mkdir -p _site/models
+          cp index.html favicon.svg og-preview.png _site/
+          cp -r css js assets _site/
+          cp models/best.onnx _site/models/
+          cp .github/pages/coi-serviceworker.js _site/
+          node -e '
+            const fs = require("fs");
+            const filePath = "_site/index.html";
+            let html = fs.readFileSync(filePath, "utf8");
+            if (!html.includes("<head>")) {
+              throw new Error("<head> tag not found in index.html");
+            }
+            html = html.replace("<head>", "<head>\n    <script src=\"coi-serviceworker.js\"></script>");
+            html = html.replaceAll("https://cut-image.netlify.app/", "https://eromanenko.github.io/cut-image/");
+            fs.writeFileSync(filePath, html, "utf8");
+          '
+          touch _site/.nojekyll
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

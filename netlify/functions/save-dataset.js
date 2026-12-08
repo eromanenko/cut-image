@@ -1,6 +1,24 @@
 const { MongoClient } = require('mongodb');
 const cloudinary = require('cloudinary').v2;
 
+const ALLOWED_ORIGINS = new Set([
+  'https://eromanenko.github.io',
+]);
+
+function getCorsHeaders(event) {
+  const origin = event.headers?.origin || event.headers?.Origin;
+  if (!origin || !ALLOWED_ORIGINS.has(origin)) {
+    return {};
+  }
+  return {
+    'Access-Control-Allow-Origin': origin,
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    'Cross-Origin-Resource-Policy': 'cross-origin',
+    'Vary': 'Origin',
+  };
+}
+
 // Serverless optimization: initialize client OUTSIDE the handler
 // to enable connection reuse across warm invocations.
 let cachedClient = null;
@@ -30,10 +48,24 @@ async function connectToDatabase() {
 }
 
 exports.handler = async (event, context) => {
+  const corsHeaders = getCorsHeaders(event);
+
+  if (event.httpMethod === "OPTIONS") {
+    return {
+      statusCode: 204,
+      headers: corsHeaders,
+      body: ""
+    };
+  }
+
   // Only allow POST requests
   if (event.httpMethod !== "POST") {
     return {
       statusCode: 405,
+      headers: {
+        "Content-Type": "application/json",
+        ...corsHeaders
+      },
       body: JSON.stringify({ error: "Method Not Allowed" })
     };
   }
@@ -78,7 +110,8 @@ exports.handler = async (event, context) => {
     return {
       statusCode: 200,
       headers: {
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
+        ...corsHeaders
       },
       body: JSON.stringify({
         success: true,
@@ -90,6 +123,10 @@ exports.handler = async (event, context) => {
     console.error("Error processing telemetry data:", error);
     return {
       statusCode: 500,
+      headers: {
+        "Content-Type": "application/json",
+        ...corsHeaders
+      },
       body: JSON.stringify({ error: "Failed to process data" })
     };
   }

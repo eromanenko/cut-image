@@ -96,7 +96,11 @@ export async function sendTelemetryData() {
         };
 
         // Fire and forget (don't await or block the user's download)
-        fetch('/.netlify/functions/save-dataset', {
+        const telemetryUrl = window.location.hostname.endsWith('.github.io')
+            ? 'https://cut-image.netlify.app/.netlify/functions/save-dataset'
+            : '/.netlify/functions/save-dataset';
+
+        fetch(telemetryUrl, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
