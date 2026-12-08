@@ -4,10 +4,11 @@ import { updateButtonStates, isIniEnabled } from './ui.js';
 import { getRectCardCorners } from './rect-mode.js';
 import { injectPngDpi } from '../grid/png-modifier.js';
 import { generateCurrentIniFileContent } from './ini-handler.js';
-import { showAlert } from '../dialogs.js';
+import { showAlert, showToast } from '../dialogs.js';
 import { sendTelemetryData } from './telemetry.js';
 import { createWarper } from './warp.js';
 import { prepareCardExport } from './export-utils.js';
+import { prepareExportSource } from './lighting.js';
 
 function getExportOptions() {
     const format = dom.exportFormatJpg && dom.exportFormatJpg.checked ? 'jpg' : 'png';
@@ -17,11 +18,19 @@ function getExportOptions() {
         format,
         quality: dom.exportQualitySlider ? parseInt(dom.exportQualitySlider.value, 10) : 90,
         ext: format === 'jpg' ? 'jpg' : 'png',
+        normalizeLighting: !!(dom.normalizeLightingCheckbox && dom.normalizeLightingCheckbox.checked),
+        autoWhiteBalance: !!(dom.autoWhiteBalanceCheckbox && dom.autoWhiteBalanceCheckbox.checked),
     };
 }
 
+function getAllCardPolygons(isRect) {
+    return isRect
+        ? state.rectCards.map(c => getRectCardCorners(c))
+        : state.detectedCards;
+}
+
 /** Warps (or masks, for N-gons) one card and encodes it as a PNG/JPG blob. */
-async function renderCardBlob(warper, i, isRect, format, quality, dpi) {
+async function renderCardBlob(sourceCanvas, warper, i, isRect, format, quality, dpi, applyPostCard = null) {
     const rawPts = isRect ? getRectCardCorners(state.rectCards[i]) : state.detectedCards[i];
     let tempCanvas;
 
@@ -32,6 +41,7 @@ async function renderCardBlob(warper, i, isRect, format, quality, dpi) {
             rectHeight: state.rectHeight,
         });
         tempCanvas = warper.warp(pts, outW, outH);
+        if (applyPostCard) applyPostCard(tempCanvas);
     } else {
         const pts = rawPts;
         tempCanvas = document.createElement('canvas');
@@ -48,8 +58,8 @@ async function renderCardBlob(warper, i, isRect, format, quality, dpi) {
         // Keep within image bounds
         minX = Math.max(0, Math.floor(minX));
         minY = Math.max(0, Math.floor(minY));
-        maxX = Math.min(dom.sourceCanvas.width, Math.ceil(maxX));
-        maxY = Math.min(dom.sourceCanvas.height, Math.ceil(maxY));
+        maxX = Math.min(sourceCanvas.width, Math.ceil(maxX));
+        maxY = Math.min(sourceCanvas.height, Math.ceil(maxY));
 
         const outW = maxX - minX;
         const outH = maxY - minY;
@@ -69,7 +79,7 @@ async function renderCardBlob(warper, i, isRect, format, quality, dpi) {
 
         // Draw image portion
         tCtx.drawImage(
-            dom.sourceCanvas,
+            sourceCanvas,
             minX, minY, outW, outH,
             0, 0, outW, outH
         );
@@ -115,11 +125,18 @@ export async function exportSingleCard(cardIndex) {
     const cards = isRect ? state.rectCards : state.detectedCards;
     if (cardIndex < 0 || cardIndex >= cards.length) return;
 
-    const { format, quality, dpi } = getExportOptions();
+    const { format, quality, dpi, normalizeLighting, autoWhiteBalance } = getExportOptions();
     let warper = null;
     try {
-        warper = createWarper(dom.sourceCanvas);
-        const blob = await renderCardBlob(warper, cardIndex, isRect, format, quality, dpi);
+        const prepared = prepareExportSource(dom.sourceCanvas, getAllCardPolygons(isRect), {
+            normalizeLighting,
+            autoWhiteBalance,
+            onWarn: (msg) => showToast(msg),
+        });
+        warper = createWarper(prepared.canvas);
+        const blob = await renderCardBlob(
+            prepared.canvas, warper, cardIndex, isRect, format, quality, dpi, prepared.applyPostCard
+        );
         downloadBlob(blob, getCardFileName(cardIndex));
     } catch (e) {
         console.error(e);
@@ -146,15 +163,22 @@ export async function exportCards() {
 
     dom.downloadButton.disabled = true;
     dom.downloadButton.textContent = "Processing Archive...";
-    const { prefix, dpi, format, quality, ext } = getExportOptions();
+    const { prefix, dpi, format, quality, ext, normalizeLighting, autoWhiteBalance } = getExportOptions();
 
     let warper = null;
     try {
         const zip = new JSZip();
-        warper = createWarper(dom.sourceCanvas);
+        const prepared = prepareExportSource(dom.sourceCanvas, getAllCardPolygons(isRect), {
+            normalizeLighting,
+            autoWhiteBalance,
+            onWarn: (msg) => showToast(msg),
+        });
+        warper = createWarper(prepared.canvas);
 
         for (let i = 0; i < cardCount; i++) {
-            const blob = await renderCardBlob(warper, i, isRect, format, quality, dpi);
+            const blob = await renderCardBlob(
+                prepared.canvas, warper, i, isRect, format, quality, dpi, prepared.applyPostCard
+            );
             const padIndex = String(i + 1).padStart(2, '0');
             zip.file(`${prefix}${padIndex}.${ext}`, blob);
         }

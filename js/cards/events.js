@@ -182,7 +182,9 @@ export function bindEvents() {
                 if (!files.length) return;
                 const format = dom.exportFormatJpg && dom.exportFormatJpg.checked ? 'jpg' : 'png';
                 const quality = dom.exportQualitySlider ? parseInt(dom.exportQualitySlider.value, 10) : 90;
-                await runBatchExport(files, { format, quality });
+                const normalizeLighting = !!(dom.normalizeLightingCheckbox && dom.normalizeLightingCheckbox.checked);
+                const autoWhiteBalance = !!(dom.autoWhiteBalanceCheckbox && dom.autoWhiteBalanceCheckbox.checked);
+                await runBatchExport(files, { format, quality, normalizeLighting, autoWhiteBalance });
             });
         }
     }

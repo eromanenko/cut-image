@@ -15,7 +15,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 | 9 | Optional fill / square off rounded card corners on export | S–M | new `corner-fill.js`, exports, settings |
 | 10 | Optional inner edge trim (crop margin) | M | `warp.js`, `export-utils.js`, exports, settings, `renderer.js` |
 | 11 | Optional fixed physical output size (mm @ DPI) | M | `export-utils.js`, exports, settings, `renderer.js` |
-| 12 | Optional lighting normalization & white balance for photos | M | new `lighting.js`, exports, settings |
+| 12 | ✅ Optional lighting normalization & white balance for photos | M | new `lighting.js`, exports, settings |
 | 13 | Multi-image queue (load multiple images & step Prev/Next) | M | `file-loader.js`, `events.js`, `state.js`, `index.html` |
 | 14 | ✅ Use target card sizes in AI detection | M–L | `ml-detector.js`, `edge-refine.js`, `hough-detector.js` |
 | 15 | ✅ Undo / Redo for user edits | L | `history.js`, state, all edit handlers, toolbar |
@@ -278,7 +278,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 ## 12. Optional lighting normalization & white balance for photos (LAB + CLAHE + white-paper WB)
 
 **Difficulty:** M (OpenCV.js port + memory handling + tuning)
-**Status:** planned (not started)
+**Status:** implemented 2026-12-08 (`js/cards/lighting.js` with pure-JS white-paper Von Kries WB + OpenCV.js LAB full-image flattening & per-card CLAHE, two off-by-default Settings checkboxes, persisted & shown in summary row, wired into single/ZIP/batch exports; syntax-checked and Node unit-tested, browser check on real photos pending; optional before/after preview & CV pre-processing still pending).
 **Reference code:** `C:\Projects\CardCrop\card_crop_layout_py\card_crop.py` (L90–109 `flatten_full_image_lighting`, L84–88 `normalize_lighting`, used at L1229–1234)
 
 ### Context

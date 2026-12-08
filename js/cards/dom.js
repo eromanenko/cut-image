@@ -108,6 +108,8 @@ dom.dimensionsCheckbox = document.getElementById("ceDimensionsCheckbox");
     dom.exportQualityVal = document.getElementById("ceExportQualityVal");
     dom.batchZipSizeInput = document.getElementById("ceBatchZipSizeInput");
     dom.includeIniCheckbox = document.getElementById("ceIncludeIniCheckbox");
+    dom.normalizeLightingCheckbox = document.getElementById("ceNormalizeLightingCheckbox");
+    dom.autoWhiteBalanceCheckbox = document.getElementById("ceAutoWhiteBalanceCheckbox");
 
     // Settings Modal
     dom.settingsModal = document.getElementById("ceSettingsModal");

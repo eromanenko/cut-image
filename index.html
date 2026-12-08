@@ -645,8 +645,9 @@
                         file. Use the <b>Upload</b> icon to restore coordinates. Layouts are <b>auto-saved</b> per
                         filename and restored when re-opening a file.<br><br>
                         <b>Settings:</b> Open <b>Settings (gear icon)</b> to configure line colors/opacity, toggle the
-                        <b>Zoom Window</b> or <b>Minimap</b>, set the <b>Padding</b>, and adjust output format/quality
-                        (<b>PNG/JPG</b>).<br><br>
+                        <b>Zoom Window</b> or <b>Minimap</b>, set the <b>Padding</b>, adjust output format/quality
+                        (<b>PNG/JPG</b>), and enable photo enhancements (<b>lighting normalization</b> /
+                        <b>auto white balance</b>).<br><br>
                         <b>Auto-Detect:</b> Open <b>Settings (gear icon)</b> to specify expected card sizes in mm
                         for highly accurate detection. Use <b>Shift+Click</b> on the Auto-Detect button (or
                         <b>Shift+A</b>) to specify the exact number of cards on the scan.<br><br>
@@ -963,6 +964,12 @@
                             class="guide-kbd">Ctrl</kbd>+<kbd class="guide-kbd">Z</kbd> / <kbd
                             class="guide-kbd">Ctrl</kbd>+<kbd class="guide-kbd">Y</kbd> (or the toolbar undo/redo
                         buttons).
+                    </li>
+                    <li>
+                        <strong>Photo enhancements:</strong> In <strong>Settings</strong>, enable
+                        <strong>Normalize lighting</strong> to even out shadows and vignetting on phone photos, and
+                        <strong>Auto white balance</strong> to neutralize warm or cool light casts using a white paper
+                        background (applied on export only).
                     </li>
                 </ul>
             </div>
@@ -1504,6 +1511,23 @@
                             <input type="number" id="ceBatchZipSizeInput" value="1000" min="50" step="50"
                                 class="input-narrow-sm" style="width: 90px;">
                         </div>
+                    </div>
+                </div>
+
+                <div class="ce-calc-row" id="cePhotoEnhanceRow">
+                    <div class="ce-calc-group">
+                        <label>Photo Enhancements</label>
+                        <div class="muted-small">
+                            Applied only to exported cards. Leave off for flatbed scans.
+                        </div>
+                        <label class="ce-setting-check">
+                            <input type="checkbox" id="ceNormalizeLightingCheckbox">
+                            <span>Normalize lighting (for photos)</span>
+                        </label>
+                        <label class="ce-setting-check">
+                            <input type="checkbox" id="ceAutoWhiteBalanceCheckbox">
+                            <span>Auto white balance (white paper background)</span>
+                        </label>
                     </div>
                 </div>
 

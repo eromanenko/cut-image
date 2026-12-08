@@ -96,7 +96,9 @@ const DEFAULT_SETTINGS = {
     includeIni: false,
     showMinimap: true,
     showZoom: true,
-    showDimensions: true
+    showDimensions: true,
+    normalizeLighting: false,
+    autoWhiteBalance: false
 };
 
 export function isIniEnabled() {
@@ -133,6 +135,12 @@ export function loadSettingsFromStorage() {
             if (dom.includeIniCheckbox) {
                 dom.includeIniCheckbox.checked = data.includeIni === true;
             }
+            if (dom.normalizeLightingCheckbox) {
+                dom.normalizeLightingCheckbox.checked = data.normalizeLighting === true;
+            }
+            if (dom.autoWhiteBalanceCheckbox) {
+                dom.autoWhiteBalanceCheckbox.checked = data.autoWhiteBalance === true;
+            }
             if (data.showMinimap !== undefined && dom.minimapCheckbox) {
                 dom.minimapCheckbox.checked = data.showMinimap;
             }
@@ -166,7 +174,9 @@ export function saveSettingsToStorage() {
         includeIni: isIniEnabled(),
         showMinimap: dom.minimapCheckbox ? dom.minimapCheckbox.checked : true,
         showZoom: dom.zoomCheckbox ? dom.zoomCheckbox.checked : true,
-        showDimensions: state.showDimensions
+        showDimensions: state.showDimensions,
+        normalizeLighting: !!(dom.normalizeLightingCheckbox && dom.normalizeLightingCheckbox.checked),
+        autoWhiteBalance: !!(dom.autoWhiteBalanceCheckbox && dom.autoWhiteBalanceCheckbox.checked)
     };
 
     if (dom.detectionEngineSelect) {
@@ -183,7 +193,9 @@ export function saveSettingsToStorage() {
         settings.includeIni === DEFAULT_SETTINGS.includeIni &&
         settings.showMinimap === DEFAULT_SETTINGS.showMinimap &&
         settings.showZoom === DEFAULT_SETTINGS.showZoom &&
-        settings.showDimensions === DEFAULT_SETTINGS.showDimensions;
+        settings.showDimensions === DEFAULT_SETTINGS.showDimensions &&
+        settings.normalizeLighting === DEFAULT_SETTINGS.normalizeLighting &&
+        settings.autoWhiteBalance === DEFAULT_SETTINGS.autoWhiteBalance;
 
     if (!isDefault) {
         localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
@@ -219,6 +231,12 @@ export function resetSettingsToDefault() {
     }
     if (dom.includeIniCheckbox) {
         dom.includeIniCheckbox.checked = DEFAULT_SETTINGS.includeIni;
+    }
+    if (dom.normalizeLightingCheckbox) {
+        dom.normalizeLightingCheckbox.checked = DEFAULT_SETTINGS.normalizeLighting;
+    }
+    if (dom.autoWhiteBalanceCheckbox) {
+        dom.autoWhiteBalanceCheckbox.checked = DEFAULT_SETTINGS.autoWhiteBalance;
     }
     if (dom.minimapCheckbox) {
         dom.minimapCheckbox.checked = DEFAULT_SETTINGS.showMinimap;
@@ -273,6 +291,13 @@ export function updateSettingsSummary() {
 
     if (isIniEnabled()) {
         text += ` | +INI`;
+    }
+
+    if (dom.normalizeLightingCheckbox && dom.normalizeLightingCheckbox.checked) {
+        text += ` | Lighting`;
+    }
+    if (dom.autoWhiteBalanceCheckbox && dom.autoWhiteBalanceCheckbox.checked) {
+        text += ` | WB`;
     }
 
     const isRefineEnabled = dom.refineCornersCheckbox ? dom.refineCornersCheckbox.checked : true;

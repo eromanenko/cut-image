@@ -3,6 +3,8 @@ import { dom } from './dom.js';
 import { injectPngDpi } from '../grid/png-modifier.js';
 import { createWarper } from './warp.js';
 import { prepareCardExport } from './export-utils.js';
+import { prepareExportSource } from './lighting.js';
+import { showToast } from '../dialogs.js';
 
 // ---------------------------------------------------------------------------
 // Geometry helpers (standalone, no state dependency)
@@ -73,11 +75,12 @@ function loadImageFile(file) {
  * Cut one card (defined by pts array) from srcCanvas using a shared warper.
  * Returns a Blob (PNG or JPG).
  */
-async function cutCardToBlob(srcCanvas, warper, pts, outW, outH, dpi, format = 'png', quality = 90) {
+async function cutCardToBlob(srcCanvas, warper, pts, outW, outH, dpi, format = 'png', quality = 90, applyPostCard = null) {
     let tempCanvas;
 
     if (pts.length === 4) {
         tempCanvas = warper.warp(pts, outW, outH);
+        if (applyPostCard) applyPostCard(tempCanvas);
     } else {
         tempCanvas = document.createElement('canvas');
         // Polygon clip (N-sided)
@@ -203,6 +206,10 @@ export async function runBatchExport(files, settings = {}) {
     const format = settings.format || 'png';
     const quality = settings.quality != null ? settings.quality : 90;
     const ext = format === 'jpg' ? 'jpg' : 'png';
+    const normalizeLighting = !!settings.normalizeLighting;
+    const autoWhiteBalance = !!settings.autoWhiteBalance;
+    let warnedOpenCv = false;
+    let warnedWb = false;
 
     // Disable the button during processing
     if (dom.batchExportBtn) {
@@ -308,21 +315,36 @@ export async function runBatchExport(files, settings = {}) {
             const dpi = record.dpi || 300;
             const isRect = record.editMode === 'rect';
             const prefix = fileName.replace(/\.[^/.]+$/, ''); // strip extension
+            const allPolys = isRect
+                ? cardList.map(c => getRectCornersFromRecord(c, record.rectWidth, record.rectHeight, record.rectSkew || 0))
+                : cardList;
+            const prepared = prepareExportSource(srcCanvas, allPolys, {
+                normalizeLighting,
+                autoWhiteBalance,
+                onWarn: (msg, code) => {
+                    if (code === 'no-opencv' && warnedOpenCv) return;
+                    if (code === 'wb-skipped' && warnedWb) return;
+                    if (code === 'no-opencv') warnedOpenCv = true;
+                    if (code === 'wb-skipped') warnedWb = true;
+                    showToast(msg);
+                },
+            });
+            const exportCanvas = prepared.canvas;
             const hasQuad = isRect || cardList.some(pts => pts.length === 4);
-            const warper = hasQuad ? createWarper(srcCanvas) : null;
+            const warper = hasQuad ? createWarper(exportCanvas) : null;
 
             try {
                 for (let i = 0; i < cardList.length; i++) {
-                    const rawPts = isRect
-                        ? getRectCornersFromRecord(cardList[i], record.rectWidth, record.rectHeight, record.rectSkew || 0)
-                        : cardList[i];
+                    const rawPts = allPolys[i];
                     const { pts, outW, outH } = prepareCardExport(rawPts, {
                         isRect,
                         rectWidth: record.rectWidth,
                         rectHeight: record.rectHeight,
                     });
 
-                    const blob = await cutCardToBlob(srcCanvas, warper, pts, outW, outH, dpi, format, quality);
+                    const blob = await cutCardToBlob(
+                        exportCanvas, warper, pts, outW, outH, dpi, format, quality, prepared.applyPostCard
+                    );
                     const padIndex = String(i + 1).padStart(2, '0');
                     zip.file(`${prefix}-${padIndex}.${ext}`, blob);
                     currentZipSize += blob.size;

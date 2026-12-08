@@ -482,17 +482,39 @@
     border: 1px solid var(--border);
 }
 
+.ce-setting-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px !important;
+    color: var(--text);
+    font-weight: 500 !important;
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+    cursor: pointer;
+    margin: 0;
+}
+
+.ce-setting-check input[type="checkbox"] {
+    margin: 0;
+    accent-color: var(--accent);
+    width: 14px;
+    height: 14px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
 .ce-detection-col {
     display: flex;
     flex-direction: column;
     gap: 8px;
 }
 
-#ceSettingsModal.is-rect-mode #ceDetectionRow {
+#ceSettingsModal:not(.is-rect-mode) #ceDetectionRow {
     grid-column: 1 / -1;
 }
 
-#ceSettingsModal.is-rect-mode #ceDetectionRow .ce-calc-group {
+#ceSettingsModal:not(.is-rect-mode) #ceDetectionRow .ce-calc-group {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 16px;
@@ -505,7 +527,7 @@
         gap: 12px;
     }
 
-    #ceSettingsModal.is-rect-mode #ceDetectionRow .ce-calc-group {
+    #ceSettingsModal:not(.is-rect-mode) #ceDetectionRow .ce-calc-group {
         grid-template-columns: 1fr;
     }
 }
