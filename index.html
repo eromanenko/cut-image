@@ -147,7 +147,7 @@
     <header class="main-header">
         <div class="app-title-group">
             <h1 class="app-title">Image & PDF Slicer</h1>
-            <span class="app-version">v6.8.3</span>
+            <span class="app-version">v6.9.0</span>
         </div>
 
         <div class="tabs">
@@ -622,6 +622,19 @@
 
                 <input type="text" id="cePrefixInput" placeholder="Prefix (e.g. name-)" class="input-wide">
 
+                <button id="ceEdgeEnhanceBtn" class="icon-btn ce-edge-enhance-btn" disabled
+                    aria-label="Set edge enhance" title="Set edge enhance (select a card first)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+                        <path d="M16 3h3a2 2 0 0 1 2 2v3"></path>
+                        <path d="M21 16v3a2 2 0 0 1-2 2h-3"></path>
+                        <path d="M8 21H5a2 2 0 0 1-2-2v-3"></path>
+                        <rect x="6.5" y="6.5" width="11" height="11" rx="2.5"></rect>
+                    </svg>
+                    <span class="ce-btn-status-dot" aria-hidden="true"></span>
+                </button>
+
                 <button id="ceDownloadButton" disabled title="Download Cards (S)">Download</button>
 
                 <button id="ceSettingsBtn" class="icon-btn" title="Open Settings">
@@ -648,6 +661,9 @@
                         <b>Zoom Window</b> or <b>Minimap</b>, set the <b>Padding</b>, adjust output format/quality
                         (<b>PNG/JPG</b>), and enable photo enhancements (<b>lighting normalization</b> /
                         <b>auto white balance</b>).<br><br>
+                        <b>Edge Enhance:</b> Select any card and click <b>Set edge enhance</b> to fill outer edge
+                        slivers and square off rounded corners using Content-Aware Fill, Black, White, Accent color, or
+                        Eyedropper (session-only).<br><br>
                         <b>Auto-Detect:</b> Open <b>Settings (gear icon)</b> to specify expected card sizes in mm
                         for highly accurate detection. Use <b>Shift+Click</b> on the Auto-Detect button (or
                         <b>Shift+A</b>) to specify the exact number of cards on the scan.<br><br>
@@ -971,6 +987,11 @@
                         <strong>Auto white balance</strong> to neutralize warm or cool light casts using a white paper
                         background (applied on export only).
                     </li>
+                    <li>
+                        <strong>Edge enhance:</strong> Select a card and click <strong>Set edge enhance</strong> to fill
+                        outer edge slivers and square off rounded corners (Content-Aware, Black, White, Accent color, or
+                        Eyedropper) with live preview and zoom.
+                    </li>
                 </ul>
             </div>
         </section>
@@ -1264,6 +1285,78 @@
             <div class="ce-modal-footer">
                 <button id="ceCalcCancelBtn" class="btn-secondary">Cancel</button>
                 <button id="ceCalcApplyBtn" class="btn-primary">Apply</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edge Enhance Modal -->
+    <div id="ceEdgeEnhanceModal" class="ce-modal" style="display: none;">
+        <div class="ce-modal-content ce-ee-modal-content">
+            <div class="ce-modal-header">
+                <div class="ce-ee-header-left">
+                    <h3>Edge Enhance</h3>
+                    <div class="ce-ee-header-nav">
+                        <button id="ceEePrevCardBtn" type="button" class="ce-ee-nav-btn" title="Previous card">&larr;</button>
+                        <span id="ceEeCardCounter" class="ce-ee-card-counter">Card 1 / 1</span>
+                        <button id="ceEeNextCardBtn" type="button" class="ce-ee-nav-btn" title="Next card">&rarr;</button>
+                    </div>
+                </div>
+                <span class="ce-modal-close" id="ceEeCancelX">&times;</span>
+            </div>
+            <div class="ce-ee-controls">
+                <div class="ce-ee-control-group">
+                    <label class="ce-ee-check-label">
+                        <input type="checkbox" id="ceEeFillEdges">
+                        <span>Edges</span>
+                    </label>
+                    <input type="number" id="ceEeEdgePx" min="0" max="100" step="1" value="3" class="ce-ee-num-input">
+                    <span class="ce-ee-unit">px</span>
+                </div>
+                <div class="ce-ee-control-group">
+                    <label class="ce-ee-check-label">
+                        <input type="checkbox" id="ceEeFillCorners">
+                        <span>Corners</span>
+                    </label>
+                    <input type="number" id="ceEeCornerPx" min="0" max="300" step="1" value="25" class="ce-ee-num-input">
+                    <span class="ce-ee-unit">px</span>
+                </div>
+                <div class="ce-ee-control-group">
+                    <select id="ceEeFillMode" class="ce-ee-select" aria-label="Fill mode">
+                        <option value="content-aware">Content-aware</option>
+                        <option value="black">Black</option>
+                        <option value="white">White</option>
+                        <option value="accent">Accent color</option>
+                        <option value="eyedropper">Eyedropper</option>
+                    </select>
+                    <span id="ceEeColorSwatch" class="ce-ee-swatch is-hidden" title="Active fill color"></span>
+                </div>
+                <div class="ce-ee-control-group ce-ee-control-right">
+                    <div class="ce-ee-seg" role="group" aria-label="Preview mode">
+                        <button type="button" id="ceEeViewOriginal" class="ce-ee-seg-btn">Original</button>
+                        <button type="button" id="ceEeViewResult" class="ce-ee-seg-btn active">Result</button>
+                    </div>
+                    <div class="ce-ee-seg" role="group" aria-label="Zoom">
+                        <button type="button" id="ceEeZoomFit" class="ce-ee-seg-btn active">Fit</button>
+                        <button type="button" id="ceEeZoom100" class="ce-ee-seg-btn">100%</button>
+                        <button type="button" id="ceEeZoom200" class="ce-ee-seg-btn">200%</button>
+                    </div>
+                    <span id="ceEeZoomLabel" class="ce-ee-zoom-label">100%</span>
+                </div>
+            </div>
+            <div id="ceEeViewport" class="ce-ee-viewport">
+                <canvas id="ceEeCanvas" class="ce-ee-canvas"></canvas>
+                <div id="ceEeEyedropperHint" class="ce-ee-eyedropper-hint is-hidden">Click card to pick color</div>
+                <div id="ceEeLoading" class="ce-ee-loading is-hidden">
+                    <span class="ce-ee-spinner" aria-hidden="true"></span>
+                    <span>Computing content-aware fill…</span>
+                </div>
+            </div>
+            <div class="ce-modal-footer ce-ee-footer">
+                <button id="ceEeResetBtn" type="button" class="btn-secondary">Reset</button>
+                <div class="ce-ee-footer-actions">
+                    <button id="ceEeCancelBtn" type="button" class="btn-secondary">Cancel</button>
+                    <button id="ceEeApplyBtn" type="button" class="btn-primary">Apply</button>
+                </div>
             </div>
         </div>
     </div>

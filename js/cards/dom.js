@@ -126,6 +126,33 @@ dom.dimensionsCheckbox = document.getElementById("ceDimensionsCheckbox");
     // Padding inputs (not persisted)
     dom.paddingX = document.getElementById("cePaddingX");
     dom.paddingY = document.getElementById("cePaddingY");
+
+    // Edge Enhance button & modal
+    dom.edgeEnhanceBtn = document.getElementById("ceEdgeEnhanceBtn");
+    dom.edgeEnhanceModal = document.getElementById("ceEdgeEnhanceModal");
+    dom.eePrevCardBtn = document.getElementById("ceEePrevCardBtn");
+    dom.eeNextCardBtn = document.getElementById("ceEeNextCardBtn");
+    dom.eeCardCounter = document.getElementById("ceEeCardCounter");
+    dom.eeCancelX = document.getElementById("ceEeCancelX");
+    dom.eeFillEdges = document.getElementById("ceEeFillEdges");
+    dom.eeEdgePx = document.getElementById("ceEeEdgePx");
+    dom.eeFillCorners = document.getElementById("ceEeFillCorners");
+    dom.eeCornerPx = document.getElementById("ceEeCornerPx");
+    dom.eeFillMode = document.getElementById("ceEeFillMode");
+    dom.eeColorSwatch = document.getElementById("ceEeColorSwatch");
+    dom.eeEyedropperHint = document.getElementById("ceEeEyedropperHint");
+    dom.eeViewOriginal = document.getElementById("ceEeViewOriginal");
+    dom.eeViewResult = document.getElementById("ceEeViewResult");
+    dom.eeZoomFit = document.getElementById("ceEeZoomFit");
+    dom.eeZoom100 = document.getElementById("ceEeZoom100");
+    dom.eeZoom200 = document.getElementById("ceEeZoom200");
+    dom.eeZoomLabel = document.getElementById("ceEeZoomLabel");
+    dom.eeViewport = document.getElementById("ceEeViewport");
+    dom.eeCanvas = document.getElementById("ceEeCanvas");
+    dom.eeLoading = document.getElementById("ceEeLoading");
+    dom.eeResetBtn = document.getElementById("ceEeResetBtn");
+    dom.eeCancelBtn = document.getElementById("ceEeCancelBtn");
+    dom.eeApplyBtn = document.getElementById("ceEeApplyBtn");
 }
 
 export function getTargetSizes() {

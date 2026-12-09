@@ -4,6 +4,7 @@ import { injectPngDpi } from '../grid/png-modifier.js';
 import { createWarper } from './warp.js';
 import { prepareCardExport } from './export-utils.js';
 import { prepareExportSource } from './lighting.js';
+import { isEdgeEnhanceActive, applyEdgeEnhance } from './edge-enhance.js';
 import { showToast } from '../dialogs.js';
 
 // ---------------------------------------------------------------------------
@@ -75,12 +76,15 @@ function loadImageFile(file) {
  * Cut one card (defined by pts array) from srcCanvas using a shared warper.
  * Returns a Blob (PNG or JPG).
  */
-async function cutCardToBlob(srcCanvas, warper, pts, outW, outH, dpi, format = 'png', quality = 90, applyPostCard = null) {
+async function cutCardToBlob(srcCanvas, warper, pts, outW, outH, dpi, format = 'png', quality = 90, applyPostCard = null, edgeEnhance = null) {
     let tempCanvas;
 
     if (pts.length === 4) {
         tempCanvas = warper.warp(pts, outW, outH);
-        if (applyPostCard) applyPostCard(tempCanvas);
+        if (applyPostCard) await applyPostCard(tempCanvas);
+        if (edgeEnhance && isEdgeEnhanceActive(edgeEnhance)) {
+            await applyEdgeEnhance(tempCanvas, edgeEnhance);
+        }
     } else {
         tempCanvas = document.createElement('canvas');
         // Polygon clip (N-sided)
@@ -208,6 +212,7 @@ export async function runBatchExport(files, settings = {}) {
     const ext = format === 'jpg' ? 'jpg' : 'png';
     const normalizeLighting = !!settings.normalizeLighting;
     const autoWhiteBalance = !!settings.autoWhiteBalance;
+    const edgeEnhance = settings.edgeEnhance || state.edgeEnhance;
     let warnedOpenCv = false;
     let warnedWb = false;
 
@@ -343,7 +348,7 @@ export async function runBatchExport(files, settings = {}) {
                     });
 
                     const blob = await cutCardToBlob(
-                        exportCanvas, warper, pts, outW, outH, dpi, format, quality, prepared.applyPostCard
+                        exportCanvas, warper, pts, outW, outH, dpi, format, quality, prepared.applyPostCard, edgeEnhance
                     );
                     const padIndex = String(i + 1).padStart(2, '0');
                     zip.file(`${prefix}-${padIndex}.${ext}`, blob);

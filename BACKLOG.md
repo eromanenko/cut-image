@@ -12,20 +12,18 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 | 6 | ✅ Add instructions below the canvas (Card Extractor & Grid Slicing) | S | `index.html`, `css/`, `js/cards/ui.js`, `js/grid/ui.js` |
 | 7 | ✅ Card right-click context menu (save / set target size / delete) | S–M | `mouse-handlers.js`, `export.js`, `ui.js`, `css/`, `index.html` |
 | 8 | Faster manual quad drawing + snap to edges | S–M | `mouse-handlers.js`, `keyboard-handlers.js`, `renderer.js` |
-| 9 | Optional fill / square off rounded card corners on export (color or content-aware) | S–M | new `corner-fill.js`, exports, settings, item 10 |
-| 10 | Content-Aware Fill engine (Web Worker, PhotoCraft / `print-layout` port) | M | new `js/cards/inpaint/` (`contentAwareFill.js`, `poisson.js`, `morphology.js`, `inpaint-worker.js`) |
-| 11 | Optional inner edge trim or content-aware border fill | M | `warp.js`, `export-utils.js`, exports, settings, `renderer.js`, item 10 |
-| 12 | Optional fixed physical output size (mm @ DPI) | M | `export-utils.js`, exports, settings, `renderer.js` |
-| 13 | ✅ Optional lighting normalization & white balance for photos | M | new `lighting.js`, exports, settings |
-| 14 | Multi-image queue (load multiple images & step Prev/Next) | M | `file-loader.js`, `events.js`, `state.js`, `index.html` |
-| 15 | ✅ Use target card sizes in AI detection | M–L | `ml-detector.js`, `edge-refine.js`, `hough-detector.js` |
-| 16 | ✅ Undo / Redo for user edits | L | `history.js`, state, all edit handlers, toolbar |
-| 17 | Clean up inline styles in HTML & JS | L (big but simple) | `index.html`, `css/`, most of `js/` |
-| 18 | UI localization (EN default, UK, RU) | L (big but simple) | new `js/i18n.js`, `index.html`, most of `js/` |
-| 19 | Better edge detection on varied backgrounds | XL (research) | `edge-refine.js`, `cv-detector.js` |
+| 9 | ✅ Edge Enhance modal (fill edges & rounded corners: Content-Aware / color / eyedropper) | M–L | new `inpaint/`, `edge-enhance.js`, `edge-enhance-modal.js`, exports, settings, `index.html`, `css/` |
+| 10 | Optional fixed physical output size (mm @ DPI) | M | `export-utils.js`, exports, settings, `renderer.js` |
+| 11 | ✅ Optional lighting normalization & white balance for photos | M | new `lighting.js`, exports, settings |
+| 12 | Multi-image queue (load multiple images & step Prev/Next) | M | `file-loader.js`, `events.js`, `state.js`, `index.html` |
+| 13 | ✅ Use target card sizes in AI detection | M–L | `ml-detector.js`, `edge-refine.js`, `hough-detector.js` |
+| 14 | ✅ Undo / Redo for user edits | L | `history.js`, state, all edit handlers, toolbar |
+| 15 | Clean up inline styles in HTML & JS | L (big but simple) | `index.html`, `css/`, most of `js/` |
+| 16 | UI localization (EN default, UK, RU) | L (big but simple) | new `js/i18n.js`, `index.html`, most of `js/` |
+| 17 | Better edge detection on varied backgrounds | XL (research) | `edge-refine.js`, `cv-detector.js` |
 
 ### Shared notes for items that touch export or settings
-- **Export size and warp preparation** is shared via `prepareCardExport(pts, opts) → { pts, outW, outH }` in `js/cards/export-utils.js`, used by both `js/cards/export.js` and `js/cards/batch-export.js` (extracted in item 4). Items 9, 10, 11, 12 and 13 should extend export preparation/post-processing in one place.
+- **Export size and warp preparation** is shared via `prepareCardExport(pts, opts) → { pts, outW, outH }` in `js/cards/export-utils.js`, used by both `js/cards/export.js` and `js/cards/batch-export.js` (extracted in item 4). Items 9, 10 and 11 should extend export preparation/post-processing in one place.
 - **New persisted settings** must be added to `DEFAULT_SETTINGS`, `saveSettingsToStorage` (including the `isDefault` comparison, `js/cards/ui.js`), `resetSettingsToDefault`, and the settings summary row (`updateSettingsSummary`).
 - **New shortcuts or behaviour** must be added to the instructions text in `index.html` (`#ceInstrFreeform` / `#ceInstrRect`, and the below-canvas instructions once item 6 is implemented).
 
@@ -140,7 +138,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 ### Tasks
 1. Add a clean, styled instructions / quick-reference section below `#ceCanvasContainer` in `#tab-cards` and below `#gridCanvasContainer` in `#tab-grid`, using CSS classes (no inline styles) matching the existing surface/border/typography design tokens.
 2. In Card Extraction, sync the mode-specific guide (Freeform vs Rectangular) in `applyModeUI()` (`js/cards/ui.js`) so the user sees the relevant controls and shortcuts for the active mode.
-3. Keep the content concise and well-structured (quick start steps + key shortcuts), and avoid duplicating stale prose between the `i` tooltip and the below-canvas panel (either make the `i` tooltip compact/summary or keep one clear structure ready for item 17 localization).
+3. Keep the content concise and well-structured (quick start steps + key shortcuts), and avoid duplicating stale prose between the `i` tooltip and the below-canvas panel (either make the `i` tooltip compact/summary or keep one clear structure ready for item 16 localization).
 
 ### UX
 - Visible immediately on landing (helpful empty-state onboarding) and remains reachable right below the canvas once an image is loaded.
@@ -175,7 +173,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 **Reference code:** `C:\Projects\CardCrop\card_crop_layout_py\card_crop.py` (L1164–1171 auto-complete on 4th click; L1106–1111 RMB undo last point; L953–957 rubber-band preview incl. closing edge to first point after 3 clicks)
 
 ### Context
-- In "Draw shape" mode a polygon is finished only by clicking near the first point (<20 px) or pressing Enter. A misplaced point can be undone with `Ctrl+Z` (added in item 16), but not with right-click or `Backspace`.
+- In "Draw shape" mode a polygon is finished only by clicking near the first point (<20 px) or pressing Enter. A misplaced point can be undone with `Ctrl+Z` (added in item 14), but not with right-click or `Backspace`.
 - The preview (`renderer.js`) draws only the edge from the last point to the mouse, not the closing edge.
 - For cards (the main use case) 4 points are always enough. CardCrop's flow: click 4 corners ⇒ card done, right-click ⇒ remove last point.
 
@@ -196,91 +194,53 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 
 ---
 
-## 9. Optional fill / square off rounded card corners on export (dominant color or content-aware)
+## 9. Edge Enhance — fill edges & rounded corners (with interactive preview modal)
 
-**Difficulty:** S–M (dominant-color mode is pure-JS on 4 small corner patches; content-aware mode builds on item 10)
-**Status:** planned (not started)
+**Difficulty:** M–L (merges previous items 9, 10, and 11: Content-Aware Fill Web Worker port + color/accent fill + interactive preview modal + export pipeline integration)
+**Status:** implemented 2026-12-09 (ported `morphology.js`, `poisson.js`, `contentAwareFill.js` + `inpaint-worker.js` into `js/cards/inpaint/`; `edge-enhance.js` + `edge-enhance-modal.js` with card switcher, `Fit | 100% | 200%` + wheel/pan zoom, Original/Result toggle, live boundary overlay, Eyedropper, per-card Accent color, debounced CAF preview, and single/ZIP/batch export integration; syntax-checked and Node unit-tested, browser check pending).
 **Reference code:**
-- Dominant-color arc fill: `C:\Projects\CardCrop\card_crop_layout_py\card_crop.py` (L510–580 `get_dominant_color` & `fill_rounded_corners`, called at L1235)
-- Content-aware corner fill: item 10 (`contentAwareFill` from `C:\Projects\print-layout\js\localizer\algo\contentAwareFill.js`)
+- Content-Aware Fill (upstream): `https://github.com/storytold/photocraft` (MIT / Apache-2.0)
+- Sibling pure-JS ES module port: `C:\Projects\print-layout\js\localizer\algo\contentAwareFill.js`, `poisson.js`, `morphology.js`, and `C:\Projects\print-layout\js\localizer\inpaintWorker.js`
+- Dominant / accent border color sampling & rounded-corner arc math: `C:\Projects\CardCrop\card_crop_layout_py\card_crop.py` (L510–580 `get_dominant_color` & `fill_rounded_corners`)
 
 ### Context
-- Physical cards have rounded corners, so when scanned/photographed and warped into a rectangle, tiny triangular slivers of scanner/table background remain in the 4 sharp corners.
-- For Print-and-Play (PnP) sheets, squared-off corners print and cut much cleaner than leaving dark/white background triangles.
-- **Two complementary fill modes:**
-  1. **Dominant color (fast, for bordered cards):** works on each `r × r` corner patch (`r ≈ 0.11 * min(w, h)`): samples pixels in an inner arc ring (`0.65r ≤ dist ≤ 0.92r`), picks the most frequent quantized RGB bucket median (`get_dominant_color`), and blends pixels outside the arc (`dist > r - 1.5`) smoothly.
-  2. **Content-aware (for full-bleed / textured borders, uses item 10):** crops each `(r + pad) × (r + pad)` corner ROI, sets `cover = 1` outside the corner arc (`dist > r`), and restricts `source` to the nearby inner border band (`r - band ≤ dist ≤ r` or adjacent edge strip) so artwork, gradients, noise, and wood/parchment textures extend seamlessly into the squared corner without copying interior card text.
+- Scanned or photographed cards often have two edge artefacts after perspective warp:
+  1. **Outer edge slivers (1–10 px):** tiny corner misalignments or scanner/table background strips along the 4 edges.
+  2. **Rounded corners:** physical cards have rounded corners, leaving small triangular slivers of background in the 4 sharp corners of the warped rectangle.
+- Instead of scattering obscure numeric inputs in Settings, both capabilities are unified into a single **Edge Enhance** tool with a large interactive card preview modal.
 
-### Tasks
-1. New pure-JS module `js/cards/corner-fill.js` exporting `fillRoundedCorners(canvas, { mode = 'dominant' | 'content-aware', radiusRatio = 0.11 })` (sync for dominant-color mode, async via worker ROI for content-aware mode).
-2. Add an optional export setting **"Fill rounded corners (for PnP)"** (`Off` / `Dominant color` / `Content-aware` once item 10 is ready, **off by default**, plus configurable radius % defaulting to `11%`) to Settings (see shared notes).
-3. Apply it as a post-warp step in both `export.js` and `batch-export.js` (only for 4-corner warped cards, after warp and lighting normalization).
-
-### UX
-- Off by default so scans of square-cornered tokens or transparent N-gons are untouched.
-- Show in settings summary row when enabled (e.g. `Fill corners` / `Fill corners (CAF)`).
-- Optional: show a subtle corner arc overlay on the selected card so the user can check the radius before exporting.
-
-### Verification
-- Bordered card on a dark/colored background with dominant-color mode ⇒ background triangles vanish and blend seamlessly into the border.
-- Full-bleed / textured card with content-aware mode ⇒ corner artwork/texture continues cleanly into the 4 corners without smearing text or icons.
+### Agreed Requirements
+1. **Entry point & toolbar state:** A new **"Set edge enhance"** button on the main Card Extractor toolbar (for both Freeform and Rectangular modes).
+   - Visually indicates active state when at least one checkbox (`Fill edges` or `Fill corners`) is enabled, and reflects active status in the settings summary row.
+   - Disabled when no card is currently selected.
+2. **Interactive preview modal:**
+   - Large popup displaying the currently selected card (warped) as a live preview.
+   - **Card switcher arrows (`←` / `→`)** in the modal header/bar to inspect any card on the current scan (`Card i / N`).
+3. **Top controls:**
+   - Checkbox **"Fill edges"** (*Залити края*) + numeric input in `px` (default **`3 px`**).
+   - Checkbox **"Fill corners"** (*Залити кути*) + numeric input in `px` for classic quarter-circle arc radius `r` (default **`25 px`**).
+   - **One shared fill mode dropdown** applying to both edges and corners:
+     - `Content-aware` *(default)* — when both edges and corners are enabled, combine into one unified mask pass so there is no seam at the junction.
+     - `Black`
+     - `White`
+     - `Accent color` — sampled automatically **per card** from a narrow inner border/corner band of that card (dominant color).
+     - `Eyedropper` (*Пипетка*) — stays active while selected; every click on the preview card samples the original card pixel color and immediately updates the fill (with a color swatch preview).
+   - **Original / Result** toggle switch (*перемикач оригінал/результат*).
+   - Modal footer actions: **Reset** (turn off), **Cancel** (discard changes), **Apply** (commit to session state).
+   - Zoom & pan inside the preview viewport (`Fit | 100% | 200%`, mouse wheel zoom around cursor, left-drag pan).
+4. **Live preview & boundary overlay:**
+   - Draw the fill boundary (inner edge strip and/or quarter-circle corner arcs) on the preview card when adjusting pixel counts (visible in `Original` mode and while adjusting; hidden in clean `Result` view).
+   - Instant recompute for solid/accent/eyedropper fills; **debounced auto-recompute (~350 ms)** with loading indicator and stale-result cancellation for `Content-aware` in the Web Worker.
+5. **Session-only persistence:**
+   - Settings live in memory for the current session only (not saved to `localStorage`; kept across scans until page reload, reset via Reset button or reload).
+6. **Content-Aware Fill engine (Web Worker) & Export integration:**
+   - Port `contentAwareFill.js`, `poisson.js`, `morphology.js`, and module `inpaint-worker.js` from `C:\Projects\print-layout` into `js/cards/inpaint/`.
+   - Fill-only (1:1 artwork scale; old `scale-to-trim` approach dropped).
+   - Apply post-warp (after lighting normalization, if enabled) for 4-corner cards in `export.js` (single & ZIP) and `batch-export.js` (N-gons skipped), reusing a single worker instance.
 
 ---
 
-## 10. Content-Aware Fill engine (Web Worker, PhotoCraft / `print-layout` port)
-
-**Difficulty:** M (clean module port from sibling repo + small ROI worker wrapper)
-**Status:** planned (not started)
-**Reference code:**
-- Upstream: `https://github.com/storytold/photocraft` (MIT / Apache-2.0)
-- Sibling pure-JS port: `C:\Projects\print-layout\js\localizer\algo\contentAwareFill.js`, `poisson.js`, `morphology.js`, and `C:\Projects\print-layout\js\localizer\inpaintWorker.js`
-
-### Context
-- `C:\Projects\print-layout` already has a zero-dependency, zero-build ES module port of PhotoCraft's Content-Aware Fill (multi-scale Wexler-Shechtman-Irani EM pyramid + PatchMatch + Image Melding color adaptation + Onion-peel & Harmonic Membrane / Poisson fallback), running off the main thread in a Web Worker.
-- Its `contentAwareFill(w, h, rgba, cover, source, options)` API accepts both:
-  - `cover` (`Float32Array`, `0..1`): mask of pixels to fill (holes / outer triangles / trimmed border strips), and
-  - `source` (`Uint8Array`): optional mask restricting where patches may be sampled from — ideal for limiting synthesis to a narrow ring/band along the card edge so interior text or icons never leak into corners or edges.
-- Building this shared ROI inpainting helper first unlocks high-quality content-aware synthesis for both **rounded-corner filling (item 9)** and **edge trim / border extension (item 11)**.
-
-### Tasks
-1. Port `contentAwareFill.js`, `poisson.js`, `morphology.js`, and a module `inpaint-worker.js` into `js/cards/inpaint/`.
-2. Create an async wrapper (`inpaintRoi(canvas, roi, cover, source, options)`) that extracts only the needed corner/edge ROI, transfers `ArrayBuffer`s to the worker, and composites the filled pixels back onto the card canvas.
-3. Reuse a single worker instance across all cards during an export / batch export run and keep cleanup clean.
-
-### Verification
-- Synthetic Node/browser test filling a textured gradient/noise patch with `source` restricted to an adjacent band ⇒ seamless texture continuation with no interior bleed and no UI freeze.
-
----
-
-## 11. Optional inner edge trim or content-aware border fill
-
-**Difficulty:** M
-**Status:** planned (not started)
-**Reference code:** `C:\Projects\CardCrop\card_crop_layout_py\card_crop.py` (L59 `CROP_MARGIN = 3`)
-
-### Context
-- `warp.js` maps the 4 card corners exactly to `(0, 0)` .. `(outW - 1, outH - 1)` (in both `warpCanvasJS` and the OpenCV path).
-- Small corner misalignments or scanner bed edge slivers often affect only the outermost 1–4 px around the card.
-- **Two ways to handle an outer `N` px margin (`0–10 px`):**
-  1. **Scale-to-trim (fast, in warp pass):** move the destination quad outward by `cropMargin` in `warper.warp(...)` so `N` px are cropped on every side in a single resampling pass (output pixel size stays unchanged).
-  2. **Content-aware border fill (optional, uses item 10):** keep card artwork at exact 100% scale, mark the outer `N` px border strip as `cover = 1`, and inpaint it using only an inner edge band (`source`) right inside the card border — removing edge slivers without zooming or cropping any card border/artwork (and providing the basis for future PnP bleed extension).
-
-### Tasks
-1. Add `opts.cropMargin` (px, default `0`) to `warper.warp(pts, outW, outH, opts)` in both the OpenCV and pure-JS paths (for scale-to-trim mode).
-2. Add a **"Trim edges (px)"** setting (number 0–10, default 0) plus an optional **"Content-aware edge fill"** mode toggle (once item 10 is in place) in Card Extraction Settings (see shared notes), wired through `export-utils.js` / exports for both Freeform and Rect mode.
-
-### UX
-- **Output size stays the same.** In scale-to-trim mode the card content scales up very slightly (matters for item 12); in content-aware mode the artwork scale stays 1:1 and only the outer `N` px strip is resynthesized.
-- When trim > 0, draw a thin dashed inner outline on the selected card on canvas so the user sees the affected border strip.
-- Show it in the settings summary row (e.g. `trim 2px` or `edge fill 2px`).
-
-### Verification
-- Trim 0 ⇒ output identical to before. Trim 3 (scale mode) ⇒ same output size, 3 px of border gone on each side.
-- Edge fill 3 (content-aware mode) ⇒ same output size, 1:1 artwork scale preserved, scanner edge slivers replaced seamlessly from the card's inner border.
-
----
-
-## 12. Optional fixed physical output size (`W × H mm @ DPI`) in Freeform export
+## 10. Optional fixed physical output size (`W × H mm @ DPI`) in Freeform export
 
 **Difficulty:** M
 **Status:** planned (not started)
@@ -306,7 +266,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 
 ---
 
-## 13. Optional lighting normalization & white balance for photos (LAB + CLAHE + white-paper WB)
+## 11. Optional lighting normalization & white balance for photos (LAB + CLAHE + white-paper WB)
 
 **Difficulty:** M (OpenCV.js port + memory handling + tuning)
 **Status:** implemented 2026-12-08 (`js/cards/lighting.js` with pure-JS white-paper Von Kries WB + OpenCV.js LAB full-image flattening & per-card CLAHE, two off-by-default Settings checkboxes, persisted & shown in summary row, wired into single/ZIP/batch exports; syntax-checked and Node unit-tested, browser check on real photos pending; optional before/after preview & CV pre-processing still pending).
@@ -347,7 +307,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 
 ---
 
-## 14. Multi-image queue (load multiple images & step Prev/Next)
+## 12. Multi-image queue (load multiple images & step Prev/Next)
 
 **Difficulty:** M
 **Status:** planned (not started)
@@ -361,7 +321,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 1. Add `multiple` attribute to `#ceFileInput` (and support multi-file drop if drag-and-drop is used).
 2. Store `state.imageQueue = []` and `state.currentQueueIndex = -1`. When 2+ non-PDF images are selected, sort them naturally by filename and load index `0`.
 3. Add a compact navigation bar (reusing the `#cePdfControls` layout/style): `← Prev`, `Image 2 / 12 (scan_02.jpg)`, `Next →`, hidden when only 1 file is loaded.
-4. Before switching to the prev/next image, call `saveCurrentToDatabase(false)` (if modified) and clear per-image Undo history (item 16), then load the next file and restore any existing `coordsDatabase` entry automatically.
+4. Before switching to the prev/next image, call `saveCurrentToDatabase(false)` (if modified) and clear per-image Undo history (item 14), then load the next file and restore any existing `coordsDatabase` entry automatically.
 5. Optional shortcut: `PageUp` / `PageDown` (or `[` / `]`) to step between queued images.
 
 ### UX
@@ -373,7 +333,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 
 ---
 
-## 15. Use target card sizes in AI (YOLOv8) detection
+## 13. Use target card sizes in AI (YOLOv8) detection
 
 **Difficulty:** M–L (filter is easy; refinement fallback needs geometry work and tests)
 **Status:** implemented 2026-12-05 (tasks 1–5 + toasts; synthetic Node test passes). Browser check on real scans still pending. Optional "faint dashed ignored detections" not done.
@@ -391,7 +351,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 
 ---
 
-## 16. Undo / Redo for user edits
+## 14. Undo / Redo for user edits
 
 **Difficulty:** L (touches every edit path; the "merge moves" rule needs care)
 **Status:** implemented 2026-12-07 (`js/cards/history.js`, toolbar Undo/Redo buttons, `Ctrl+Z` / `Ctrl+Y` / `Ctrl+Shift+Z`, polygon draft undo, per-mode stacks, move merging, telemetry flag restore; syntax-checked and Node unit-tested, browser check pending). Requirements agreed on 2026-12-04.
@@ -405,7 +365,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 
 ---
 
-## 17. Clean up inline styles in HTML & JS
+## 15. Clean up inline styles in HTML & JS
 
 **Difficulty:** L by volume (≈215 places), low complexity, no user-visible change
 **Status:** planned (not started)
@@ -425,7 +385,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 
 ---
 
-## 18. UI localization (EN default, UK, RU)
+## 16. UI localization (EN default, UK, RU)
 
 **Difficulty:** L by volume (many strings across HTML and JS), low complexity
 **Status:** planned (not started)
@@ -449,7 +409,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 
 ---
 
-## 19. Better edge detection across varied backgrounds (white, black, colored)
+## 17. Better edge detection across varied backgrounds (white, black, colored)
 
 **Difficulty:** XL (research: needs real failure cases and step-by-step trials)
 **Status:** planned (not started)

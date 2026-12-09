@@ -17,6 +17,7 @@ import { initCardContextMenu } from './context-menu.js';
 import { measureQuadMm } from './utils.js';
 import { handleCanvasMouseDown, handleCanvasMouseMove, handleGlobalMouseUp } from './mouse-handlers.js';
 import { undo, redo, captureSnapshot, snapshotsEqual, pushSnapshot } from './history.js';
+import { initEdgeEnhanceModal, openEdgeEnhanceModal } from './edge-enhance-modal.js';
 
 function syncRectDimensions() {
     const w = parseFloat(dom.rectWidthPx.value)  || 0;
@@ -29,6 +30,7 @@ function syncRectDimensions() {
 
 export function bindEvents() {
     initCalculator();
+    initEdgeEnhanceModal();
 
     if (dom.drawShapeBtn) {
         dom.drawShapeBtn.addEventListener('click', () => {
@@ -60,6 +62,11 @@ export function bindEvents() {
 
     dom.processButton.addEventListener('click', handleAutoDetect);
     dom.downloadButton.addEventListener('click', () => { exportCards(); dom.canvas.focus({ preventScroll: true }); });
+    if (dom.edgeEnhanceBtn) {
+        dom.edgeEnhanceBtn.addEventListener('click', () => {
+            openEdgeEnhanceModal();
+        });
+    }
     dom.fileInput.addEventListener('change', handleFileUpload);
 
     if (dom.saveCoordsButton) {
@@ -184,7 +191,8 @@ export function bindEvents() {
                 const quality = dom.exportQualitySlider ? parseInt(dom.exportQualitySlider.value, 10) : 90;
                 const normalizeLighting = !!(dom.normalizeLightingCheckbox && dom.normalizeLightingCheckbox.checked);
                 const autoWhiteBalance = !!(dom.autoWhiteBalanceCheckbox && dom.autoWhiteBalanceCheckbox.checked);
-                await runBatchExport(files, { format, quality, normalizeLighting, autoWhiteBalance });
+                const edgeEnhance = { ...state.edgeEnhance };
+                await runBatchExport(files, { format, quality, normalizeLighting, autoWhiteBalance, edgeEnhance });
             });
         }
     }

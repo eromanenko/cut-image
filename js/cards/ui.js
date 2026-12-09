@@ -2,6 +2,7 @@ import { dom, getTargetSizes } from './dom.js';
 import { state } from './state.js';
 import { redraw } from './renderer.js';
 import { showAlert, showConfirm } from '../dialogs.js';
+import { isEdgeEnhanceActive, formatEdgeEnhanceSummary } from './edge-enhance.js';
 
 export function updateButtonStates() {
     const isRect = state.editMode === 'rect';
@@ -79,6 +80,35 @@ export function updateButtonStates() {
     if (dom.deleteSelectedBtn) {
         const hasSelected = state.freeformCards.some(c => c.selected);
         dom.deleteSelectedBtn.disabled = !hasSelected;
+    }
+
+    if (dom.edgeEnhanceBtn) {
+        let hasSelectedCard = false;
+        if (state.isImageLoaded) {
+            if (isRect) {
+                hasSelectedCard = state.selectedRectCardIndex >= 0
+                    && state.selectedRectCardIndex < state.rectCards.length
+                    && state.rectWidth > 0
+                    && state.rectHeight > 0;
+            } else {
+                const selCard = state.selectedPoint
+                    ? state.detectedCards.find(c => c.includes(state.selectedPoint))
+                    : null;
+                hasSelectedCard = !!(selCard && selCard.length === 4);
+            }
+        }
+        const eeActive = isEdgeEnhanceActive(state.edgeEnhance);
+        dom.edgeEnhanceBtn.disabled = !hasSelectedCard;
+        dom.edgeEnhanceBtn.classList.toggle('is-active', eeActive);
+        if (!hasSelectedCard) {
+            dom.edgeEnhanceBtn.title = eeActive
+                ? `Set edge enhance — active: ${formatEdgeEnhanceSummary(state.edgeEnhance)} (select a card to edit)`
+                : 'Set edge enhance (select a card first)';
+        } else {
+            dom.edgeEnhanceBtn.title = eeActive
+                ? `Set edge enhance — active: ${formatEdgeEnhanceSummary(state.edgeEnhance)}`
+                : 'Set edge enhance';
+        }
     }
 
     updateSettingsSummary();
@@ -298,6 +328,11 @@ export function updateSettingsSummary() {
     }
     if (dom.autoWhiteBalanceCheckbox && dom.autoWhiteBalanceCheckbox.checked) {
         text += ` | WB`;
+    }
+
+    const eeSummary = formatEdgeEnhanceSummary(state.edgeEnhance);
+    if (eeSummary) {
+        text += ` | ${eeSummary}`;
     }
 
     const isRefineEnabled = dom.refineCornersCheckbox ? dom.refineCornersCheckbox.checked : true;

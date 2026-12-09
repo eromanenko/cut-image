@@ -76,6 +76,18 @@ export const state = {
         rect: { undo: [], redo: [] },
         openStep: null,
     },
+
+    // -----------------------------------------------------------------------
+    // Edge Enhance (session-only, preserved across image loads)
+    // -----------------------------------------------------------------------
+    edgeEnhance: {
+        fillEdges: false,
+        edgePx: 3,
+        fillCorners: false,
+        cornerPx: 25,
+        fillMode: 'content-aware',
+        eyedropperColor: null,
+    },
 };
 
 export function resetState() {
