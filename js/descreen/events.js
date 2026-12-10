@@ -88,7 +88,7 @@ export function bindEvents() {
         if (window.openCvReady === true) {
             state.isCvReady = true;
             if (dom.opencvStatus) {
-                dom.opencvStatus.style.display = "none";
+                dom.opencvStatus.classList.add('is-hidden');
             }
             import('./ui.js').then(module => module.updateButtonStates());
             clearInterval(cvCheck);

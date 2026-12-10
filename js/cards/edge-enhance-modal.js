@@ -60,7 +60,7 @@ let dragStartPanX = 0;
 let dragStartPanY = 0;
 
 function isModalOpen() {
-    return isOpen && dom.edgeEnhanceModal && dom.edgeEnhanceModal.style.display === 'flex';
+    return isOpen && dom.edgeEnhanceModal && !dom.edgeEnhanceModal.classList.contains('is-hidden');
 }
 
 function disposeWarper() {
@@ -343,7 +343,7 @@ function closeModal(applyChanges) {
     }
 
     isOpen = false;
-    if (dom.edgeEnhanceModal) dom.edgeEnhanceModal.style.display = 'none';
+    if (dom.edgeEnhanceModal) dom.edgeEnhanceModal.classList.add('is-hidden');
     disposeWarper();
     updateButtonStates();
     if (dom.canvas) dom.canvas.focus({ preventScroll: true });
@@ -586,7 +586,7 @@ export function openEdgeEnhanceModal() {
     viewMode = 'result';
     zoomMode = 'fit';
     isOpen = true;
-    dom.edgeEnhanceModal.style.display = 'flex';
+    dom.edgeEnhanceModal.classList.remove('is-hidden');
 
     // Load after flex layout settles so viewport dimensions are accurate
     requestAnimationFrame(() => {

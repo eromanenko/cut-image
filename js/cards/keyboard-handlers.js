@@ -12,7 +12,7 @@ import { captureSnapshot, recordStep, recordMoveStep, closeOpenStep, undo, redo 
 function isAnyModalOpen() {
     if (document.querySelector('#custom-dialogs-container .ce-modal')) return true;
     const modals = [dom.settingsModal, dom.calcModal, dom.iniStatsModal, dom.edgeEnhanceModal];
-    return modals.some(m => m && m.style.display === 'flex');
+    return modals.some(m => m && !m.classList.contains('is-hidden'));
 }
 
 let isRotatingCard = false;

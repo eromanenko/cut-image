@@ -8,6 +8,6 @@ export function updateButtonStates() {
     dom.tuneBtn.disabled = !state.isImageLoaded || !state.isCvReady || state.isProcessing;
     
     if (state.isCvReady && dom.opencvStatus) {
-        dom.opencvStatus.style.display = "none";
+        dom.opencvStatus.classList.add('is-hidden');
     }
 }

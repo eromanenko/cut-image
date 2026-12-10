@@ -121,8 +121,8 @@ export function bindEvents() {
         });
     }
 
-    if (dom.iniStatsOkBtn) dom.iniStatsOkBtn.addEventListener('click', () => { dom.iniStatsModal.style.display = 'none'; clearSummary(); pulseViewCoordsButton(); dom.canvas.focus({ preventScroll: true }); });
-    if (dom.iniStatsCancelX) dom.iniStatsCancelX.addEventListener('click', () => { dom.iniStatsModal.style.display = 'none'; clearSummary(); pulseViewCoordsButton(); dom.canvas.focus({ preventScroll: true }); });
+    if (dom.iniStatsOkBtn) dom.iniStatsOkBtn.addEventListener('click', () => { dom.iniStatsModal.classList.add('is-hidden'); clearSummary(); pulseViewCoordsButton(); dom.canvas.focus({ preventScroll: true }); });
+    if (dom.iniStatsCancelX) dom.iniStatsCancelX.addEventListener('click', () => { dom.iniStatsModal.classList.add('is-hidden'); clearSummary(); pulseViewCoordsButton(); dom.canvas.focus({ preventScroll: true }); });
 
     if (dom.iniStatsLoadMoreBtn && dom.iniStatsLoadMoreInput) {
         dom.iniStatsLoadMoreBtn.addEventListener('click', () => {
@@ -170,7 +170,7 @@ export function bindEvents() {
         // Format radio → show/hide quality row
         const onFormatChange = () => {
             const isJpg = dom.exportFormatJpg && dom.exportFormatJpg.checked;
-            if (dom.exportQualityRow) dom.exportQualityRow.style.display = isJpg ? 'flex' : 'none';
+            if (dom.exportQualityRow) dom.exportQualityRow.classList.toggle('is-hidden', !isJpg);
         };
         if (dom.exportFormatPng) dom.exportFormatPng.addEventListener('change', onFormatChange);
         if (dom.exportFormatJpg) dom.exportFormatJpg.addEventListener('change', onFormatChange);
@@ -200,11 +200,11 @@ export function bindEvents() {
     // ── Settings Modal ──────────────────────────────────────────────────────
     if (dom.settingsBtn) {
         dom.settingsBtn.addEventListener('click', () => {
-            dom.settingsModal.style.display = 'flex';
+            dom.settingsModal.classList.remove('is-hidden');
         });
     }
     const closeSettingsModal = () => {
-        dom.settingsModal.style.display = 'none';
+        dom.settingsModal.classList.add('is-hidden');
         saveSettingsToStorage();
         updateSettingsSummary();
         updateButtonStates();
@@ -305,7 +305,7 @@ export function bindEvents() {
             row.remove();
             const rows = dom.sizeListContainer.querySelectorAll('.ce-size-row');
             if (rows.length === 1) {
-                rows[0].querySelector('.ceRemoveSizeBtn').style.display = 'none';
+                rows[0].querySelector('.ceRemoveSizeBtn').classList.add('is-hidden');
             }
             dom.canvas.focus({ preventScroll: true });
             return;
@@ -318,8 +318,8 @@ export function bindEvents() {
         newRow.querySelector('.ceWidthInput').value = '';
         newRow.querySelector('.ceHeightInput').value = '';
         
-        rows[0].querySelector('.ceRemoveSizeBtn').style.display = '';
-        newRow.querySelector('.ceRemoveSizeBtn').style.display = '';
+        rows[0].querySelector('.ceRemoveSizeBtn').classList.remove('is-hidden');
+        newRow.querySelector('.ceRemoveSizeBtn').classList.remove('is-hidden');
         
         dom.sizeListContainer.appendChild(newRow);
     });

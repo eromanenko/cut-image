@@ -81,6 +81,6 @@ function setupCanvasSizes(width, height) {
     state.historyIndex = 0;
 
     state.isImageLoaded = true;
-    dom.canvas.parentElement.style.display = 'inline-block';
+    dom.canvas.parentElement.classList.remove('is-hidden');
     updateButtonStates();
 }

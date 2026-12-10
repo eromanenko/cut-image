@@ -14,7 +14,7 @@ export function bindEvents() {
     dom.dpiInput.addEventListener('input', updateDownloadButtonText);
     dom.allPagesCheckbox.addEventListener('change', () => {
         const checked = dom.allPagesCheckbox.checked;
-        dom.pairingModeContainer.style.display = checked ? 'inline-flex' : 'none';
+        dom.pairingModeContainer.classList.toggle('is-hidden', !checked);
         if (!checked) dom.pairingModeSelect.value = 'none';
     });
     dom.dpiInput.addEventListener('change', () => {

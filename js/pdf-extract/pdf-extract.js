@@ -91,9 +91,9 @@ function bindEvents() {
 
 async function handlePdfFile(file) {
     // Show loading, hide dropzone and gallery
-    dom.dropzone.style.display = 'none';
-    dom.galleryContainer.style.display = 'none';
-    dom.loading.style.display = 'block';
+    dom.dropzone.classList.add('is-hidden');
+    dom.galleryContainer.classList.add('is-hidden');
+    dom.loading.classList.remove('is-hidden');
     dom.selectAllBtn.disabled = true;
     dom.unselectAllBtn.disabled = true;
     dom.downloadBtn.disabled = true;
@@ -118,8 +118,8 @@ async function handlePdfFile(file) {
         }
 
         if (extractedImages.length === 0) {
-            dom.loading.style.display = 'none';
-            dom.dropzone.style.display = 'flex';
+            dom.loading.classList.add('is-hidden');
+            dom.dropzone.classList.remove('is-hidden');
             // Show a message in dropzone
             const content = dom.dropzone.querySelector('.pe-dropzone-content p');
             if (content) {
@@ -132,8 +132,8 @@ async function handlePdfFile(file) {
         renderGallery(file.name);
     } catch (err) {
         console.error('Error processing PDF:', err);
-        dom.loading.style.display = 'none';
-        dom.dropzone.style.display = 'flex';
+        dom.loading.classList.add('is-hidden');
+        dom.dropzone.classList.remove('is-hidden');
         const content = dom.dropzone.querySelector('.pe-dropzone-content p');
         if (content) {
             content.textContent = 'Error reading PDF file. Please try another file.';
@@ -485,8 +485,8 @@ async function imageDataToBlob(imgData, format = 'image/png', quality = 0.9) {
 // ── Gallery ─────────────────────────────────────────────────────────────────
 
 function renderGallery(fileName) {
-    dom.loading.style.display = 'none';
-    dom.galleryContainer.style.display = 'block';
+    dom.loading.classList.add('is-hidden');
+    dom.galleryContainer.classList.remove('is-hidden');
     dom.gallery.innerHTML = '';
 
     dom.fileName.textContent = fileName;

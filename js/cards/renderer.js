@@ -433,7 +433,7 @@ function redrawRectMode() {
 
 export function updateZoomWindow() {
     if (!dom.zoomCheckbox.checked || !state.isImageLoaded) {
-        dom.zoomContainer.style.display = 'none';
+        dom.zoomContainer.classList.add('is-hidden');
         return;
     }
 
@@ -451,11 +451,11 @@ export function updateZoomWindow() {
 function updateZoomWindowMeasure() {
     const focusPt = state.rectMeasureEnd || state.currentMousePos;
     if (!focusPt) {
-        dom.zoomContainer.style.display = 'none';
+        dom.zoomContainer.classList.add('is-hidden');
         return;
     }
 
-    dom.zoomContainer.style.display = 'block';
+    dom.zoomContainer.classList.remove('is-hidden');
     const zf = state.rectZoomLevel;
     const ZW = dom.zoomCanvas.width;
     const ZH = dom.zoomCanvas.height;
@@ -540,11 +540,11 @@ function drawSourceCrop(ctx, imgX, imgY, srcW, srcH, dx, dy, dw, dh) {
 
 function updateZoomWindowFreeform() {
     if (!state.selectedPoint) {
-        dom.zoomContainer.style.display = 'none';
+        dom.zoomContainer.classList.add('is-hidden');
         return;
     }
 
-    dom.zoomContainer.style.display = 'block';
+    dom.zoomContainer.classList.remove('is-hidden');
 
     const zoomFactor = state.zoomLevel;
     const zoomWidth  = dom.zoomCanvas.width;
@@ -725,11 +725,11 @@ function updateZoomWindowFreeform() {
 
 function updateZoomWindowRect() {
     if (state.selectedRectCardIndex === -1) {
-        dom.zoomContainer.style.display = 'none';
+        dom.zoomContainer.classList.add('is-hidden');
         return;
     }
 
-    dom.zoomContainer.style.display = 'block';
+    dom.zoomContainer.classList.remove('is-hidden');
 
     const card = state.rectCards[state.selectedRectCardIndex];
     const total = state.rectCards.length;
@@ -914,11 +914,11 @@ function updateZoomWindowRect() {
 
 export function updateMinimapWindow() {
     if (!dom.minimapCheckbox || !dom.minimapCheckbox.checked || !state.isImageLoaded) {
-        if (dom.minimapContainer) dom.minimapContainer.style.display = 'none';
+        if (dom.minimapContainer) dom.minimapContainer.classList.add('is-hidden');
         return;
     }
 
-    dom.minimapContainer.style.display = 'block';
+    dom.minimapContainer.classList.remove('is-hidden');
 
     const maxDim = 150;
     const imgW = dom.sourceCanvas.width;

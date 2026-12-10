@@ -70,7 +70,7 @@ function openModal() {
 
     updateTuneMethodControls();
     
-    dom.tuneModal.style.display = "flex";
+    dom.tuneModal.classList.remove('is-hidden');
     
     if (tuneKeydownHandler) {
         document.removeEventListener('keydown', tuneKeydownHandler);
@@ -99,7 +99,7 @@ function closeModal() {
         document.removeEventListener('keydown', tuneKeydownHandler);
         tuneKeydownHandler = null;
     }
-    dom.tuneModal.style.display = "none";
+    dom.tuneModal.classList.add('is-hidden');
 }
 
 function applyTune() {

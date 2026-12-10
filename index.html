@@ -46,9 +46,9 @@
         window.onOpenCvReady = function () {
             window.openCvReady = true;
             const statusLabel = document.getElementById('opencvStatus');
-            if (statusLabel) statusLabel.style.display = 'none';
+            if (statusLabel) statusLabel.classList.add('is-hidden');
             const dsStatusLabel = document.getElementById('dsOpencvStatus');
-            if (dsStatusLabel) dsStatusLabel.style.display = 'none';
+            if (dsStatusLabel) dsStatusLabel.classList.add('is-hidden');
             // Trigger custom event so card-extractor.js knows it's ready
             document.dispatchEvent(new Event('opencv-ready'));
         };
@@ -147,7 +147,7 @@
     <header class="main-header">
         <div class="app-title-group">
             <h1 class="app-title">Image & PDF Slicer</h1>
-            <span class="app-version">v6.9.0</span>
+            <span class="app-version">v6.9.1</span>
         </div>
 
         <div class="tabs">
@@ -236,7 +236,7 @@
             </div>
 
             <!-- Grid mode controls -->
-            <div class="controls-column hide-on-stuck" id="gridGridControls" style="display: none;">
+            <div class="controls-column hide-on-stuck is-hidden" id="gridGridControls">
                 <div class="controls-row">
                     <span class="row-label">X:</span>
                     <div class="input-container">
@@ -284,16 +284,16 @@
             </div>
 
             <!-- Additional controls for PDF navigation -->
-            <div class="controls pdf-controls" id="pdfControls" style="display: none;">
+            <div class="controls pdf-controls is-hidden" id="pdfControls">
                 <button id="prevPageBtn" class="pdf-nav-btn" disabled>← Previous</button>
                 <span id="pageIndicator" class="page-indicator">Page 1 / 1</span>
                 <button id="nextPageBtn" class="pdf-nav-btn" disabled>Next →</button>
                 <div class="input-container">
                     <input type="checkbox" id="allPagesCheckbox" checked>
-                    <label for="allPagesCheckbox" id="allPagesCheckContainer">All pages</label>
+                    <label for="allPagesCheckbox" id="allPagesCheckContainer" class="inline-flex">All pages</label>
                 </div>
-                <span id="pairingModeContainer" style="display: none; align-items: center; gap: 6px;">
-                    <select id="pairingModeSelect" style="padding: 3px 6px;">
+                <span id="pairingModeContainer" class="pairing-mode-container is-hidden">
+                    <select id="pairingModeSelect" class="select-compact">
                         <option value="none">Not pairing</option>
                         <option value="horizontal">↔ Horizontal mirror</option>
                         <option value="vertical">↕ Vertical mirror</option>
@@ -302,7 +302,7 @@
             </div>
         </div>
 
-        <div id="gridCanvasContainer" class="canvas-container" style="display: none;">
+        <div id="gridCanvasContainer" class="canvas-container is-hidden">
             <div class="filename-display" id="gridFileName"></div>
             <!-- Added tabindex="0" to allow the canvas to receive keyboard focus -->
             <canvas id="canvas" tabindex="0"></canvas>
@@ -474,21 +474,21 @@
                     <label for="peDedupeCheckbox" title="Skip identical images">Deduplicate</label>
                 </div>
 
-                <div class="mode-toggle" style="margin-left: 10px;">
+                <div class="mode-toggle mode-toggle--text ml-10">
                     <button id="peFormatPng" class="mode-btn active" title="Save as PNG">PNG</button>
                     <button id="peFormatJpeg" class="mode-btn" title="Save as JPEG">JPEG</button>
                 </div>
 
-                <div class="input-container" style="margin-left: 10px;">
+                <div class="input-container ml-10">
                     <label for="peJpegQuality">JPEG Quality:</label>
                     <input type="number" id="peJpegQuality" min="0.1" max="1.0" step="0.1" value="0.9"
                         class="input-narrow-md" disabled>
                 </div>
 
-                <div class="input-container" style="margin-left: 15px;">
+                <div class="input-container ml-15">
                     <label for="pePairingModeSelect"
                         title="Automatically group front and back pages into pairs">Pairing:</label>
-                    <select id="pePairingModeSelect" style="padding: 3px 6px;">
+                    <select id="pePairingModeSelect" class="select-compact">
                         <option value="none">Not pairing</option>
                         <option value="horizontal">↔ Horizontal mirror</option>
                         <option value="vertical">↕ Vertical mirror</option>
@@ -523,7 +523,7 @@
         </div>
 
         <!-- Gallery (hidden until images extracted) -->
-        <div id="peGalleryContainer" class="pe-gallery-container" style="display: none;">
+        <div id="peGalleryContainer" class="pe-gallery-container is-hidden">
             <div class="pe-gallery-status">
                 <span id="peFileName" class="filename-display"></span>
                 <span id="peStatusText" class="pe-status-text"></span>
@@ -532,7 +532,7 @@
         </div>
 
         <!-- Loading indicator -->
-        <div id="peLoading" class="pe-loading-container" style="display: none;">
+        <div id="peLoading" class="pe-loading-container is-hidden">
             <div class="pe-loading-text">Extracting images from PDF…</div>
         </div>
     </div>
@@ -571,7 +571,7 @@
                         </svg>
                     </button>
                 </div>
-                <input type="file" id="ceLoadCoordsInput" accept=".ini" style="display: none;">
+                <input type="file" id="ceLoadCoordsInput" accept=".ini" class="hidden-file-input">
 
                 <div class="mode-toggle" id="ceModeToggle">
                     <button id="ceFreeformModeBtn" class="mode-btn active" title="Free form">
@@ -686,7 +686,7 @@
                             <b>Z</b> toggles it quickly. <b>M</b> toggles the minimap, <b>D</b> toggles dimension
                             labels (sizes and angles).
                         </span>
-                        <span id="ceInstrRect" style="display:none;">
+                        <span id="ceInstrRect" class="is-hidden">
                             <b>Rectangle Mode:</b> All cards are identical parallelograms defined by global
                             <b>Width</b>, <b>Height</b>, and <b>Skew</b> (px) values above.<br><br>
                             <b>Add card:</b> Click empty area on canvas — a new card appears at the click position. Drag
@@ -694,7 +694,9 @@
                             <b>Right-click a card:</b> save just that card (no ZIP), use its size as the
                             main target size, or delete it.<br><br>
                             <b>Move:</b> Drag any card. <b>Arrow Keys</b> for precise 1px steps.<br><br>
-                            <b>Measure / Size:</b> Use the <b>ruler buttons</b> next to Width/Height to measure on the scan, or leave them empty and press <b>A</b> (Auto-Detect) to auto-measure. Fine-tune with <b>Alt+Arrows</b> (<b>Alt+Shift+Up/Down</b> for Skew).<br><br>
+                            <b>Measure / Size:</b> Use the <b>ruler buttons</b> next to Width/Height to measure on the
+                            scan, or leave them empty and press <b>A</b> (Auto-Detect) to auto-measure. Fine-tune with
+                            <b>Alt+Arrows</b> (<b>Alt+Shift+Up/Down</b> for Skew).<br><br>
                             <b>Rotate:</b> Press <b>/</b> (0.05&deg; CW) or <b>Shift+/</b> (0.05&deg; CCW). <b>Enter</b>
                             / <b>Shift+Enter</b> to jump between cards.<br><br>
                             <b>Zoom Window:</b> Open Settings to toggle. Shows all 4 corners simultaneously. Align each
@@ -716,13 +718,15 @@
             </div>
 
             <!-- Rect-mode Controls (Rectangle mode only) -->
-            <div class="controls hide-on-stuck" id="ceRectControls" style="display: none;">
+            <div class="controls hide-on-stuck is-hidden" id="ceRectControls">
                 <div class="input-container">
                     <label for="ceRectWidthPx">Width (px):</label>
                     <input type="number" id="ceRectWidthPx" min="1" step="1" class="input-narrow-lg">
                 </div>
-                <button id="ceRectMeasureWBtn" class="icon-btn" disabled title="Measure Width on scan (drag edge to edge, Esc to cancel)">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <button id="ceRectMeasureWBtn" class="icon-btn" disabled
+                    title="Measure Width on scan (drag edge to edge, Esc to cancel)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
                         <rect x="2" y="7" width="20" height="10" rx="1"></rect>
                         <line x1="6" y1="7" x2="6" y2="11"></line>
                         <line x1="10" y1="7" x2="10" y2="13"></line>
@@ -734,8 +738,10 @@
                     <label for="ceRectHeightPx">Height (px):</label>
                     <input type="number" id="ceRectHeightPx" min="1" step="1" class="input-narrow-lg">
                 </div>
-                <button id="ceRectMeasureHBtn" class="icon-btn" disabled title="Measure Height on scan (drag edge to edge, Esc to cancel)">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <button id="ceRectMeasureHBtn" class="icon-btn" disabled
+                    title="Measure Height on scan (drag edge to edge, Esc to cancel)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
                         <rect x="7" y="2" width="10" height="20" rx="1"></rect>
                         <line x1="7" y1="6" x2="11" y2="6"></line>
                         <line x1="7" y1="10" x2="13" y2="10"></line>
@@ -766,20 +772,20 @@
             </div>
 
             <!-- Zoom Window Container -->
-            <div id="ceZoomContainer" class="zoom-window" style="display: none;">
+            <div id="ceZoomContainer" class="zoom-window is-hidden">
                 <div id="ceZoomTitle" class="zoom-window-header">Zoom Preview</div>
-                <canvas id="ceZoomCanvas" width="300" height="300" style="display: block;"></canvas>
+                <canvas id="ceZoomCanvas" width="300" height="300"></canvas>
                 <div id="ceZoomResizer" class="zoom-window-resizer"></div>
             </div>
 
             <!-- Minimap Window Container -->
-            <div id="ceMinimapContainer" class="minimap-window" style="display: none;">
+            <div id="ceMinimapContainer" class="minimap-window is-hidden">
                 <div id="ceMinimapTitle" class="minimap-window-header">Overview</div>
-                <canvas id="ceMinimapCanvas" style="display: block;"></canvas>
+                <canvas id="ceMinimapCanvas"></canvas>
             </div>
 
             <!-- Additional controls for PDF navigation -->
-            <div class="controls pdf-controls" id="cePdfControls" style="display: none;">
+            <div class="controls pdf-controls is-hidden" id="cePdfControls">
                 <button id="cePrevPageBtn" class="pdf-nav-btn" disabled>← Prev Page</button>
                 <span id="cePageIndicator" class="page-indicator">Page 1 / 1</span>
                 <button id="ceNextPageBtn" class="pdf-nav-btn" disabled>Next Page →</button>
@@ -787,7 +793,7 @@
             </div>
         </div>
 
-        <div id="ceCanvasContainer" class="canvas-container" style="display: none;">
+        <div id="ceCanvasContainer" class="canvas-container is-hidden">
             <div class="filename-display" id="ceFileName"></div>
             <canvas id="ceCanvas" tabindex="0"></canvas>
         </div>
@@ -876,11 +882,15 @@
                         <p class="guide-mode-desc">All cards share one fixed width, height, and skew &mdash; best for
                             flat flatbed scans of identical cards.</p>
                         <ol class="guide-list">
-                            <li>Enter the card <strong>Width</strong> and <strong>Height</strong> in pixels, measure them on the scan with the <strong>ruler buttons</strong>, or leave them empty and press <kbd class="guide-kbd">A</kbd> (Auto-Detect) to auto-measure.</li>
+                            <li>Enter the card <strong>Width</strong> and <strong>Height</strong> in pixels, measure
+                                them on the scan with the <strong>ruler buttons</strong>, or leave them empty and press
+                                <kbd class="guide-kbd">A</kbd> (Auto-Detect) to auto-measure.</li>
                             <li>Press <kbd class="guide-kbd">A</kbd> (or click <strong>Auto-Detect</strong>) to find
                                 cards, or click empty canvas to add one.</li>
                             <li>Move the selected card by dragging with the mouse or pressing arrow keys (<kbd
-                                    class="guide-kbd">Ctrl</kbd>+Arrows for 10 px steps). Fine-tune Width/Height by 1 px with <kbd class="guide-kbd">Alt</kbd>+Arrows (<kbd class="guide-kbd">Alt</kbd>+<kbd class="guide-kbd">Shift</kbd>+&uarr;/&darr; for Skew).</li>
+                                    class="guide-kbd">Ctrl</kbd>+Arrows for 10 px steps). Fine-tune Width/Height by 1 px
+                                with <kbd class="guide-kbd">Alt</kbd>+Arrows (<kbd class="guide-kbd">Alt</kbd>+<kbd
+                                    class="guide-kbd">Shift</kbd>+&uarr;/&darr; for Skew).</li>
                             <li>Rotate with <kbd class="guide-kbd">/</kbd> (CW) or <kbd
                                     class="guide-kbd">Shift</kbd>+<kbd class="guide-kbd">/</kbd> (CCW).</li>
                             <li>If cards have scanner slant/distortion, enter a <strong>Skew (px)</strong> value to
@@ -1085,7 +1095,7 @@
                         <label for="dsFftThreshold" title="Lower threshold detects more peaks (more blurring)">Peak
                             Threshold:</label>
                         <input type="number" id="dsFftThreshold" value="0.5" min="0.05" max="1.0" step="0.05"
-                            class="input-narrow-sm">
+                            class="input-narrow-md">
                     </div>
                     <div class="input-container">
                         <label for="dsFftRadius" title="Radius of the notch filter applied to each peak">Notch
@@ -1097,7 +1107,7 @@
             </div>
         </div>
 
-        <div id="dsCanvasContainer" class="canvas-container" style="display: none;">
+        <div id="dsCanvasContainer" class="canvas-container is-hidden">
             <div class="filename-display" id="dsFileName"></div>
             <canvas id="dsCanvas" class="full-canvas"></canvas>
         </div>
@@ -1183,7 +1193,7 @@
     </div>
 
     <!-- INI Stats Modal -->
-    <div id="ceIniStatsModal" class="ce-modal" style="display: none;">
+    <div id="ceIniStatsModal" class="ce-modal is-hidden">
         <div class="ce-modal-content">
             <div class="ce-modal-header">
                 <h3>Loaded Saved Layouts</h3>
@@ -1215,7 +1225,7 @@
                     </div>
                 </div>
             </div>
-            <div id="ceBatchProgressContainer" class="ce-batch-progress-container" style="display: none;">
+            <div id="ceBatchProgressContainer" class="ce-batch-progress-container is-hidden">
                 <div class="ce-batch-progress-label-row">
                     <span id="ceBatchProgressLabel" class="ce-batch-progress-label">Processing...</span>
                 </div>
@@ -1223,7 +1233,7 @@
                     <div id="ceBatchProgressBar" class="ce-batch-progress-bar"></div>
                 </div>
             </div>
-            <div id="ceBatchSummaryContainer" class="ce-batch-summary-container" style="display: none;"></div>
+            <div id="ceBatchSummaryContainer" class="ce-batch-summary-container is-hidden"></div>
             <div class="ce-modal-footer">
                 <input type="file" id="ceIniStatsLoadMoreInput" accept=".ini" class="hidden-file-input" multiple>
                 <button id="ceIniStatsLoadMoreBtn" class="btn-secondary">Load More</button>
@@ -1236,7 +1246,7 @@
 
 
     <!-- Pixel Calculator Modal -->
-    <div id="ceCalcModal" class="ce-modal" style="display: none;">
+    <div id="ceCalcModal" class="ce-modal is-hidden">
         <div class="ce-modal-content">
             <div class="ce-modal-header">
                 <h3>Pixel Calculator</h3>
@@ -1244,7 +1254,7 @@
             </div>
             <div class="ce-modal-body">
                 <div class="ce-calc-row">
-                    <div class="ce-calc-group" style="flex: 2;">
+                    <div class="ce-calc-group flex-2">
                         <label>Preset Sizes</label>
                         <select id="ceCalcPreset">
                             <option value="">Select Card Size</option>
@@ -1290,15 +1300,17 @@
     </div>
 
     <!-- Edge Enhance Modal -->
-    <div id="ceEdgeEnhanceModal" class="ce-modal" style="display: none;">
+    <div id="ceEdgeEnhanceModal" class="ce-modal is-hidden">
         <div class="ce-modal-content ce-ee-modal-content">
             <div class="ce-modal-header">
                 <div class="ce-ee-header-left">
                     <h3>Edge Enhance</h3>
                     <div class="ce-ee-header-nav">
-                        <button id="ceEePrevCardBtn" type="button" class="ce-ee-nav-btn" title="Previous card">&larr;</button>
+                        <button id="ceEePrevCardBtn" type="button" class="ce-ee-nav-btn"
+                            title="Previous card">&larr;</button>
                         <span id="ceEeCardCounter" class="ce-ee-card-counter">Card 1 / 1</span>
-                        <button id="ceEeNextCardBtn" type="button" class="ce-ee-nav-btn" title="Next card">&rarr;</button>
+                        <button id="ceEeNextCardBtn" type="button" class="ce-ee-nav-btn"
+                            title="Next card">&rarr;</button>
                     </div>
                 </div>
                 <span class="ce-modal-close" id="ceEeCancelX">&times;</span>
@@ -1317,7 +1329,8 @@
                         <input type="checkbox" id="ceEeFillCorners">
                         <span>Corners</span>
                     </label>
-                    <input type="number" id="ceEeCornerPx" min="0" max="300" step="1" value="25" class="ce-ee-num-input">
+                    <input type="number" id="ceEeCornerPx" min="0" max="300" step="1" value="25"
+                        class="ce-ee-num-input">
                     <span class="ce-ee-unit">px</span>
                 </div>
                 <div class="ce-ee-control-group">
@@ -1362,7 +1375,7 @@
     </div>
 
     <!-- Descreen Tune Modal -->
-    <div id="dsTuneModal" class="ce-modal" style="display: none;">
+    <div id="dsTuneModal" class="ce-modal is-hidden">
         <div class="ce-modal-content">
             <div class="ce-modal-header">
                 <h3>Tune Filter Parameters</h3>
@@ -1374,7 +1387,7 @@
                 <div class="ds-tune-panel">
                     <div class="input-container">
                         <label for="dsTuneMethod">Method:</label>
-                        <select id="dsTuneMethod" style="padding: 3px;">
+                        <select id="dsTuneMethod" class="ds-tune-select">
                             <option value="fft">FFT Descreen</option>
                             <option value="bilateral">Bilateral Filter</option>
                             <option value="gaussian">Gaussian Blur + Unsharp</option>
@@ -1382,7 +1395,7 @@
                         </select>
 
                     </div>
-                    <div style="margin-top: 10px;" data-method="bilateral">
+                    <div class="mt-10" data-method="bilateral">
                         <span id="dsTuneBiControls" class="ds-method-controls">
                             <label>Diameter: <input type="number" id="dsTuneBiD" min="3" max="50" step="2"
                                     class="input-narrow-sm"></label>
@@ -1410,7 +1423,7 @@
                     </div>
                 </div>
                 <div id="dsTuneCanvasContainer" class="ds-tune-canvas-container">
-                    <canvas id="dsTuneCanvas" style="display: block;"></canvas>
+                    <canvas id="dsTuneCanvas"></canvas>
                 </div>
             </div>
             <div class="ce-modal-footer">
@@ -1422,7 +1435,7 @@
     </div>
 
     <!-- Settings Modal -->
-    <div id="ceSettingsModal" class="ce-modal" style="display: none; z-index: 9999;">
+    <div id="ceSettingsModal" class="ce-modal is-hidden">
         <div class="ce-modal-content">
             <div class="ce-modal-header">
                 <h3>Settings</h3>
@@ -1437,38 +1450,33 @@
                             <div class="flex-row align-center gap-5">
                                 Color: <input type="color" id="ceLineColor" value="#ff0000" class="color-swatch-btn">
                                 <button type="button" class="fixed-color-btn" data-color="#000000"
-                                    style="background-color: #000000;" title="Black"></button>
+                                    title="Black"></button>
                                 <button type="button" class="fixed-color-btn" data-color="#ffffff"
-                                    style="background-color: #ffffff;" title="White"></button>
+                                    title="White"></button>
                                 <button type="button" class="fixed-color-btn" data-color="#808080"
-                                    style="background-color: #808080;" title="Gray"></button>
+                                    title="Gray"></button>
                                 <button type="button" class="fixed-color-btn" data-color="#00ff00"
-                                    style="background-color: #00ff00;" title="Light Green"></button>
+                                    title="Light Green"></button>
                                 <button type="button" class="fixed-color-btn" data-color="#0000ff"
-                                    style="background-color: #0000ff;" title="Blue"></button>
-                                <button type="button" class="fixed-color-btn" data-color="#ff0000"
-                                    style="background-color: #ff0000;" title="Red"></button>
+                                    title="Blue"></button>
+                                <button type="button" class="fixed-color-btn" data-color="#ff0000" title="Red"></button>
                             </div>
                         </div>
-                        <div class="input-container" style="justify-content: flex-start;">
+                        <div class="input-container justify-start">
                             Opacity: <input type="range" id="ceLineOpacity" min="0" max="1" step="0.05" value="0.50"
-                                style="margin-left: 5px; cursor: pointer; flex: 1;" title="Change line opacity">
-                            <span id="ceLineOpacityVal"
-                                style="display:inline-block; width: 4ch; text-align: right;">0.50</span>
+                                class="ce-opacity-slider" title="Change line opacity">
+                            <span id="ceLineOpacityVal" class="ce-opacity-val">0.50</span>
                         </div>
-                        <div class="input-container" style="justify-content: flex-start; margin-top: 10px; gap: 20px;">
-                            <label
-                                style="display: flex; align-items: center; gap: 5px; text-transform: none; font-weight: normal;">
+                        <div class="input-container justify-start mt-10 gap-20">
+                            <label class="ce-settings-inline-check">
                                 <input type="checkbox" id="ceZoomCheckbox" checked>
                                 [Z]oom
                             </label>
-                            <label
-                                style="display: flex; align-items: center; gap: 5px; text-transform: none; font-weight: normal;">
+                            <label class="ce-settings-inline-check">
                                 <input type="checkbox" id="ceMinimapCheckbox" checked>
                                 [M]inimap
                             </label>
-                            <label
-                                style="display: flex; align-items: center; gap: 5px; text-transform: none; font-weight: normal;">
+                            <label class="ce-settings-inline-check">
                                 <input type="checkbox" id="ceDimensionsCheckbox" checked>
                                 [D]imensions
                             </label>
@@ -1484,18 +1492,16 @@
                             the image.
                             Useful when a card is partially cropped by the scan edge. Resets on page reload.
                         </div>
-                        <div style="display: flex; justify-content: center; align-items: center; gap: 12px;">
+                        <div class="flex-row justify-center align-center gap-lg">
                             <div class="input-container" title="Padding Y (Top/Bottom)">
-                                <label for="cePaddingY"
-                                    style="text-transform: none; font-size: 16px; color: var(--text); font-weight: normal; margin-bottom: 0;">↕</label>
+                                <label for="cePaddingY" class="ce-inline-label ce-inline-label--icon">↕</label>
                                 <input type="number" id="cePaddingY" placeholder="px" value="0" min="0" max="2000"
-                                    step="10" class="input-narrow-sm" style="width: 70px;">
+                                    step="10" class="input-narrow-sm ce-input-w-70">
                             </div>
                             <div class="input-container" title="Padding X (Left/Right)">
-                                <label for="cePaddingX"
-                                    style="text-transform: none; font-size: 16px; color: var(--text); font-weight: normal; margin-bottom: 0;">↔</label>
+                                <label for="cePaddingX" class="ce-inline-label ce-inline-label--icon">↔</label>
                                 <input type="number" id="cePaddingX" placeholder="px" value="0" min="0" max="2000"
-                                    step="10" class="input-narrow-sm" style="width: 70px;">
+                                    step="10" class="input-narrow-sm ce-input-w-70">
                             </div>
                         </div>
                     </div>
@@ -1504,27 +1510,24 @@
                 <div class="ce-calc-row" id="ceFreeformDimensionsRow">
                     <div class="ce-calc-group">
                         <label>Target Sizes for Auto-Detect</label>
-                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div class="flex-row justify-space-between align-center">
                             <div class="input-container">
-                                <label for="ceDpiInput"
-                                    style="text-transform: none; font-size: 13px; color: var(--text); font-weight: normal; margin-bottom: 0;">DPI:</label>
+                                <label for="ceDpiInput" class="ce-inline-label">DPI:</label>
                                 <input type="number" id="ceDpiInput" value="300" min="72" step="1"
-                                    class="input-narrow-sm" style="width: 71px;">
+                                    class="input-narrow-sm ce-input-w-70">
                             </div>
-                            <button id="ceAddSizeBtn" title="Add another target size"
-                                style="padding: 0 12px; height: var(--control-height);">+ Add Size</button>
+                            <button id="ceAddSizeBtn" title="Add another target size" class="ce-add-size-btn">+ Add
+                                Size</button>
                         </div>
-                        <div id="ceSizeListContainer" style="display: flex; flex-direction: column; gap: 8px;">
-                            <div class="ce-size-row" style="display: flex; align-items: center; gap: 6px;">
+                        <div id="ceSizeListContainer" class="ce-size-list">
+                            <div class="ce-size-row">
                                 <div class="input-container">
-                                    <label
-                                        style="text-transform: none; font-size: 13px; color: var(--text); font-weight: normal; margin-bottom: 0;">W:</label>
+                                    <label class="ce-inline-label">W:</label>
                                     <input type="number" class="ceWidthInput input-narrow-sm" placeholder="mm" min="0"
                                         step="0.1">
                                 </div>
                                 <div class="input-container">
-                                    <label
-                                        style="text-transform: none; font-size: 13px; color: var(--text); font-weight: normal; margin-bottom: 0;">H:</label>
+                                    <label class="ce-inline-label">H:</label>
                                     <input type="number" class="ceHeightInput input-narrow-sm" placeholder="mm" min="0"
                                         step="0.1">
                                 </div>
@@ -1541,9 +1544,9 @@
                                         <line x1="8" y1="18" x2="8" y2="18"></line>
                                     </svg>
                                 </button>
-                                <button class="ceGetSizeBtn" disabled title="Get size from the current selected card"
-                                    style="font-size: 11px; padding: 0 6px;">🎯 Get</button>
-                                <button class="ceRemoveSizeBtn icon-btn" style="display: none; padding: 0; width: 24px;"
+                                <button class="ceGetSizeBtn ce-get-size-btn" disabled
+                                    title="Get size from the current selected card">🎯 Get</button>
+                                <button class="ceRemoveSizeBtn icon-btn ce-remove-size-btn is-hidden"
                                     title="Remove size">
                                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
                                         stroke-width="2">
@@ -1564,8 +1567,8 @@
                         <div class="muted-small">
                             Select format and quality for both single and batch exports.
                         </div>
-                        <div style="display: flex; gap: 16px; align-items: center; margin-top: 6px;">
-                            <div class="ce-batch-format-toggle" style="margin: 0;">
+                        <div class="ce-export-format-row">
+                            <div class="ce-batch-format-toggle m-0">
                                 <label class="ce-batch-format-option">
                                     <input type="radio" name="ceExportFormat" id="ceExportFormatPng" value="png"
                                         checked>
@@ -1577,15 +1580,14 @@
                                 </label>
                             </div>
 
-                            <div id="ceExportQualityRow" style="display: none; align-items: center; gap: 8px; flex: 1;">
-                                <span style="font-size: 13px; color: var(--text);">Quality:</span>
+                            <div id="ceExportQualityRow" class="ce-export-quality-row is-hidden">
+                                <span class="ce-export-quality-label">Quality:</span>
                                 <input type="range" id="ceExportQualitySlider" min="1" max="100" value="90"
-                                    style="flex: 1; accent-color: var(--accent);">
-                                <span id="ceExportQualityVal" style="font-size: 13px; width: 4ch;">90%</span>
+                                    class="ce-export-quality-slider">
+                                <span id="ceExportQualityVal" class="ce-export-quality-val">90%</span>
                             </div>
                         </div>
-                        <label
-                            style="display:flex; align-items:center; gap:8px; margin-top:10px; text-transform:none; font-size:13px; color:var(--text); font-weight:normal;">
+                        <label class="ce-include-ini-check">
                             <input type="checkbox" id="ceIncludeIniCheckbox">
                             Include INI with cut coordinates in ZIP
                         </label>
@@ -1598,11 +1600,10 @@
                         <div class="muted-small">
                             Maximum ZIP archive size before creating a new part. Prevents browser crashes.
                         </div>
-                        <div class="input-container" style="margin-top: 8px; width: fit-content;">
-                            <label for="ceBatchZipSizeInput"
-                                style="text-transform: none; font-size: 13px; color: var(--text); font-weight: normal; margin-bottom: 0;">MB:</label>
+                        <div class="input-container mt-2 w-fit">
+                            <label for="ceBatchZipSizeInput" class="ce-inline-label">MB:</label>
                             <input type="number" id="ceBatchZipSizeInput" value="1000" min="50" step="50"
-                                class="input-narrow-sm" style="width: 90px;">
+                                class="input-narrow-sm ce-input-w-90">
                         </div>
                     </div>
                 </div>
@@ -1628,19 +1629,15 @@
                     <div class="ce-calc-group">
                         <div class="ce-detection-col">
                             <label>Detection Engine</label>
-                            <select id="ceDetectionEngineSelect" class="input-narrow-sm"
-                                style="width: 100%; margin-bottom: 8px;">
+                            <select id="ceDetectionEngineSelect" class="input-narrow-sm ce-detection-select">
                                 <option value="ai" selected>AI Detection (YOLOv8)</option>
                                 <option value="cv">Classic Detection (OpenCV)</option>
                                 <option value="hough">Hough Transform (Beta)</option>
                             </select>
-                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
-                                <input type="checkbox" id="ceRefineCornersCheckbox" checked
-                                    style="margin: 0; accent-color: var(--accent); width: 14px; height: 14px; cursor: pointer;">
-                                <label for="ceRefineCornersCheckbox"
-                                    style="text-transform: none; font-size: 13px; color: var(--text); font-weight: 500; margin-bottom: 0; cursor: pointer;">Refine
-                                    corners by detecting edges</label>
-                            </div>
+                            <label class="ce-setting-check">
+                                <input type="checkbox" id="ceRefineCornersCheckbox" checked>
+                                <span>Refine corners by detecting edges</span>
+                            </label>
                         </div>
                         <div class="ce-detection-col">
                             <label>Data Sharing</label>
@@ -1649,21 +1646,17 @@
                                 of
                                 automatic card detection.
                             </div>
-                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
-                                <input type="checkbox" id="ceShareDataCheckbox" checked
-                                    style="margin: 0; accent-color: var(--accent); width: 14px; height: 14px; cursor: pointer;">
-                                <label for="ceShareDataCheckbox"
-                                    style="text-transform: none; font-size: 13px; color: var(--text); font-weight: 500; margin-bottom: 0; cursor: pointer;">Share
-                                    data for AI</label>
-                            </div>
+                            <label class="ce-setting-check">
+                                <input type="checkbox" id="ceShareDataCheckbox" checked>
+                                <span>Share data for AI</span>
+                            </label>
                         </div>
                     </div>
                 </div>
 
             </div>
             <div class="ce-modal-footer">
-                <button id="ceSettingsResetBtn" class="btn-secondary"
-                    style="display: none; margin-right: auto;">Reset</button>
+                <button id="ceSettingsResetBtn" class="btn-secondary ce-settings-reset-btn is-hidden">Reset</button>
                 <button id="ceSettingsOkBtn" class="btn-primary">OK</button>
             </div>
         </div>

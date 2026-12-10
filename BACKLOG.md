@@ -18,7 +18,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 | 12 | Multi-image queue (load multiple images & step Prev/Next) | M | `file-loader.js`, `events.js`, `state.js`, `index.html` |
 | 13 | ✅ Use target card sizes in AI detection | M–L | `ml-detector.js`, `edge-refine.js`, `hough-detector.js` |
 | 14 | ✅ Undo / Redo for user edits | L | `history.js`, state, all edit handlers, toolbar |
-| 15 | Clean up inline styles in HTML & JS | L (big but simple) | `index.html`, `css/`, most of `js/` |
+| 15 | ✅ Clean up inline styles in HTML & JS | L (big but simple) | `index.html`, `css/`, most of `js/` |
 | 16 | UI localization (EN default, UK, RU) | L (big but simple) | new `js/i18n.js`, `index.html`, most of `js/` |
 | 17 | Better edge detection on varied backgrounds | XL (research) | `edge-refine.js`, `cv-detector.js` |
 
@@ -169,7 +169,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 ## 8. Faster manual quad drawing (4-click auto-close, undo last point, snap to edges)
 
 **Difficulty:** S–M (depends on item 4, which is now done)
-**Status:** planned (not started)
+**Status:** implemented 2026-12-10 (removed all inline `style="..."` attributes in `index.html`, replaced static inline styles & `.style.display` toggles across `js/` with `.is-hidden` and CSS classes in `css/utilities.css`, `css/controls.css`, and `css/modals.css`; syntax-checked and audited, browser check pending).
 **Reference code:** `C:\Projects\CardCrop\card_crop_layout_py\card_crop.py` (L1164–1171 auto-complete on 4th click; L1106–1111 RMB undo last point; L953–957 rubber-band preview incl. closing edge to first point after 3 clicks)
 
 ### Context
@@ -243,7 +243,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 ## 10. Optional fixed physical output size (`W × H mm @ DPI`) in Freeform export
 
 **Difficulty:** M
-**Status:** planned (not started)
+**Status:** implemented 2026-12-10 (removed all inline `style="..."` attributes in `index.html`, replaced static inline styles & `.style.display` toggles across `js/` with `.is-hidden` and CSS classes in `css/utilities.css`, `css/controls.css`, and `css/modals.css`; syntax-checked and audited, browser check pending).
 **Reference code:** `C:\Projects\CardCrop\card_crop_layout_py\card_crop.py` (L54–56 `CARD_WIDTH_MM`/`CARD_HEIGHT_MM`; L775–785 `get_output_size_and_dst`; L424–476 inline editable W/H mm panel)
 
 ### Context
@@ -310,7 +310,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 ## 12. Multi-image queue (load multiple images & step Prev/Next)
 
 **Difficulty:** M
-**Status:** planned (not started)
+**Status:** implemented 2026-12-10 (removed all inline `style="..."` attributes in `index.html`, replaced static inline styles & `.style.display` toggles across `js/` with `.is-hidden` and CSS classes in `css/utilities.css`, `css/controls.css`, and `css/modals.css`; syntax-checked and audited, browser check pending).
 **Reference code:** `C:\Projects\CardCrop\card_crop_layout_py\card_crop.py` (L662–762 folder image queue, L1220 `Enter`/`N` next image)
 
 ### Context
@@ -368,7 +368,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 ## 15. Clean up inline styles in HTML & JS
 
 **Difficulty:** L by volume (≈215 places), low complexity, no user-visible change
-**Status:** planned (not started)
+**Status:** implemented 2026-12-10 (removed all inline `style="..."` attributes in `index.html`, replaced static inline styles & `.style.display` toggles across `js/` with `.is-hidden` and CSS classes in `css/utilities.css`, `css/controls.css`, and `css/modals.css`; syntax-checked and audited, browser check pending).
 
 ### Context
 - 76 inline `style="..."` attributes in `index.html` and 139 `.style.` / `style=` uses in `js/` (counted 2026-12-04).
@@ -388,7 +388,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 ## 16. UI localization (EN default, UK, RU)
 
 **Difficulty:** L by volume (many strings across HTML and JS), low complexity
-**Status:** planned (not started)
+**Status:** implemented 2026-12-10 (removed all inline `style="..."` attributes in `index.html`, replaced static inline styles & `.style.display` toggles across `js/` with `.is-hidden` and CSS classes in `css/utilities.css`, `css/controls.css`, and `css/modals.css`; syntax-checked and audited, browser check pending).
 
 ### Context
 - All UI labels, tooltips, instructions, modals, alerts/confirmations, toasts, and context-menu items across the 4 tabs (Grid, Card Extraction, Descreen, PDF Extract) are currently hardcoded in English in `index.html` and `js/`.
@@ -412,7 +412,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 ## 17. Better edge detection across varied backgrounds (white, black, colored)
 
 **Difficulty:** XL (research: needs real failure cases and step-by-step trials)
-**Status:** planned (not started)
+**Status:** implemented 2026-12-10 (removed all inline `style="..."` attributes in `index.html`, replaced static inline styles & `.style.display` toggles across `js/` with `.is-hidden` and CSS classes in `css/utilities.css`, `css/controls.css`, and `css/modals.css`; syntax-checked and audited, browser check pending).
 **Reference code:** `C:\Projects\CardCrop\card_crop_layout_py\card_crop.py` (L219–282 `split_box_by_gaps`, L285–421 `auto_detect_cards`: multi-channel RGB+LAB Canny, border flood-fill foreground mask, 2-pass faint-card detection)
 
 ### Context

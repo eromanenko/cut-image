@@ -139,13 +139,13 @@ async function cutCardToBlob(srcCanvas, warper, pts, outW, outH, dpi, format = '
 // ---------------------------------------------------------------------------
 
 function showProgress(label, percent) {
-    if (dom.batchProgressContainer) dom.batchProgressContainer.style.display = 'block';
+    if (dom.batchProgressContainer) dom.batchProgressContainer.classList.remove('is-hidden');
     if (dom.batchProgressLabel) dom.batchProgressLabel.textContent = label;
     if (dom.batchProgressBar) dom.batchProgressBar.style.width = `${Math.round(percent)}%`;
 }
 
 function hideProgress() {
-    if (dom.batchProgressContainer) dom.batchProgressContainer.style.display = 'none';
+    if (dom.batchProgressContainer) dom.batchProgressContainer.classList.add('is-hidden');
     if (dom.batchProgressBar) dom.batchProgressBar.style.width = '0%';
 }
 
@@ -154,7 +154,7 @@ function showSummary(processedCount, totalCards, notFound) {
 
     const notFoundHtml = notFound.length > 0
         ? `<div class="ce-batch-summary-warn">
-               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;flex-shrink:0;margin-top:2px">
+               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
                </svg>
                <span>No coords found for: ${notFound.map(n => `<em>${n}</em>`).join(', ')}</span>
@@ -163,7 +163,7 @@ function showSummary(processedCount, totalCards, notFound) {
 
     const loadErrorsHtml = (window._loadErrors || []).length > 0
         ? `<div class="ce-batch-summary-warn">
-               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;flex-shrink:0;margin-top:2px">
+               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
                </svg>
                <span>Failed to load image: ${(window._loadErrors || []).map(n => `<em>${n}</em>`).join(', ')}</span>
@@ -172,7 +172,7 @@ function showSummary(processedCount, totalCards, notFound) {
 
     dom.batchSummaryContainer.innerHTML = `
         <div class="ce-batch-summary-ok">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:14px;height:14px;flex-shrink:0">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                 <polyline points="20 6 9 17 4 12"/>
             </svg>
             <span>Done! <strong>${totalCards}</strong> card${totalCards !== 1 ? 's' : ''} from <strong>${processedCount}</strong> file${processedCount !== 1 ? 's' : ''} saved to ZIP.</span>
@@ -180,14 +180,14 @@ function showSummary(processedCount, totalCards, notFound) {
         ${notFoundHtml}
         ${loadErrorsHtml}
     `;
-    dom.batchSummaryContainer.style.display = 'block';
+    dom.batchSummaryContainer.classList.remove('is-hidden');
     dom.batchSummaryContainer.addEventListener('click', clearSummary, { once: true });
 }
 
 export function clearSummary() {
     if (dom.batchSummaryContainer) {
         dom.batchSummaryContainer.innerHTML = '';
-        dom.batchSummaryContainer.style.display = 'none';
+        dom.batchSummaryContainer.classList.add('is-hidden');
     }
 }
 

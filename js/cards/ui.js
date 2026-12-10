@@ -156,7 +156,7 @@ export function loadSettingsFromStorage() {
             if (data.exportFormat) {
                 if (data.exportFormat === 'jpg' && dom.exportFormatJpg) dom.exportFormatJpg.checked = true;
                 else if (dom.exportFormatPng) dom.exportFormatPng.checked = true;
-                if (dom.exportQualityRow) dom.exportQualityRow.style.display = data.exportFormat === 'jpg' ? 'flex' : 'none';
+                if (dom.exportQualityRow) dom.exportQualityRow.classList.toggle('is-hidden', data.exportFormat !== 'jpg');
             }
             if (data.exportQuality && dom.exportQualitySlider) {
                 dom.exportQualitySlider.value = data.exportQuality;
@@ -181,12 +181,12 @@ export function loadSettingsFromStorage() {
             if (data.showZoom !== undefined && dom.zoomCheckbox) {
                 dom.zoomCheckbox.checked = data.showZoom;
             }
-            if (dom.settingsResetBtn) dom.settingsResetBtn.style.display = 'block';
+            if (dom.settingsResetBtn) dom.settingsResetBtn.classList.remove('is-hidden');
         } catch (e) {
             console.error("Error parsing settings", e);
         }
     } else {
-        if (dom.settingsResetBtn) dom.settingsResetBtn.style.display = 'none';
+        if (dom.settingsResetBtn) dom.settingsResetBtn.classList.add('is-hidden');
     }
 }
 
@@ -229,10 +229,10 @@ export function saveSettingsToStorage() {
 
     if (!isDefault) {
         localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-        if (dom.settingsResetBtn) dom.settingsResetBtn.style.display = 'block';
+        if (dom.settingsResetBtn) dom.settingsResetBtn.classList.remove('is-hidden');
     } else {
         localStorage.removeItem(SETTINGS_KEY);
-        if (dom.settingsResetBtn) dom.settingsResetBtn.style.display = 'none';
+        if (dom.settingsResetBtn) dom.settingsResetBtn.classList.add('is-hidden');
     }
 }
 
@@ -253,7 +253,7 @@ export function resetSettingsToDefault() {
     }
     if (dom.exportFormatPng) {
         dom.exportFormatPng.checked = true;
-        if (dom.exportQualityRow) dom.exportQualityRow.style.display = 'none';
+        if (dom.exportQualityRow) dom.exportQualityRow.classList.add('is-hidden');
     }
     if (dom.exportQualitySlider) {
         dom.exportQualitySlider.value = DEFAULT_SETTINGS.exportQuality;
@@ -276,7 +276,7 @@ export function resetSettingsToDefault() {
     if (dom.zoomCheckbox) {
         dom.zoomCheckbox.checked = DEFAULT_SETTINGS.showZoom;
     }
-    if (dom.settingsResetBtn) dom.settingsResetBtn.style.display = 'none';
+    if (dom.settingsResetBtn) dom.settingsResetBtn.classList.add('is-hidden');
 }
 
 export function updateSettingsSummary() {
@@ -364,17 +364,17 @@ export function applyModeUI(mode) {
     dom.rectModeBtn.classList.toggle('active', isRect);
 
     // Show/hide toolbar rows & sync Settings modal layout
-    if (dom.freeformDimensionsRow) dom.freeformDimensionsRow.style.display = isRect ? 'none' : '';
-    if (dom.settingsSummaryRow) dom.settingsSummaryRow.style.display = isRect ? 'none' : 'flex';
+    if (dom.freeformDimensionsRow) dom.freeformDimensionsRow.classList.toggle('is-hidden', isRect);
+    if (dom.settingsSummaryRow) dom.settingsSummaryRow.classList.toggle('is-hidden', isRect);
     if (dom.settingsModal) dom.settingsModal.classList.toggle('is-rect-mode', isRect);
-    if (dom.rectControls) dom.rectControls.style.display = isRect ? '' : 'none';
+    if (dom.rectControls) dom.rectControls.classList.toggle('is-hidden', !isRect);
 
     // Swap instruction text
-    if (dom.instrFreeform) dom.instrFreeform.style.display = isRect ? 'none' : '';
-    if (dom.instrRect) dom.instrRect.style.display = isRect ? '' : 'none';
+    if (dom.instrFreeform) dom.instrFreeform.classList.toggle('is-hidden', isRect);
+    if (dom.instrRect) dom.instrRect.classList.toggle('is-hidden', !isRect);
     if (dom.guideFreeform) dom.guideFreeform.classList.toggle('is-active', !isRect);
     if (dom.guideRect) dom.guideRect.classList.toggle('is-active', isRect);
-    if (dom.drawShapeBtn) dom.drawShapeBtn.style.display = isRect ? 'none' : '';
+    if (dom.drawShapeBtn) dom.drawShapeBtn.classList.toggle('is-hidden', isRect);
 }
 
 export function pulseViewCoordsButton() {
@@ -484,14 +484,14 @@ export async function showIniStatsModal(db) {
         if (record.editMode === 'freeform') {
             count = record.cards ? record.cards.length : 0;
             modeTitle = 'Free form';
-            iconSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px;">
+            iconSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                 <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
             </svg>`;
         } else {
             count = record.rectCards ? record.rectCards.length : 0;
             modeTitle = 'Rectangular form';
-            iconSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px;">
+            iconSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
             </svg>`;
         }
@@ -500,35 +500,22 @@ export async function showIniStatsModal(db) {
             hasEntries = true;
             fileCount++;
             const li = document.createElement('li');
-            li.style.padding = '8px 0';
-            li.style.borderBottom = '1px solid #eee';
-            li.style.display = 'flex';
-            li.style.alignItems = 'center';
+            li.className = 'ce-ini-stats-item';
 
             const iconSpan = document.createElement('span');
+            iconSpan.className = 'ce-ini-stats-icon';
             iconSpan.innerHTML = iconSvg;
             iconSpan.title = modeTitle;
-            iconSpan.style.marginRight = '8px';
-            iconSpan.style.display = 'inline-flex';
-            iconSpan.style.alignItems = 'center';
-            iconSpan.style.color = '#555';
 
             const nameSpan = document.createElement('span');
-            nameSpan.style.fontWeight = 'bold';
-            nameSpan.style.wordBreak = 'break-word';
-            nameSpan.style.flexGrow = '1';
+            nameSpan.className = 'ce-ini-stats-name';
             nameSpan.textContent = key;
 
             const countSpan = document.createElement('span');
-            countSpan.style.color = '#555';
-            countSpan.style.marginLeft = '15px';
-            countSpan.style.whiteSpace = 'nowrap';
+            countSpan.className = 'ce-ini-stats-count';
             countSpan.textContent = `${count} card${count !== 1 ? 's' : ''}`;
 
-            li.style.cursor = 'pointer';
             li.title = "Click to apply this layout to the current image";
-            li.onmouseover = () => li.style.backgroundColor = '#f0f0f0';
-            li.onmouseout = () => li.style.backgroundColor = 'transparent';
 
             li.addEventListener('click', async (e) => {
                 if (e.target.closest('.delete-record-btn')) return;
@@ -598,19 +585,13 @@ export async function showIniStatsModal(db) {
                 updateButtonStates();
                 redraw();
 
-                dom.iniStatsModal.style.display = 'none';
+                dom.iniStatsModal.classList.add('is-hidden');
                 pulseViewCoordsButton();
                 dom.canvas.focus({ preventScroll: true });
             });
 
             const deleteBtn = document.createElement('button');
             deleteBtn.className = 'delete-record-btn';
-            deleteBtn.style.marginLeft = '15px';
-            deleteBtn.style.background = 'none';
-            deleteBtn.style.border = 'none';
-            deleteBtn.style.color = '#dc3545';
-            deleteBtn.style.cursor = 'pointer';
-            deleteBtn.style.padding = '4px 8px';
             deleteBtn.innerHTML = '&#x2715;'; // HTML entity for multiplication X
             deleteBtn.title = "Delete layout";
 
@@ -643,13 +624,12 @@ export async function showIniStatsModal(db) {
 
     if (!hasEntries) {
         const li = document.createElement('li');
-        li.style.padding = '8px 0';
-        li.style.color = '#888';
+        li.className = 'ce-ini-stats-empty';
         li.textContent = 'No cards found in the selected file.';
         dom.iniStatsList.appendChild(li);
     }
 
-    dom.iniStatsModal.style.display = 'flex';
+    dom.iniStatsModal.classList.remove('is-hidden');
 
     if (iniStatsKeydownHandler) {
         document.removeEventListener('keydown', iniStatsKeydownHandler);

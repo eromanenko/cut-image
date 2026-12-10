@@ -32,7 +32,7 @@ export async function renderPdfPageForPreview(pageNumber) {
         dom.dpiInput.value = pdfDpi;
         
         state.isImageLoaded = true;
-        dom.canvas.parentElement.style.display = 'inline-block';
+        dom.canvas.parentElement.classList.remove('is-hidden');
         dom.autoDetectButton.disabled = false;
         redraw();
     } catch (err) {
@@ -56,7 +56,7 @@ export async function handleFileUpload(event) {
         state.isPdf = true;
         const requestedDpi = parseInt(dom.dpiInput.value) || 300;
         state.PDF_SCALE = requestedDpi / 72;
-        dom.pdfControls.style.display = "flex";
+        dom.pdfControls.classList.remove('is-hidden');
         dom.downloadButton.textContent = "Download Archive";
         
         try {
@@ -65,14 +65,14 @@ export async function handleFileUpload(event) {
             state.currentPreviewPage = 1;
 
             if (state.pdfDoc.numPages <= 1) {
-                dom.allPagesCheckContainer.style.display = "none";
+                dom.allPagesCheckContainer.classList.add('is-hidden');
                 dom.allPagesCheckbox.checked = false;
-                dom.pairingModeContainer.style.display = "none";
+                dom.pairingModeContainer.classList.add('is-hidden');
                 dom.pairingModeSelect.value = "none";
             } else {
-                dom.allPagesCheckContainer.style.display = "inline-flex";
+                dom.allPagesCheckContainer.classList.remove('is-hidden');
                 dom.allPagesCheckbox.checked = true;
-                dom.pairingModeContainer.style.display = "inline-flex";
+                dom.pairingModeContainer.classList.remove('is-hidden');
             }
 
             await renderPdfPageForPreview(state.currentPreviewPage);
@@ -82,7 +82,7 @@ export async function handleFileUpload(event) {
         }
     } else {
         state.isPdf = false;
-        dom.pdfControls.style.display = "none";
+        dom.pdfControls.classList.add('is-hidden');
         dom.downloadButton.textContent = "Download Archive";
 
         const isTiff = file.type === 'image/tiff' || file.type === 'image/tif' 
@@ -115,7 +115,7 @@ export async function handleFileUpload(event) {
                 dom.canvas.width = w;
                 dom.canvas.height = h;
                 state.isImageLoaded = true;
-                dom.canvas.parentElement.style.display = 'inline-block';
+                dom.canvas.parentElement.classList.remove('is-hidden');
                 dom.autoDetectButton.disabled = false;
                 redraw();
             } catch (err) {
@@ -139,7 +139,7 @@ export async function handleFileUpload(event) {
                     dom.canvas.width = image.width;
                     dom.canvas.height = image.height;
                     state.isImageLoaded = true;
-                    dom.canvas.parentElement.style.display = 'inline-block';
+                    dom.canvas.parentElement.classList.remove('is-hidden');
                     dom.autoDetectButton.disabled = false;
                     redraw();
                 };

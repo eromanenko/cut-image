@@ -59,13 +59,13 @@ export function switchGridMode(mode) {
     dom.gridGridMode.classList.toggle('active', !isFree);
     if (dom.gridGuideFree) dom.gridGuideFree.classList.toggle('is-active', isFree);
     if (dom.gridGuideGrid) dom.gridGuideGrid.classList.toggle('is-active', !isFree);
-    dom.gridFreeControls.style.display = isFree ? '' : 'none';
-    dom.gridGridControls.style.display = isFree ? 'none' : '';
+    dom.gridFreeControls.classList.toggle('is-hidden', !isFree);
+    dom.gridGridControls.classList.toggle('is-hidden', isFree);
 
     // In free mode: Auto-Detect and Reset are available
     // In grid mode: lines are generated, Auto-Detect doesn't apply
-    dom.autoDetectButton.style.display = isFree ? '' : 'none';
-    dom.resetButton.style.display = isFree ? '' : 'none';
+    dom.autoDetectButton.classList.toggle('is-hidden', !isFree);
+    dom.resetButton.classList.toggle('is-hidden', !isFree);
 
     if (!isFree && state.isImageLoaded) {
         recalcGrid();

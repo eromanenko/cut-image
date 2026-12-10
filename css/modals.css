@@ -337,6 +337,8 @@
 
 .ce-batch-summary-ok svg {
     stroke: #28a745;
+    width: 14px;
+    height: 14px;
     flex-shrink: 0;
     margin-top: 1px;
 }
@@ -357,6 +359,8 @@
 
 .ce-batch-summary-warn svg {
     stroke: #856404;
+    width: 14px;
+    height: 14px;
     flex-shrink: 0;
     margin-top: 2px;
 }
@@ -886,8 +890,237 @@
     gap: 8px;
 }
 
-.ce-ee-swatch.is-hidden,
-.ce-ee-eyedropper-hint.is-hidden,
-.ce-ee-loading.is-hidden {
-    display: none;
+/* ============================================================
+   Settings Modal Controls
+   ============================================================ */
+.ce-opacity-slider {
+    margin-left: 5px;
+    cursor: pointer;
+    flex: 1;
+}
+
+.ce-opacity-val {
+    display: inline-block;
+    width: 4ch;
+    text-align: right;
+}
+
+#ceSettingsModal .ce-settings-inline-check {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    text-transform: none;
+    font-weight: normal;
+    letter-spacing: 0;
+}
+
+#ceSettingsModal .ce-inline-label {
+    text-transform: none;
+    font-size: 13px;
+    color: var(--text);
+    font-weight: normal;
+    letter-spacing: 0;
+    margin-bottom: 0;
+}
+
+#ceSettingsModal .ce-inline-label--icon {
+    font-size: 16px;
+}
+
+#ceSettingsModal .ce-input-w-70 {
+    width: 70px;
+}
+
+#ceSettingsModal .ce-input-w-90 {
+    width: 90px;
+}
+
+.ce-add-size-btn {
+    padding: 0 12px;
+    height: var(--control-height);
+}
+
+.ce-size-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.ce-size-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.ce-get-size-btn {
+    font-size: 11px;
+    padding: 0 6px;
+}
+
+.ce-remove-size-btn {
+    padding: 0;
+    width: 24px !important;
+}
+
+.ce-export-format-row {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    margin-top: 6px;
+}
+
+.ce-export-quality-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+}
+
+.ce-export-quality-label {
+    font-size: 13px;
+    color: var(--text);
+}
+
+.ce-export-quality-slider {
+    flex: 1;
+    accent-color: var(--accent);
+}
+
+.ce-export-quality-val {
+    font-size: 13px;
+    width: 4ch;
+}
+
+#ceSettingsModal .ce-include-ini-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    text-transform: none;
+    font-size: 13px;
+    color: var(--text);
+    font-weight: normal;
+    letter-spacing: 0;
+    cursor: pointer;
+}
+
+#ceSettingsModal .ce-detection-select {
+    width: 100%;
+    margin-bottom: 8px;
+}
+
+.ce-settings-reset-btn {
+    margin-right: auto;
+}
+
+/* ============================================================
+   Dialogs (Alert, Confirm, Expected Cards)
+   ============================================================ */
+.ce-dialog-modal {
+    z-index: 10001;
+}
+
+.ce-dialog-content--alert {
+    max-width: 400px;
+    width: 90%;
+}
+
+.ce-dialog-content--confirm {
+    max-width: 450px;
+    width: 90%;
+}
+
+.ce-dialog-content--count {
+    max-width: 320px;
+    width: 90%;
+}
+
+.ce-dialog-body-text {
+    text-align: left;
+    word-break: break-word;
+}
+
+.ce-count-auto-btn {
+    grid-column: span 4;
+}
+
+.ce-count-thumb-wrap {
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.ce-count-thumb-canvas {
+    display: block;
+    margin: 0 auto;
+    max-width: 100%;
+    max-height: 150px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+}
+
+.ce-count-hint {
+    text-align: center;
+    margin: 0 0 10px 0;
+    font-size: 13px;
+    color: var(--text-subtle);
+}
+
+/* ============================================================
+   INI Stats List
+   ============================================================ */
+.ce-ini-stats-item {
+    padding: 8px 0;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+}
+
+.ce-ini-stats-item:hover {
+    background-color: #f0f0f0;
+}
+
+.ce-ini-stats-icon {
+    margin-right: 8px;
+    display: inline-flex;
+    align-items: center;
+    color: #555;
+}
+
+.ce-ini-stats-icon svg {
+    width: 16px;
+    height: 16px;
+}
+
+.ce-ini-stats-name {
+    font-weight: bold;
+    word-break: break-word;
+    flex-grow: 1;
+}
+
+.ce-ini-stats-count {
+    color: #555;
+    margin-left: 15px;
+    white-space: nowrap;
+}
+
+.ce-ini-stats-empty {
+    padding: 8px 0;
+    color: #888;
+}
+
+.delete-record-btn {
+    margin-left: 15px;
+    background: none;
+    border: none;
+    color: #dc3545;
+    cursor: pointer;
+    padding: 4px 8px;
+    box-shadow: none;
+}
+
+.delete-record-btn:hover:not(:disabled) {
+    background: rgba(220, 53, 69, 0.08);
+    border-color: transparent;
+    box-shadow: none;
 }

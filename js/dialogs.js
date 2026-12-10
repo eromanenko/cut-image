@@ -13,17 +13,15 @@ export function showAlert(message) {
         const container = createDialogsContainer();
         
         const modal = document.createElement('div');
-        modal.className = 'ce-modal';
-        modal.style.display = 'flex';
-        modal.style.zIndex = '10001';
+        modal.className = 'ce-modal ce-dialog-modal';
         
         modal.innerHTML = `
-            <div class="ce-modal-content" style="max-width: 400px; width: 90%;">
+            <div class="ce-modal-content ce-dialog-content--alert">
                 <div class="ce-modal-header">
                     <h3>Alert</h3>
                     <span class="ce-modal-close">&times;</span>
                 </div>
-                <div class="ce-modal-body" style="text-align: left; word-break: break-word;">
+                <div class="ce-modal-body ce-dialog-body-text">
                     <p>${message.replace(/\n/g, '<br>')}</p>
                 </div>
                 <div class="ce-modal-footer">
@@ -65,17 +63,15 @@ export function showConfirm(message) {
         const container = createDialogsContainer();
         
         const modal = document.createElement('div');
-        modal.className = 'ce-modal';
-        modal.style.display = 'flex';
-        modal.style.zIndex = '10001';
+        modal.className = 'ce-modal ce-dialog-modal';
         
         modal.innerHTML = `
-            <div class="ce-modal-content" style="max-width: 450px; width: 90%;">
+            <div class="ce-modal-content ce-dialog-content--confirm">
                 <div class="ce-modal-header">
                     <h3>Confirm</h3>
                     <span class="ce-modal-close">&times;</span>
                 </div>
-                <div class="ce-modal-body" style="text-align: left; word-break: break-word;">
+                <div class="ce-modal-body ce-dialog-body-text">
                     <p>${message.replace(/\n/g, '<br>')}</p>
                 </div>
                 <div class="ce-modal-footer">
@@ -153,31 +149,29 @@ export function showCardCountDialog(sourceCanvas) {
         const container = createDialogsContainer();
         
         const modal = document.createElement('div');
-        modal.className = 'ce-modal';
-        modal.style.display = 'flex';
-        modal.style.zIndex = '10001';
+        modal.className = 'ce-modal ce-dialog-modal';
         
         let gridHtml = '';
         for (let i = 1; i <= 16; i++) {
             const tooltip = i <= 9 ? ` title="Hotkey: ${i}"` : '';
             gridHtml += `<button class="btn-secondary count-btn" data-count="${i}"${tooltip}>${i}</button>`;
         }
-        gridHtml += `<button class="btn-primary count-btn" data-count="null" style="grid-column: span 4;" title="Hotkey: 0">Auto</button>`;
+        gridHtml += `<button class="btn-primary count-btn ce-count-auto-btn" data-count="null" title="Hotkey: 0">Auto</button>`;
         
         let thumbHtml = '';
         if (sourceCanvas) {
-            thumbHtml = `<div style="text-align:center; margin-bottom: 10px;"><canvas id="cc-thumb-canvas" style="display: block; margin: 0 auto; max-width:100%; max-height:150px; border:1px solid var(--border); border-radius:4px;"></canvas></div>`;
+            thumbHtml = `<div class="ce-count-thumb-wrap"><canvas id="cc-thumb-canvas" class="ce-count-thumb-canvas"></canvas></div>`;
         }
 
         modal.innerHTML = `
-            <div class="ce-modal-content" style="max-width: 320px; width: 90%;">
+            <div class="ce-modal-content ce-dialog-content--count">
                 <div class="ce-modal-header">
                     <h3>Expected Cards</h3>
                     <span class="ce-modal-close">&times;</span>
                 </div>
                 <div class="ce-modal-body">
                     ${thumbHtml}
-                    <p style="text-align: center; margin:0 0 10px 0; font-size:13px; color:var(--text-subtle);">Select how many cards are on this scan:</p>
+                    <p class="ce-count-hint">Select how many cards are on this scan:</p>
                     <div class="ce-count-grid">
                         ${gridHtml}
                     </div>

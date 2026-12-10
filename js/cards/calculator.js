@@ -86,7 +86,7 @@ export function openCalculator(mode, targetRow = null) {
         updateFromPx('both');
     }
 
-    dom.calcModal.style.display = 'flex';
+    dom.calcModal.classList.remove('is-hidden');
     
     // Add keydown handler
     calcKeydownHandler = (e) => {
@@ -115,7 +115,7 @@ function closeCalculator() {
         document.removeEventListener('keydown', calcKeydownHandler);
         calcKeydownHandler = null;
     }
-    dom.calcModal.style.display = 'none';
+    dom.calcModal.classList.add('is-hidden');
     currentTargetRow = null;
 }
 

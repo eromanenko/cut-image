@@ -33,7 +33,7 @@ export async function renderPdfPageForPreview(pageNumber) {
         if (dom.dpiInput) dom.dpiInput.value = pdfDpi;
 
         state.isImageLoaded = true;
-        dom.canvas.parentElement.style.display = 'inline-block';
+        dom.canvas.parentElement.classList.remove('is-hidden');
         state.detectedCards = []; // clear previous detections on new page
         clearHistory();
         
@@ -60,7 +60,7 @@ export function handleFileUpload(event) {
         state.isPdf = true;
         const requestedDpi = parseInt(dom.dpiInput.value) || 300;
         state.PDF_SCALE = requestedDpi / 72;
-        dom.pdfControls.style.display = "flex";
+        dom.pdfControls.classList.remove('is-hidden');
 
         file.arrayBuffer().then(async arrayBuffer => {
             try {
@@ -75,7 +75,7 @@ export function handleFileUpload(event) {
         });
     } else {
         state.isPdf = false;
-        dom.pdfControls.style.display = "none";
+        dom.pdfControls.classList.add('is-hidden');
 
         file.arrayBuffer().then(async fileBuffer => {
             const isTiff = file.type === 'image/tiff' || file.type === 'image/tif'
@@ -105,7 +105,7 @@ export function handleFileUpload(event) {
                     dom.canvas.width = w;
                     dom.canvas.height = h;
                     state.isImageLoaded = true;
-                    dom.canvas.parentElement.style.display = 'inline-block';
+                    dom.canvas.parentElement.classList.remove('is-hidden');
                     
                     loadCurrentFromDatabase();
 
@@ -135,7 +135,7 @@ export function handleFileUpload(event) {
                         dom.canvas.width = image.width;
                         dom.canvas.height = image.height;
                         state.isImageLoaded = true;
-                        dom.canvas.parentElement.style.display = 'inline-block';
+                        dom.canvas.parentElement.classList.remove('is-hidden');
                         
                         loadCurrentFromDatabase();
 
