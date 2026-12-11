@@ -182,6 +182,10 @@ export function sortRectCards() {
     if (state.rectCards.length <= 1) return;
     const selectedCard = state.selectedRectCardIndex >= 0
         ? state.rectCards[state.selectedRectCardIndex] : null;
+    const draggedCard = state.draggedRectCardIndex >= 0
+        ? state.rectCards[state.draggedRectCardIndex] : null;
+    const hoveredCard = state.hoveredRectCardIndex >= 0
+        ? state.rectCards[state.hoveredRectCardIndex] : null;
     const rowTolerance = (state.rectHeight || 100) * 0.5;
     state.rectCards.sort((a, b) => {
         const ca = getRectCardCenter(a);
@@ -191,6 +195,12 @@ export function sortRectCards() {
     });
     if (selectedCard !== null) {
         state.selectedRectCardIndex = state.rectCards.indexOf(selectedCard);
+    }
+    if (draggedCard !== null) {
+        state.draggedRectCardIndex = state.rectCards.indexOf(draggedCard);
+    }
+    if (hoveredCard !== null) {
+        state.hoveredRectCardIndex = state.rectCards.indexOf(hoveredCard);
     }
 }
 

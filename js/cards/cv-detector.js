@@ -2,7 +2,7 @@ import { dom, getTargetSizes } from './dom.js';
 import { state } from './state.js';
 import { orderPoints, getPolygonArea, sortDetectedCards } from './utils.js';
 import { redraw } from './renderer.js';
-import { updateButtonStates, scrollToCorner, scrollToRectCard } from './ui.js';
+import { updateButtonStates, scrollToCorner, scrollToRectCard, cancelRectMeasure } from './ui.js';
 import { applyDetectedToRectMode, getRectCardCorners } from './rect-mode.js';
 import { showAlert, showConfirm } from '../dialogs.js';
 import { captureSnapshot, snapshotsEqual, pushSnapshot } from './history.js';
@@ -221,6 +221,8 @@ export async function handleAutoDetect(e) {
         const proceed = await showConfirm(`You have ${totalCards} card${totalCards !== 1 ? 's' : ''}. Auto-detect will unselect all of them. Continue?`);
         if (!proceed) return;
     }
+
+    cancelRectMeasure();
 
     dom.processButton.disabled    = true;
     dom.processButton.textContent = "Processing...";

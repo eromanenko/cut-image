@@ -17,7 +17,7 @@ import { handleGlobalKeyDown, handleGlobalKeyUp } from './keyboard-handlers.js';
 import { initCardContextMenu } from './context-menu.js';
 import { measureQuadMm } from './utils.js';
 import { handleCanvasMouseDown, handleCanvasMouseMove, handleGlobalMouseUp } from './mouse-handlers.js';
-import { undo, redo, captureSnapshot, snapshotsEqual, pushSnapshot } from './history.js';
+import { undo, redo, captureSnapshot, snapshotsEqual, pushSnapshot, recordMoveStep } from './history.js';
 import { initEdgeEnhanceModal, openEdgeEnhanceModal } from './edge-enhance-modal.js';
 
 function syncRectDimensions() {
@@ -38,7 +38,7 @@ function buildBatchExportSettings() {
         edgeEnhance: { ...state.edgeEnhance },
         layoutPairs: state.layoutPairs,
         startNumber: state.batchStartNumber ?? 1,
-        rawPrefix: dom.prefixInput ? dom.prefixInput.value : '',
+        rawPrefix: (dom.prefixInput && dom.prefixInput.dataset.autoFilled === 'false') ? dom.prefixInput.value : '',
     };
 }
 
@@ -250,8 +250,25 @@ export function bindEvents() {
 
     // Rect-mode dimension inputs → update state & redraw
     [dom.rectWidthPx, dom.rectHeightPx, dom.rectSkewPx].forEach(input => {
-        input.addEventListener('input', () => { syncRectDimensions(); redraw(); });
+        input.addEventListener('input', () => {
+            const w = parseFloat(dom.rectWidthPx.value)  || 0;
+            const h = parseFloat(dom.rectHeightPx.value) || 0;
+            const s = parseFloat(dom.rectSkewPx.value)   || 0;
+            if (w !== state.rectWidth || h !== state.rectHeight || s !== state.rectSkew) {
+                recordMoveStep({ mode: 'rect', kind: 'rectSize', cardIdx: -1 }, 'resize cards');
+            }
+            syncRectDimensions();
+            saveCurrentToDatabase();
+            updateButtonStates();
+            redraw();
+        });
     });
+
+    if (dom.prefixInput) {
+        dom.prefixInput.addEventListener('input', () => {
+            dom.prefixInput.dataset.autoFilled = 'false';
+        });
+    }
 
     // Rect-mode ruler buttons → toggle edge-to-edge measurement on canvas
     const toggleRectMeasure = (axis) => {

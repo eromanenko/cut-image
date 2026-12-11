@@ -238,7 +238,7 @@ export async function runBatchExport(files, settings = {}) {
         db,
         pairs: settings.layoutPairs ?? state.layoutPairs,
         startNumber: settings.startNumber ?? state.batchStartNumber ?? 1,
-        rawPrefix: settings.rawPrefix ?? (dom.prefixInput ? dom.prefixInput.value : ''),
+        rawPrefix: settings.rawPrefix ?? ((dom.prefixInput && dom.prefixInput.dataset.autoFilled === 'false') ? dom.prefixInput.value : ''),
         ext,
     });
 

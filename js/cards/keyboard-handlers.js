@@ -202,40 +202,32 @@ function handleRectKeyDown(e) {
 
     // Alt + Arrows: fine-tune global Rect Width / Height (±1 px), or Alt+Shift+Up/Down for Skew
     if (e.altKey && !e.ctrlKey && !e.metaKey) {
-        let sizeChanged = false;
+        let nextWidth = state.rectWidth;
+        let nextHeight = state.rectHeight;
+        let nextSkew = state.rectSkew;
         if (e.shiftKey) {
-            if (e.key === "ArrowUp") {
-                state.rectSkew -= 1;
-                if (dom.rectSkewPx) dom.rectSkewPx.value = state.rectSkew;
-                sizeChanged = true;
-            } else if (e.key === "ArrowDown") {
-                state.rectSkew += 1;
-                if (dom.rectSkewPx) dom.rectSkewPx.value = state.rectSkew;
-                sizeChanged = true;
-            }
+            if (e.key === "ArrowUp") nextSkew -= 1;
+            else if (e.key === "ArrowDown") nextSkew += 1;
         } else {
-            if (e.key === "ArrowLeft") {
-                state.rectWidth = Math.max(1, state.rectWidth - 1);
-                if (dom.rectWidthPx) dom.rectWidthPx.value = state.rectWidth;
-                sizeChanged = true;
-            } else if (e.key === "ArrowRight") {
-                state.rectWidth += 1;
-                if (dom.rectWidthPx) dom.rectWidthPx.value = state.rectWidth;
-                sizeChanged = true;
-            } else if (e.key === "ArrowUp") {
-                state.rectHeight = Math.max(1, state.rectHeight - 1);
-                if (dom.rectHeightPx) dom.rectHeightPx.value = state.rectHeight;
-                sizeChanged = true;
-            } else if (e.key === "ArrowDown") {
-                state.rectHeight += 1;
-                if (dom.rectHeightPx) dom.rectHeightPx.value = state.rectHeight;
-                sizeChanged = true;
-            }
+            if (e.key === "ArrowLeft") nextWidth = Math.max(1, state.rectWidth - 1);
+            else if (e.key === "ArrowRight") nextWidth += 1;
+            else if (e.key === "ArrowUp") nextHeight = Math.max(1, state.rectHeight - 1);
+            else if (e.key === "ArrowDown") nextHeight += 1;
         }
+
+        const sizeChanged = nextWidth !== state.rectWidth || nextHeight !== state.rectHeight || nextSkew !== state.rectSkew;
         if (sizeChanged) {
+            recordMoveStep({ mode: 'rect', kind: 'rectSize', cardIdx: -1 }, e.shiftKey ? 'adjust skew' : 'resize cards');
+            state.rectWidth = nextWidth;
+            state.rectHeight = nextHeight;
+            state.rectSkew = nextSkew;
+            if (dom.rectWidthPx) dom.rectWidthPx.value = state.rectWidth;
+            if (dom.rectHeightPx) dom.rectHeightPx.value = state.rectHeight;
+            if (dom.rectSkewPx) dom.rectSkewPx.value = state.rectSkew;
             e.preventDefault();
             redraw();
             saveCurrentToDatabase();
+            updateButtonStates();
         }
         return;
     }
@@ -300,6 +292,17 @@ export function handleGlobalKeyDown(e) {
     const tabCards = document.getElementById("tab-cards");
     if (tabCards && !tabCards.classList.contains("active")) return;
 
+    if (isAnyModalOpen()) {
+        if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key >= '0' && e.key <= '9') {
+            const btn = document.querySelector(`.count-btn[data-count="${e.key === '0' ? 'null' : e.key}"]`);
+            if (btn) {
+                btn.click();
+                e.preventDefault();
+            }
+        }
+        return;
+    }
+
     if (state.editMode === 'rect' && state.rectMeasureAxis && e.key === 'Escape') {
         cancelRectMeasure();
         redraw();
@@ -345,7 +348,7 @@ export function handleGlobalKeyDown(e) {
     }
 
     // Undo / Redo shortcuts (Ctrl+Z, Ctrl+Shift+Z, Ctrl+Y; match on e.code for Cyrillic layouts)
-    if ((e.ctrlKey || e.metaKey) && !e.altKey && !isAnyModalOpen()) {
+    if ((e.ctrlKey || e.metaKey) && !e.altKey) {
         if (e.code === 'KeyZ') {
             e.preventDefault();
             if (e.shiftKey) redo();
@@ -431,16 +434,9 @@ export function handleGlobalKeyDown(e) {
         }
         if (key >= '0' && key <= '9') {
             const count = key === '0' ? null : parseInt(key, 10);
-
-            // If card count dialog is open, we should close it by simulating a click
-            const btn = document.querySelector(`.count-btn[data-count="${key === '0' ? 'null' : key}"]`);
-            if (btn) {
-                btn.click();
-            } else {
-                state.expectedCardCount = count;
-                import('./ui.js').then(ui => ui.updateSettingsSummary());
-                import('../dialogs.js').then(d => d.showToast(count === null ? 'Auto card count' : `Expected cards: ${count}`));
-            }
+            state.expectedCardCount = count;
+            import('./ui.js').then(ui => ui.updateSettingsSummary());
+            import('../dialogs.js').then(d => d.showToast(count === null ? 'Auto card count' : `Expected cards: ${count}`));
             e.preventDefault(); return;
         }
     }

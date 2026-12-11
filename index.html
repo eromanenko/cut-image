@@ -147,7 +147,7 @@
     <header class="main-header">
         <div class="app-title-group">
             <h1 class="app-title">Image & PDF Slicer</h1>
-            <span class="app-version">v6.10.0</span>
+            <span class="app-version">v6.10.1</span>
         </div>
 
         <div class="tabs">
@@ -197,22 +197,26 @@
                 <!-- Info Tooltip -->
                 <div class="info-tooltip">
                     <div class="info-icon">i</div>
-                    <div class="tooltip-content">
-                        <b>Instruction:</b> Upload an image or a <b>PDF document</b>. Click to add a <b>horizontal</b>
-                        line. Hold <b>Shift + Click</b> for a <b>vertical</b> line. Or use <b>Auto-Detect Cut Marks</b>
-                        to find separator lines automatically.<br><br>
-                        <b>Editing:</b> Hover over a line and hold <b>Shift</b> to <b>drag</b> it. Select a line to move
-                        it precisely with <b>Arrow Keys</b> (hold Shift for faster move) or remove it with
-                        <b>Delete</b>.<br><br>
-                        <b>Filtering:</b> Set <b>Min size</b> to exclude small fragments from the archive. Set
-                        <b>DPI</b> to match your image resolution for accurate mm conversion.<br><br>
-                        <b>PDF Pairing:</b> When a multi-page PDF is loaded with <b>All pages</b> checked, you can
-                        choose a pairing mode for double-sided cards. <b>Horizontal mirror</b> — the back page is
-                        flipped left-to-right (odd pages are fronts, columns are reversed on even pages).
-                        <b>Vertical mirror</b> — the back page is flipped top-to-bottom (rows are reversed on even
-                        pages). Files are named <b>prefix1a / prefix1b</b> (front/back of the same card),
-                        numbered continuously across page pairs. If the PDF has an odd number of pages, the last
-                        page is ignored.
+                    <div class="tooltip-content tooltip-content--shortcuts">
+                        <div class="tooltip-shortcuts-title">General</div>
+                        <div class="tooltip-shortcuts-list">
+                            <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">O</kbd></span><span>Open image / PDF</span></div>
+                            <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">S</kbd></span><span>Download archive</span></div>
+                        </div>
+                        <div id="gridInstrFree">
+                            <div class="tooltip-shortcuts-title">Free Lines Mode</div>
+                            <div class="tooltip-shortcuts-list">
+                                <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">A</kbd></span><span>Auto-Detect Cut Marks</span></div>
+                                <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Click</kbd> / <kbd class="guide-kbd">Shift+Click</kbd></span><span>Add H / V line</span></div>
+                                <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Shift+Drag</kbd></span><span>Move hovered line</span></div>
+                                <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Arrows</kbd> (<kbd class="guide-kbd">Shift</kbd>)</span><span>Move line (1 / 10 px)</span></div>
+                                <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Del</kbd> / <kbd class="guide-kbd">Backspace</kbd></span><span>Delete selected line</span></div>
+                            </div>
+                        </div>
+                        <div id="gridInstrGrid" class="is-hidden">
+                            <div class="tooltip-shortcuts-title">Uniform Grid Mode</div>
+                            <p class="tooltip-shortcuts-note">Grid lines are calculated automatically from Card Size and Grid Count.</p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -650,68 +654,42 @@
                 <!-- Info Tooltip -->
                 <div class="info-tooltip">
                     <div class="info-icon">i</div>
-                    <div class="tooltip-content" id="ceInstructions">
-                        <b>Modes:</b> Switch between <b>Free Form</b> (pencil icon) — each card has individually
-                        adjustable corners — and <b>Rectangular</b> (square icon) — all cards share the same fixed
-                        width, height, and skew.<br><br>
-                        <b>Save/Load:</b> Use the <b>Disk</b> icon to export all layout coordinates to a <b>.ini</b>
-                        file. Use the <b>Upload</b> icon to restore coordinates. Layouts are <b>auto-saved</b> per
-                        filename and restored when re-opening a file. You can also select <b>multiple images</b> at once
-                        to step through them with <b>Prev / Next</b> (or <b>PageUp</b> / <b>PageDown</b>, <b>[</b> /
-                        <b>]</b>) and use <b>Export Queue</b>.<br><br>
-                        <b>Settings:</b> Open <b>Settings (gear icon)</b> to configure line colors/opacity, toggle the
-                        <b>Zoom Window</b> or <b>Minimap</b>, set the <b>Padding</b>, adjust output format/quality
-                        (<b>PNG/JPG</b>), and enable photo enhancements (<b>lighting normalization</b> /
-                        <b>auto white balance</b>).<br><br>
-                        <b>Edge Enhance:</b> Select any card and click <b>Set edge enhance</b> to fill outer edge
-                        slivers and square off rounded corners using Content-Aware Fill, Black, White, Accent color, or
-                        Eyedropper (session-only).<br><br>
-                        <b>Auto-Detect:</b> Open <b>Settings (gear icon)</b> to specify expected card sizes in mm
-                        for highly accurate detection. Use <b>Shift+Click</b> on the Auto-Detect button (or
-                        <b>Shift+A</b>) to specify the exact number of cards on the scan.<br><br>
-                        <b>Batch Export &amp; Front/Back Pairing:</b> Select multiple images at once to step through them
-                        with <b>Prev / Next</b> (or <b>PageUp</b> / <b>PageDown</b>, <b>[</b> / <b>]</b>), then click
-                        <b>Export Queue</b>. You can also open <b>Loaded Layouts</b> (Upload icon &rarr; view saved
-                        layouts), drag files between the <b>Front (a)</b> and <b>Back (b)</b> columns (or click
-                        <b>Auto-pair</b>), set the <b>Start</b> number, and confirm <b>Export Queue</b> or
-                        <b>Batch Export&hellip;</b> &mdash; cards are numbered <code>01a</code>/<code>01b</code>
-                        left-to-right on both sides (with <b>Prefix</b> appended at the end) into one <b>ZIP
-                            archive</b>.<br><br>
-                        <span id="ceInstrFreeform">
-                            <b>Instruction:</b> Upload a scanned image or PDF. <b>Click and drag</b> the red corners to
-                            adjust borders, or drag the whole card from the center.<br><br>
-                            <b>Draw Shape:</b> Click the <b>Lasso icon</b> to manually draw custom polygons. Click to
-                            add points, <b>Ctrl+Z</b> to remove the last point, <b>Enter</b> to close the shape, or
-                            <b>Esc</b> to cancel.<br><br>
-                            <b>Undo / Redo:</b> <b>Ctrl+Z</b> undoes the last edit, <b>Ctrl+Y</b> or
-                            <b>Ctrl+Shift+Z</b> redoes it.<br><br>
-                            <b>Right-click a card:</b> save just that card (no ZIP), use its size as the
-                            main target size, or delete it.<br><br>
-                            <b>Navigation:</b> <b>Tab</b> cycles through corners. <b>Enter</b> jumps between cards.
-                            <b>Arrow Keys</b> move points (Shift = move edge, Ctrl = move whole card).<br><br>
-                            <b>Zoom Window:</b> Open Settings to toggle. <b>+</b> / <b>-</b> adjusts magnification.
-                            <b>Z</b> toggles it quickly. <b>M</b> toggles the minimap, <b>D</b> toggles dimension
-                            labels (sizes and angles).
-                        </span>
-                        <span id="ceInstrRect" class="is-hidden">
-                            <b>Rectangle Mode:</b> All cards are identical parallelograms defined by global
-                            <b>Width</b>, <b>Height</b>, and <b>Skew</b> (px) values above.<br><br>
-                            <b>Add card:</b> Click empty area on canvas — a new card appears at the click position. Drag
-                            to reposition.<br><br>
-                            <b>Right-click a card:</b> save just that card (no ZIP), use its size as the
-                            main target size, or delete it.<br><br>
-                            <b>Move:</b> Drag any card. <b>Arrow Keys</b> for precise 1px steps.<br><br>
-                            <b>Measure / Size:</b> Use the <b>ruler buttons</b> next to Width/Height to measure on the
-                            scan, or leave them empty and press <b>A</b> (Auto-Detect) to auto-measure. Fine-tune with
-                            <b>Alt+Arrows</b> (<b>Alt+Shift+Up/Down</b> for Skew).<br><br>
-                            <b>Rotate:</b> Press <b>/</b> (0.05&deg; CW) or <b>Shift+/</b> (0.05&deg; CCW). <b>Enter</b>
-                            / <b>Shift+Enter</b> to jump between cards.<br><br>
-                            <b>Zoom Window:</b> Open Settings to toggle. Shows all 4 corners simultaneously. Align each
-                            corner to the <b>yellow
-                                frame</b>. <b>+</b> / <b>-</b> to adjust magnification.<br><br>
-                            <b>D</b> toggles the size / angle labels, <b>M</b> toggles the minimap.
-                            <b>Ctrl+Z</b> undoes the last edit, <b>Ctrl+Y</b> / <b>Ctrl+Shift+Z</b> redoes it.
-                        </span>
+                    <div class="tooltip-content tooltip-content--shortcuts" id="ceInstructions">
+                        <div class="tooltip-shortcuts-title">General</div>
+                        <div class="tooltip-shortcuts-list">
+                            <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">O</kbd></span><span>Open image(s) / PDF</span></div>
+                            <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">A</kbd> / <kbd class="guide-kbd">Shift+A</kbd></span><span>Auto-Detect / Set count</span></div>
+                            <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">S</kbd></span><span>Download archive</span></div>
+                            <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">0</kbd>–<kbd class="guide-kbd">9</kbd></span><span>Expected card count (0 = Auto)</span></div>
+                            <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Ctrl+Z</kbd> / <kbd class="guide-kbd">Ctrl+Y</kbd></span><span>Undo / Redo</span></div>
+                            <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">PgUp</kbd> / <kbd class="guide-kbd">PgDn</kbd> (<kbd class="guide-kbd">[</kbd> / <kbd class="guide-kbd">]</kbd>)</span><span>Prev / Next queued image</span></div>
+                            <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Z</kbd> / <kbd class="guide-kbd">+</kbd> / <kbd class="guide-kbd">-</kbd></span><span>Zoom window / level</span></div>
+                            <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">M</kbd> / <kbd class="guide-kbd">D</kbd> / <kbd class="guide-kbd">C</kbd></span><span>Minimap / Dimensions / Color</span></div>
+                        </div>
+                        <div id="ceInstrFreeform">
+                            <div class="tooltip-shortcuts-title">Free Form Mode</div>
+                            <div class="tooltip-shortcuts-list">
+                                <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Tab</kbd> / <kbd class="guide-kbd">Shift+Tab</kbd></span><span>Next / Prev corner</span></div>
+                                <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Enter</kbd> / <kbd class="guide-kbd">Shift+Enter</kbd></span><span>Next / Prev card</span></div>
+                                <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Arrows</kbd></span><span>Move corner (1 px)</span></div>
+                                <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Shift+Arrows</kbd></span><span>Move edge</span></div>
+                                <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Ctrl+Arrows</kbd></span><span>Move card</span></div>
+                                <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Del</kbd> / <kbd class="guide-kbd">Backspace</kbd></span><span>Delete card</span></div>
+                                <div class="tooltip-shortcut-row"><span>Lasso: <kbd class="guide-kbd">Ctrl+Z</kbd> / <kbd class="guide-kbd">Enter</kbd> / <kbd class="guide-kbd">Esc</kbd></span><span>Undo pt / Close / Cancel</span></div>
+                            </div>
+                        </div>
+                        <div id="ceInstrRect" class="is-hidden">
+                            <div class="tooltip-shortcuts-title">Rectangle Mode</div>
+                            <div class="tooltip-shortcuts-list">
+                                <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Enter</kbd> / <kbd class="guide-kbd">Shift+Enter</kbd></span><span>Next / Prev card</span></div>
+                                <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Arrows</kbd></span><span>Move card (1 px)</span></div>
+                                <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">/</kbd> / <kbd class="guide-kbd">Shift+/</kbd></span><span>Rotate CW / CCW</span></div>
+                                <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Alt+Arrows</kbd></span><span>Width / Height (&plusmn;1 px)</span></div>
+                                <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Alt+Shift+&uarr;/&darr;</kbd></span><span>Skew (&plusmn;1 px)</span></div>
+                                <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Del</kbd> / <kbd class="guide-kbd">Backspace</kbd></span><span>Delete card</span></div>
+                                <div class="tooltip-shortcut-row"><span>Ruler: <kbd class="guide-kbd">Esc</kbd></span><span>Cancel measure</span></div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1061,13 +1039,12 @@
                 <!-- Info Tooltip -->
                 <div class="info-tooltip">
                     <div class="info-icon">i</div>
-                    <div class="tooltip-content">
-                        <b>FFT Descreening:</b> This tool uses Fast Fourier Transform (FFT) with radial normalization
-                        and soft masking to professionally remove scan moiré without blurring sharp text.<br><br>
-                        <b>Usage:</b> Adjust the <b>Peak Threshold</b> to detect moiré patterns (lower values detect
-                        more peaks). Increase <b>Notch Radius</b> to remove wider interference patterns.<br><br>
-                        <b>Other Methods:</b> Bilateral, Gaussian, and Median filters are also available for basic
-                        smoothing.
+                    <div class="tooltip-content tooltip-content--shortcuts">
+                        <div class="tooltip-shortcuts-title">Tune Modal Shortcuts</div>
+                        <div class="tooltip-shortcuts-list">
+                            <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Enter</kbd></span><span>Apply settings</span></div>
+                            <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Esc</kbd></span><span>Cancel / Close</span></div>
+                        </div>
                     </div>
                 </div>
             </div>

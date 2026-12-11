@@ -2,7 +2,7 @@ import { state } from './state.js';
 import { dom } from './dom.js';
 import { redraw } from './renderer.js';
 import { saveCurrentToDatabase } from './ini-handler.js';
-import { updateButtonStates, scrollToCorner, scrollToRectCard } from './ui.js';
+import { updateButtonStates, scrollToCorner, scrollToRectCard, cancelRectMeasure } from './ui.js';
 import { getRectCardCorners } from './rect-mode.js';
 import { showToast } from '../dialogs.js';
 
@@ -24,6 +24,9 @@ export function captureSnapshot(mode = state.editMode) {
     if (mode === 'rect') {
         return {
             cards: state.rectCards.map(c => ({ x: c.x, y: c.y, angle: c.angle })),
+            rectWidth: state.rectWidth,
+            rectHeight: state.rectHeight,
+            rectSkew: state.rectSkew,
             selectedCardIdx: state.selectedRectCardIndex,
             selectedCornerIdx: 0,
             userEditedCoords: state.userEditedCoords,
@@ -51,6 +54,7 @@ export function snapshotsEqual(a, b, mode = state.editMode) {
     if (!a || !b) return false;
     if (a.cards.length !== b.cards.length) return false;
     if (mode === 'rect') {
+        if (a.rectWidth !== b.rectWidth || a.rectHeight !== b.rectHeight || a.rectSkew !== b.rectSkew) return false;
         for (let i = 0; i < a.cards.length; i++) {
             const ca = a.cards[i];
             const cb = b.cards[i];
@@ -179,8 +183,21 @@ function applySnapshot(target, mode, prevCards) {
         state.draftPolygon = [];
         if (dom.drawShapeBtn) dom.drawShapeBtn.classList.remove('active');
     }
+    cancelRectMeasure();
 
     if (mode === 'rect') {
+        if (typeof target.rectWidth === 'number') {
+            state.rectWidth = target.rectWidth;
+            if (dom.rectWidthPx) dom.rectWidthPx.value = target.rectWidth > 0 ? target.rectWidth : '';
+        }
+        if (typeof target.rectHeight === 'number') {
+            state.rectHeight = target.rectHeight;
+            if (dom.rectHeightPx) dom.rectHeightPx.value = target.rectHeight > 0 ? target.rectHeight : '';
+        }
+        if (typeof target.rectSkew === 'number') {
+            state.rectSkew = target.rectSkew;
+            if (dom.rectSkewPx) dom.rectSkewPx.value = target.rectSkew;
+        }
         state.rectCards = target.cards.map(c => ({ x: c.x, y: c.y, angle: c.angle }));
         let selIdx = target.selectedCardIdx;
         if (selIdx < 0 || selIdx >= state.rectCards.length) {

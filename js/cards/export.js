@@ -168,6 +168,7 @@ export async function exportCards() {
 
     dom.downloadButton.disabled = true;
     dom.downloadButton.textContent = "Processing Archive...";
+    await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)));
     const { prefix, dpi, format, quality, ext, normalizeLighting, autoWhiteBalance } = getExportOptions();
     const edgeEnhance = { ...state.edgeEnhance };
     const eeActive = isEdgeEnhanceActive(edgeEnhance);

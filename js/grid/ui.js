@@ -59,6 +59,8 @@ export function switchGridMode(mode) {
     dom.gridGridMode.classList.toggle('active', !isFree);
     if (dom.gridGuideFree) dom.gridGuideFree.classList.toggle('is-active', isFree);
     if (dom.gridGuideGrid) dom.gridGuideGrid.classList.toggle('is-active', !isFree);
+    if (dom.gridInstrFree) dom.gridInstrFree.classList.toggle('is-hidden', !isFree);
+    if (dom.gridInstrGrid) dom.gridInstrGrid.classList.toggle('is-hidden', isFree);
     dom.gridFreeControls.classList.toggle('is-hidden', !isFree);
     dom.gridGridControls.classList.toggle('is-hidden', isFree);
 

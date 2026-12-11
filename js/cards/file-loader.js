@@ -1,7 +1,8 @@
 import { dom } from './dom.js';
 import { state, resetState } from './state.js';
 import { redraw } from './renderer.js';
-import { updateButtonStates } from './ui.js';
+import { updateButtonStates, cancelRectMeasure } from './ui.js';
+import { matchFileToDbKey } from './layout-pairing.js';
 import { extractTiffDpi, extractImageDpi } from '../grid/dpi.js';
 import { saveCurrentToDatabase, loadCurrentFromDatabase, getCurrentFileKey } from './ini-handler.js';
 import { showAlert, showToast } from '../dialogs.js';
@@ -37,14 +38,24 @@ export function updateQueueControls() {
 export function saveCurrentLayoutBeforeSwitch() {
     if (!state.isImageLoaded || !state.currentFileName) return;
     const key = getCurrentFileKey();
-    const hasCards = state.editMode === 'rect' ? state.rectCards.length > 0 : state.detectedCards.length > 0;
-    if (hasCards || (key && state.coordsDatabase[key])) {
+    if (!key) return;
+    const hasExactEntry = Object.prototype.hasOwnProperty.call(state.coordsDatabase, key);
+    if (hasExactEntry) {
         saveCurrentToDatabase(false, false);
+        return;
     }
+    const hasCards = state.editMode === 'rect' ? state.rectCards.length > 0 : state.detectedCards.length > 0;
+    if (!hasCards) return;
+    const matchedKey = matchFileToDbKey(key, state.coordsDatabase);
+    if (matchedKey && matchedKey !== key && !state.userEditedCoords) {
+        return;
+    }
+    saveCurrentToDatabase(false, false);
 }
 
 export async function renderPdfPageForPreview(pageNumber) {
     if (!state.pdfDoc) return;
+    cancelRectMeasure();
     try {
         const page = await state.pdfDoc.getPage(pageNumber);
         const viewport = page.getViewport({ scale: state.PDF_SCALE });
@@ -88,6 +99,7 @@ async function loadPdfFile(file) {
     state.currentFileName = file.name;
     state.originalFileName = file.name.substring(0, file.name.lastIndexOf('.')) || file.name;
     dom.prefixInput.value = state.originalFileName + "-";
+    dom.prefixInput.dataset.autoFilled = 'true';
     if (dom.fileNameDisplay) dom.fileNameDisplay.textContent = file.name;
 
     state.isPdf = true;
@@ -112,12 +124,15 @@ async function loadPdfFile(file) {
     }
 }
 
-async function loadSingleImageFile(file) {
+async function loadSingleImageFile(file, { preserveCustomPrefix = false } = {}) {
     const token = ++activeLoadToken;
     resetState();
     state.currentFileName = file.name;
     state.originalFileName = file.name.substring(0, file.name.lastIndexOf('.')) || file.name;
-    dom.prefixInput.value = state.originalFileName + "-";
+    if (!preserveCustomPrefix || dom.prefixInput.dataset.autoFilled !== 'false') {
+        dom.prefixInput.value = state.originalFileName + "-";
+        dom.prefixInput.dataset.autoFilled = 'true';
+    }
     if (dom.fileNameDisplay) dom.fileNameDisplay.textContent = file.name;
 
     state.isPdf = false;
@@ -276,5 +291,5 @@ export async function stepImageQueue(delta) {
 
     saveCurrentLayoutBeforeSwitch();
     state.currentQueueIndex = nextIdx;
-    await loadSingleImageFile(state.imageQueue[nextIdx]);
+    await loadSingleImageFile(state.imageQueue[nextIdx], { preserveCustomPrefix: true });
 }

@@ -3,7 +3,7 @@ import { saveCurrentToDatabase } from './ini-handler.js';
 import { updateButtonStates, applyModeUI, cancelRectMeasure } from './ui.js';
 import { redraw } from './renderer.js';
 import { showConfirm } from '../dialogs.js';
-import { recordStep, closeOpenStep } from './history.js';
+import { recordStep, clearHistory } from './history.js';
 
 export async function deleteSelectedCard() {
     if (!state.selectedPoint) return;
@@ -54,7 +54,7 @@ export async function switchMode(newMode) {
     state.selectedRectCardIndex = -1;
     state.editMode = newMode;
     cancelRectMeasure();
-    closeOpenStep();
+    clearHistory();
 
     saveCurrentToDatabase();
     applyModeUI(newMode);

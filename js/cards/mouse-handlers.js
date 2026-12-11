@@ -324,6 +324,7 @@ export function handleGlobalMouseUp() {
         ));
         if (dist >= 5) {
             const axis = state.rectMeasureAxis;
+            recordStep(axis === 'w' ? 'measure width' : 'measure height', 'rect');
             if (axis === 'w') {
                 state.rectWidth = dist;
                 if (dom.rectWidthPx) dom.rectWidthPx.value = dist;

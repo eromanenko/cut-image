@@ -524,6 +524,7 @@ export function initEdgeEnhanceModal() {
         if (!isModalOpen()) return;
         if (e.key === 'Escape') {
             e.preventDefault();
+            e.stopImmediatePropagation();
             closeModal(false);
             return;
         }
@@ -531,9 +532,11 @@ export function initEdgeEnhanceModal() {
         if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
         if (e.key === 'ArrowLeft') {
             e.preventDefault();
+            e.stopImmediatePropagation();
             stepCard(-1);
         } else if (e.key === 'ArrowRight') {
             e.preventDefault();
+            e.stopImmediatePropagation();
             stepCard(1);
         }
     });
@@ -587,6 +590,10 @@ export function openEdgeEnhanceModal() {
     zoomMode = 'fit';
     isOpen = true;
     dom.edgeEnhanceModal.classList.remove('is-hidden');
+    if (!dom.edgeEnhanceModal.hasAttribute('tabindex')) {
+        dom.edgeEnhanceModal.setAttribute('tabindex', '-1');
+    }
+    dom.edgeEnhanceModal.focus({ preventScroll: true });
 
     // Load after flex layout settles so viewport dimensions are accurate
     requestAnimationFrame(() => {

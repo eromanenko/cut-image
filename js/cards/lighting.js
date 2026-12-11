@@ -238,24 +238,38 @@ export function flattenFullImageLighting(srcCanvas) {
     const h = srcCanvas.height;
     if (w <= 0 || h <= 0) return { canvas: srcCanvas, applied: false, reason: 'empty-image' };
 
-    const src = cv.imread(srcCanvas);
-    const rgb = new cv.Mat();
-    const lab = new cv.Mat();
-    const channels = new cv.MatVector();
+    let src = null;
+    let rgb = null;
+    let lab = null;
+    let channels = null;
     let lMat = null;
     let aMat = null;
     let bMat = null;
-    const lFloat = new cv.Mat();
-    const lSmall = new cv.Mat();
-    const illumSmall = new cv.Mat();
-    const illum = new cv.Mat();
-    const lCorr = new cv.Mat(h, w, cv.CV_8UC1);
-    const mergedVec = new cv.MatVector();
-    const labCorr = new cv.Mat();
-    const rgbCorr = new cv.Mat();
-    const rgbaCorr = new cv.Mat();
+    let lFloat = null;
+    let lSmall = null;
+    let illumSmall = null;
+    let illum = null;
+    let lCorr = null;
+    let mergedVec = null;
+    let labCorr = null;
+    let rgbCorr = null;
+    let rgbaCorr = null;
 
     try {
+        src = cv.imread(srcCanvas);
+        rgb = new cv.Mat();
+        lab = new cv.Mat();
+        channels = new cv.MatVector();
+        lFloat = new cv.Mat();
+        lSmall = new cv.Mat();
+        illumSmall = new cv.Mat();
+        illum = new cv.Mat();
+        lCorr = new cv.Mat(h, w, cv.CV_8UC1);
+        mergedVec = new cv.MatVector();
+        labCorr = new cv.Mat();
+        rgbCorr = new cv.Mat();
+        rgbaCorr = new cv.Mat();
+
         cv.cvtColor(src, rgb, cv.COLOR_RGBA2RGB, 0);
         cv.cvtColor(rgb, lab, RGB2LAB, 0);
         cv.split(lab, channels);
@@ -293,22 +307,22 @@ export function flattenFullImageLighting(srcCanvas) {
         cv.imshow(outCanvas, rgbaCorr);
         return { canvas: outCanvas, applied: true };
     } finally {
-        src.delete();
-        rgb.delete();
-        lab.delete();
-        channels.delete();
+        if (src) src.delete();
+        if (rgb) rgb.delete();
+        if (lab) lab.delete();
+        if (channels) channels.delete();
         if (lMat) lMat.delete();
         if (aMat) aMat.delete();
         if (bMat) bMat.delete();
-        lFloat.delete();
-        lSmall.delete();
-        illumSmall.delete();
-        illum.delete();
-        lCorr.delete();
-        mergedVec.delete();
-        labCorr.delete();
-        rgbCorr.delete();
-        rgbaCorr.delete();
+        if (lFloat) lFloat.delete();
+        if (lSmall) lSmall.delete();
+        if (illumSmall) illumSmall.delete();
+        if (illum) illum.delete();
+        if (lCorr) lCorr.delete();
+        if (mergedVec) mergedVec.delete();
+        if (labCorr) labCorr.delete();
+        if (rgbCorr) rgbCorr.delete();
+        if (rgbaCorr) rgbaCorr.delete();
     }
 }
 
@@ -326,23 +340,34 @@ export function normalizeCardLighting(cardCanvas) {
     if (!hasClahe || RGB2LAB === undefined || LAB2RGB === undefined) return;
     if (cardCanvas.width <= 0 || cardCanvas.height <= 0) return;
 
-    const src = cv.imread(cardCanvas);
-    const rgb = new cv.Mat();
-    const lab = new cv.Mat();
-    const channels = new cv.MatVector();
+    let src = null;
+    let rgb = null;
+    let lab = null;
+    let channels = null;
     let lMat = null;
     let aMat = null;
     let bMat = null;
-    const lClahe = new cv.Mat();
-    const mergedVec = new cv.MatVector();
-    const labOut = new cv.Mat();
-    const rgbOut = new cv.Mat();
-    const rgbaOut = new cv.Mat();
-    const clahe = typeof cv.createCLAHE === 'function'
-        ? cv.createCLAHE(1.2, new cv.Size(8, 8))
-        : new cv.CLAHE(1.2, new cv.Size(8, 8));
+    let lClahe = null;
+    let mergedVec = null;
+    let labOut = null;
+    let rgbOut = null;
+    let rgbaOut = null;
+    let clahe = null;
 
     try {
+        src = cv.imread(cardCanvas);
+        rgb = new cv.Mat();
+        lab = new cv.Mat();
+        channels = new cv.MatVector();
+        lClahe = new cv.Mat();
+        mergedVec = new cv.MatVector();
+        labOut = new cv.Mat();
+        rgbOut = new cv.Mat();
+        rgbaOut = new cv.Mat();
+        clahe = typeof cv.createCLAHE === 'function'
+            ? cv.createCLAHE(1.2, new cv.Size(8, 8))
+            : new cv.CLAHE(1.2, new cv.Size(8, 8));
+
         cv.cvtColor(src, rgb, cv.COLOR_RGBA2RGB, 0);
         cv.cvtColor(rgb, lab, RGB2LAB, 0);
         cv.split(lab, channels);
@@ -361,18 +386,18 @@ export function normalizeCardLighting(cardCanvas) {
         cv.imshow(cardCanvas, rgbaOut);
     } finally {
         if (clahe && typeof clahe.delete === 'function') clahe.delete();
-        src.delete();
-        rgb.delete();
-        lab.delete();
-        channels.delete();
+        if (src) src.delete();
+        if (rgb) rgb.delete();
+        if (lab) lab.delete();
+        if (channels) channels.delete();
         if (lMat) lMat.delete();
         if (aMat) aMat.delete();
         if (bMat) bMat.delete();
-        lClahe.delete();
-        mergedVec.delete();
-        labOut.delete();
-        rgbOut.delete();
-        rgbaOut.delete();
+        if (lClahe) lClahe.delete();
+        if (mergedVec) mergedVec.delete();
+        if (labOut) labOut.delete();
+        if (rgbOut) rgbOut.delete();
+        if (rgbaOut) rgbaOut.delete();
     }
 }
 
