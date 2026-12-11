@@ -147,7 +147,7 @@
     <header class="main-header">
         <div class="app-title-group">
             <h1 class="app-title">Image & PDF Slicer</h1>
-            <span class="app-version">v6.9.1</span>
+            <span class="app-version">v6.10.0</span>
         </div>
 
         <div class="tabs">
@@ -541,14 +541,14 @@
     <div id="tab-cards" class="tab-content active">
         <div class="sticky-controls">
             <div class="controls">
-                <label for="ceFileInput" class="file-btn" title="Open File (O)">
+                <label for="ceFileInput" class="file-btn" title="Open File(s) (O)">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                         stroke-linejoin="round">
                         <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
                     </svg>
                 </label>
                 <input type="file" id="ceFileInput" accept="image/*,.tif,.tiff,application/pdf"
-                    class="hidden-file-input">
+                    multiple class="hidden-file-input">
 
                 <div class="mode-toggle">
                     <button id="ceSaveCoordsButton" class="mode-btn" disabled title="Save Coordinates to INI">
@@ -656,7 +656,9 @@
                         width, height, and skew.<br><br>
                         <b>Save/Load:</b> Use the <b>Disk</b> icon to export all layout coordinates to a <b>.ini</b>
                         file. Use the <b>Upload</b> icon to restore coordinates. Layouts are <b>auto-saved</b> per
-                        filename and restored when re-opening a file.<br><br>
+                        filename and restored when re-opening a file. You can also select <b>multiple images</b> at once
+                        to step through them with <b>Prev / Next</b> (or <b>PageUp</b> / <b>PageDown</b>, <b>[</b> /
+                        <b>]</b>) and use <b>Export Queue</b>.<br><br>
                         <b>Settings:</b> Open <b>Settings (gear icon)</b> to configure line colors/opacity, toggle the
                         <b>Zoom Window</b> or <b>Minimap</b>, set the <b>Padding</b>, adjust output format/quality
                         (<b>PNG/JPG</b>), and enable photo enhancements (<b>lighting normalization</b> /
@@ -667,9 +669,14 @@
                         <b>Auto-Detect:</b> Open <b>Settings (gear icon)</b> to specify expected card sizes in mm
                         for highly accurate detection. Use <b>Shift+Click</b> on the Auto-Detect button (or
                         <b>Shift+A</b>) to specify the exact number of cards on the scan.<br><br>
-                        <b>Batch Export:</b> Open <b>Loaded Layouts</b> (Upload icon → view saved layouts), then click
-                        <b>Batch Export…</b> and select any number of image files — all cards with matching saved
-                        layouts will be cut and packed into a <b>ZIP archive</b> automatically.<br><br>
+                        <b>Batch Export &amp; Front/Back Pairing:</b> Select multiple images at once to step through them
+                        with <b>Prev / Next</b> (or <b>PageUp</b> / <b>PageDown</b>, <b>[</b> / <b>]</b>), then click
+                        <b>Export Queue</b>. You can also open <b>Loaded Layouts</b> (Upload icon &rarr; view saved
+                        layouts), drag files between the <b>Front (a)</b> and <b>Back (b)</b> columns (or click
+                        <b>Auto-pair</b>), set the <b>Start</b> number, and confirm <b>Export Queue</b> or
+                        <b>Batch Export&hellip;</b> &mdash; cards are numbered <code>01a</code>/<code>01b</code>
+                        left-to-right on both sides (with <b>Prefix</b> appended at the end) into one <b>ZIP
+                            archive</b>.<br><br>
                         <span id="ceInstrFreeform">
                             <b>Instruction:</b> Upload a scanned image or PDF. <b>Click and drag</b> the red corners to
                             adjust borders, or drag the whole card from the center.<br><br>
@@ -791,6 +798,14 @@
                 <button id="ceNextPageBtn" class="pdf-nav-btn" disabled>Next Page →</button>
                 <!-- Checkbox disabled for auto extractor for now, auto-extract works per page initially -->
             </div>
+
+            <!-- Multi-image queue navigation (shown when 2+ images are loaded) -->
+            <div class="controls pdf-controls is-hidden" id="ceQueueControls">
+                <button id="cePrevImageBtn" class="pdf-nav-btn" disabled title="Previous image (PageUp / [)">&larr; Prev</button>
+                <span id="ceQueueIndicator" class="queue-indicator">Image 1 / 1</span>
+                <button id="ceNextImageBtn" class="pdf-nav-btn" disabled title="Next image (PageDown / ])">Next &rarr;</button>
+                <button id="ceExportQueueBtn" class="pdf-nav-btn" title="Batch export all queued images with saved layouts">Export Queue</button>
+            </div>
         </div>
 
         <div id="ceCanvasContainer" class="canvas-container is-hidden">
@@ -813,7 +828,11 @@
                                 </path>
                             </svg>
                         </span>
-                        or press <kbd class="guide-kbd">O</kbd> to load an image (JPG, PNG, TIFF) or PDF.
+                        or press <kbd class="guide-kbd">O</kbd> to load one or multiple images (JPG, PNG, TIFF) or a PDF.
+                        When 2+ images are loaded, step between them with <strong>Prev / Next</strong> (<kbd
+                            class="guide-kbd">PageUp</kbd> / <kbd class="guide-kbd">PageDown</kbd> or <kbd
+                            class="guide-kbd">[</kbd> / <kbd class="guide-kbd">]</kbd>) and click <strong>Export
+                            Queue</strong> to export all saved layouts as a ZIP.
                     </li>
                     <li>
                         <strong>Expected card count (optional):</strong> Press <kbd class="guide-kbd">1</kbd>&ndash;<kbd
@@ -911,6 +930,14 @@
                         all selected cards in a ZIP archive.
                         <em>(Right-click any card to save just that card without a ZIP, use its size as the target size,
                             or delete it.)</em>
+                    </li>
+                    <li>
+                        <strong>Multi-file &amp; Front/Back pairing:</strong> Load 2+ images, set layouts with
+                        <strong>Prev / Next</strong>, and click <strong>Export Queue</strong> (or <strong>Loaded
+                            Layouts &rarr; Batch Export&hellip;</strong>). Drag layouts between <strong>Front (a)</strong>
+                        and <strong>Back (b)</strong> (or click <strong>Auto-pair</strong>) and set
+                        <strong>Start</strong>: cards export left-to-right as <code>01a</code>/<code>01b</code> (plus
+                        optional <strong>Prefix</strong> at the end) into one ZIP.
                     </li>
                 </ul>
             </div>
@@ -1200,9 +1227,25 @@
                 <span class="ce-modal-close" id="ceIniStatsCancelX">&times;</span>
             </div>
             <div class="ce-modal-body">
-                <p id="ceIniStatsTitle" class="ce-ini-stats-title">Cuts found for
-                    the following files:
-                </p>
+                <div class="ce-ini-stats-toolbar">
+                    <p id="ceIniStatsTitle" class="ce-ini-stats-title">Cuts found for the following files:</p>
+                    <div class="ce-ini-stats-toolbar-right">
+                        <button type="button" id="ceAutoPairBtn" class="btn-secondary ce-pair-action-btn"
+                            title="Pair odd files as Front (a) and even files as Back (b)">Auto-pair</button>
+                        <button type="button" id="ceUnpairBtn" class="btn-secondary ce-pair-action-btn is-hidden"
+                            title="Move all files back to the Front column">Unpair</button>
+                        <label class="ce-batch-start-label" for="ceBatchStartNum"
+                            title="Starting card number for batch export">
+                            Start
+                            <input type="number" id="ceBatchStartNum" class="ce-batch-start-input" value="1" min="0"
+                                step="1">
+                        </label>
+                    </div>
+                </div>
+                <div id="cePairHeader" class="ce-pair-header is-hidden">
+                    <span>Front (a)</span>
+                    <span>Back (b)</span>
+                </div>
                 <ul id="ceIniStatsList" class="ce-ini-stats-list">
                     <!-- Items injected here -->
                 </ul>
@@ -1239,6 +1282,7 @@
                 <button id="ceIniStatsLoadMoreBtn" class="btn-secondary">Load More</button>
                 <input type="file" id="ceBatchExportInput" accept="image/*" multiple class="hidden-file-input">
                 <button id="ceBatchExportBtn" class="btn-secondary">Batch Export&#8230;</button>
+                <button id="ceIniStatsExportQueueBtn" class="btn-primary is-hidden">Export Queue</button>
                 <button id="ceIniStatsOkBtn" class="btn-primary">OK</button>
             </div>
         </div>

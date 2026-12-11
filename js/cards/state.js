@@ -88,6 +88,18 @@ export const state = {
         fillMode: 'content-aware',
         eyedropperColor: null,
     },
+
+    // -----------------------------------------------------------------------
+    // Multi-image queue (in-memory for current batch of selected images)
+    // -----------------------------------------------------------------------
+    imageQueue: [],
+    currentQueueIndex: -1,
+
+    // -----------------------------------------------------------------------
+    // Front / Back layout pairing (persisted across image switches in session)
+    // -----------------------------------------------------------------------
+    layoutPairs: [],
+    batchStartNumber: 1,
 };
 
 export function resetState() {

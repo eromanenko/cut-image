@@ -513,3 +513,16 @@ button:disabled {
 .ds-tune-select {
     padding: 3px;
 }
+
+.queue-indicator {
+    line-height: var(--control-height);
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--text);
+    max-width: 340px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 0 6px;
+    font-variant-numeric: tabular-nums;
+}

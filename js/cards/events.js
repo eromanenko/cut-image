@@ -3,12 +3,13 @@ import { state } from './state.js';
 import { redraw, updateZoomWindow } from './renderer.js';
 import { handleAutoDetect } from './cv-detector.js';
 import { exportCards } from './export.js';
-import { handleFileUpload, renderPdfPageForPreview } from './file-loader.js';
+import { handleFileUpload, renderPdfPageForPreview, stepImageQueue, saveCurrentLayoutBeforeSwitch } from './file-loader.js';
 import { updateButtonStates, applyModeUI, showIniStatsModal, pulseViewCoordsButton, updateSettingsSummary, loadSettingsFromStorage, saveSettingsToStorage, resetSettingsToDefault, isIniEnabled, cancelRectMeasure } from './ui.js';
-import { showAlert } from '../dialogs.js';
+import { showAlert, showToast } from '../dialogs.js';
 import { initCalculator, openCalculator } from './calculator.js';
 import { saveCurrentToDatabase, serializeDatabaseToIni, parseIniToDatabase } from './ini-handler.js';
 import { runBatchExport, clearSummary } from './batch-export.js';
+import { matchFileToDbKey, getRecordCardCount } from './layout-pairing.js';
 import { switchMode } from './card-operations.js';
 import { handleZoomTitleMouseDown, handleZoomResizerMouseDown, handleZoomMouseMove, handleZoomMouseUp } from './zoom-ui.js';
 import { handleMinimapTitleMouseDown, handleMinimapMouseMove, handleMinimapMouseUp } from './minimap-ui.js';
@@ -26,6 +27,19 @@ function syncRectDimensions() {
     state.rectWidth  = w;
     state.rectHeight = h;
     state.rectSkew   = s;
+}
+
+function buildBatchExportSettings() {
+    return {
+        format: dom.exportFormatJpg && dom.exportFormatJpg.checked ? 'jpg' : 'png',
+        quality: dom.exportQualitySlider ? parseInt(dom.exportQualitySlider.value, 10) : 90,
+        normalizeLighting: !!(dom.normalizeLightingCheckbox && dom.normalizeLightingCheckbox.checked),
+        autoWhiteBalance: !!(dom.autoWhiteBalanceCheckbox && dom.autoWhiteBalanceCheckbox.checked),
+        edgeEnhance: { ...state.edgeEnhance },
+        layoutPairs: state.layoutPairs,
+        startNumber: state.batchStartNumber ?? 1,
+        rawPrefix: dom.prefixInput ? dom.prefixInput.value : '',
+    };
 }
 
 export function bindEvents() {
@@ -187,14 +201,17 @@ export function bindEvents() {
                 const files = Array.from(e.target.files);
                 e.target.value = '';
                 if (!files.length) return;
-                const format = dom.exportFormatJpg && dom.exportFormatJpg.checked ? 'jpg' : 'png';
-                const quality = dom.exportQualitySlider ? parseInt(dom.exportQualitySlider.value, 10) : 90;
-                const normalizeLighting = !!(dom.normalizeLightingCheckbox && dom.normalizeLightingCheckbox.checked);
-                const autoWhiteBalance = !!(dom.autoWhiteBalanceCheckbox && dom.autoWhiteBalanceCheckbox.checked);
-                const edgeEnhance = { ...state.edgeEnhance };
-                await runBatchExport(files, { format, quality, normalizeLighting, autoWhiteBalance, edgeEnhance });
+                await runBatchExport(files, buildBatchExportSettings());
             });
         }
+    }
+
+    if (dom.iniStatsExportQueueBtn) {
+        dom.iniStatsExportQueueBtn.addEventListener('click', async () => {
+            if (!state.imageQueue || state.imageQueue.length < 2) return;
+            saveCurrentLayoutBeforeSwitch();
+            await runBatchExport(state.imageQueue, buildBatchExportSettings());
+        });
     }
 
     // ── Settings Modal ──────────────────────────────────────────────────────
@@ -375,6 +392,40 @@ export function bindEvents() {
             dom.canvas.focus({ preventScroll: true });
         }
     });
+
+    // ── Multi-Image Queue Navigation ────────────────────────────────────────
+    if (dom.prevImageBtn) {
+        dom.prevImageBtn.addEventListener("click", () => {
+            stepImageQueue(-1);
+            dom.canvas.focus({ preventScroll: true });
+        });
+    }
+    if (dom.nextImageBtn) {
+        dom.nextImageBtn.addEventListener("click", () => {
+            stepImageQueue(1);
+            dom.canvas.focus({ preventScroll: true });
+        });
+    }
+    if (dom.exportQueueBtn) {
+        dom.exportQueueBtn.addEventListener("click", () => {
+            if (state.imageQueue.length < 2) return;
+            saveCurrentLayoutBeforeSwitch();
+
+            const db = state.coordsDatabase || {};
+            const hasSavedLayout = state.imageQueue.some(file => {
+                const key = matchFileToDbKey(file.name, db);
+                return key ? getRecordCardCount(db[key]) > 0 : false;
+            });
+
+            if (!hasSavedLayout) {
+                showToast('No cards saved on queued images yet.');
+                return;
+            }
+
+            clearSummary();
+            showIniStatsModal(state.coordsDatabase);
+        });
+    }
 
     // ── Canvas Mouse Events ──────────────────────────────────────────────────
     dom.canvas.addEventListener("mousedown", handleCanvasMouseDown);

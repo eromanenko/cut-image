@@ -3,6 +3,14 @@ import { state } from './state.js';
 import { redraw } from './renderer.js';
 import { showAlert, showConfirm } from '../dialogs.js';
 import { isEdgeEnhanceActive, formatEdgeEnhanceSummary } from './edge-enhance.js';
+import {
+    syncLayoutPairs,
+    autoPairLayouts,
+    unpairLayouts,
+    moveLayoutPairSlot,
+    getRowCardRanges,
+    getRecordCardCount,
+} from './layout-pairing.js';
 
 export function updateButtonStates() {
     const isRect = state.editMode === 'rect';
@@ -465,161 +473,363 @@ export function scrollToRectCard(card, corners) {
 
 let lastIniStatsState = null;
 let iniStatsKeydownHandler = null;
+let activeIniStatsDb = null;
+let activePairDrag = null;
+let pairControlsBound = false;
 
-export async function showIniStatsModal(db) {
-    if (!db || Object.keys(db).length === 0) {
-        await showAlert("No layouts found in the selected file.");
-        return;
-    }
-
-    dom.iniStatsList.innerHTML = '';
-
-    let hasEntries = false;
-    let fileCount = 0;
-    for (const [key, record] of Object.entries(db)) {
-        let count = 0;
-        let iconSvg = '';
-        let modeTitle = '';
-
-        if (record.editMode === 'freeform') {
-            count = record.cards ? record.cards.length : 0;
-            modeTitle = 'Free form';
-            iconSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+function buildModeIconSvg(record) {
+    if (record.editMode === 'freeform') {
+        return {
+            modeTitle: 'Free form',
+            iconSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                 <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-            </svg>`;
-        } else {
-            count = record.rectCards ? record.rectCards.length : 0;
-            modeTitle = 'Rectangular form';
-            iconSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            </svg>`,
+        };
+    }
+    return {
+        modeTitle: 'Rectangular form',
+        iconSvg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-            </svg>`;
-        }
+            </svg>`,
+    };
+}
 
-        if (count > 0) {
-            hasEntries = true;
-            fileCount++;
-            const li = document.createElement('li');
-            li.className = 'ce-ini-stats-item';
+async function applyRecordToCanvas(key, record) {
+    if (!state.isImageLoaded) return;
 
-            const iconSpan = document.createElement('span');
-            iconSpan.className = 'ce-ini-stats-icon';
-            iconSpan.innerHTML = iconSvg;
-            iconSpan.title = modeTitle;
+    const currentDpi = parseInt(dom.dpiInput.value) || 300;
+    const recordDpi = record.dpi || 300;
 
-            const nameSpan = document.createElement('span');
-            nameSpan.className = 'ce-ini-stats-name';
-            nameSpan.textContent = key;
-
-            const countSpan = document.createElement('span');
-            countSpan.className = 'ce-ini-stats-count';
-            countSpan.textContent = `${count} card${count !== 1 ? 's' : ''}`;
-
-            li.title = "Click to apply this layout to the current image";
-
-            li.addEventListener('click', async (e) => {
-                if (e.target.closest('.delete-record-btn')) return;
-
-                if (!state.isImageLoaded) return;
-
-                const currentDpi = parseInt(dom.dpiInput.value) || 300;
-                const recordDpi = record.dpi || 300;
-
-                if (currentDpi !== recordDpi) {
-                    const proceed = await showConfirm(`Warning: The loaded layout was saved with ${recordDpi} DPI, but the current image is set to ${currentDpi} DPI. The coordinates might not match exactly. Continue?`);
-                    if (!proceed) {
-                        return;
-                    }
-                }
-
-                const totalCards = state.editMode === 'freeform' ? state.detectedCards.length : state.rectCards.length;
-                if (totalCards > 0) {
-                    const replace = await showConfirm(`You already have ${totalCards} card${totalCards !== 1 ? 's' : ''} on the current image. Loading this layout will replace them. Continue?`);
-                    if (!replace) {
-                        return;
-                    }
-                }
-
-                const targetMode = record.editMode || 'freeform';
-                const historyMod = await import('./history.js');
-                const beforeSnap = state.editMode === targetMode ? historyMod.captureSnapshot(targetMode) : null;
-
-                state.editMode = targetMode;
-                if (record.dpi && dom.dpiInput) dom.dpiInput.value = record.dpi;
-
-                if (state.editMode === 'freeform') {
-                    state.detectedCards = JSON.parse(JSON.stringify(record.cards || []));
-                    state.rectCards = [];
-                } else {
-                    state.rectCards = JSON.parse(JSON.stringify(record.rectCards || []));
-                    state.rectWidth = record.rectWidth || 0;
-                    state.rectHeight = record.rectHeight || 0;
-                    state.rectSkew = record.rectSkew || 0;
-                    state.detectedCards = [];
-                }
-
-                if (beforeSnap) {
-                    const afterSnap = historyMod.captureSnapshot(targetMode);
-                    if (!historyMod.snapshotsEqual(beforeSnap, afterSnap, targetMode)) {
-                        historyMod.pushSnapshot(beforeSnap, 'load layout', targetMode);
-                    }
-                } else {
-                    historyMod.closeOpenStep();
-                }
-
-                if (dom.freeformModeBtn && dom.rectModeBtn) {
-                    applyModeUI(state.editMode);
-                }
-                if (state.editMode === 'rect') {
-                    if (dom.rectWidthPx) dom.rectWidthPx.value = state.rectWidth;
-                    if (dom.rectHeightPx) dom.rectHeightPx.value = state.rectHeight;
-                    if (dom.rectSkewPx) dom.rectSkewPx.value = state.rectSkew;
-                }
-
-                state.hasUnsavedChanges = true;
-                state.selectedPoint = null;
-                state.hoveredPoint = null;
-                state.selectedRectCardIndex = -1;
-                state.hoveredRectCardIndex = -1;
-
-                updateButtonStates();
-                redraw();
-
-                dom.iniStatsModal.classList.add('is-hidden');
-                pulseViewCoordsButton();
-                dom.canvas.focus({ preventScroll: true });
-            });
-
-            const deleteBtn = document.createElement('button');
-            deleteBtn.className = 'delete-record-btn';
-            deleteBtn.innerHTML = '&#x2715;'; // HTML entity for multiplication X
-            deleteBtn.title = "Delete layout";
-
-            deleteBtn.addEventListener('click', async (e) => {
-                e.stopPropagation();
-                const proceed = await showConfirm(`Are you sure you want to delete the layout for '${key}'?`);
-                if (proceed) {
-                    delete db[key];
-                    state.hasUnsavedChanges = true;
-                    await showIniStatsModal(db);
-                }
-            });
-
-            li.appendChild(iconSpan);
-            li.appendChild(nameSpan);
-            li.appendChild(countSpan);
-            li.appendChild(deleteBtn);
-            dom.iniStatsList.appendChild(li);
-        }
+    if (currentDpi !== recordDpi) {
+        const proceed = await showConfirm(`Warning: The loaded layout was saved with ${recordDpi} DPI, but the current image is set to ${currentDpi} DPI. The coordinates might not match exactly. Continue?`);
+        if (!proceed) return;
     }
 
-    const titleEl = document.getElementById("ceIniStatsTitle");
+    const totalCards = state.editMode === 'freeform' ? state.detectedCards.length : state.rectCards.length;
+    if (totalCards > 0) {
+        const replace = await showConfirm(`You already have ${totalCards} card${totalCards !== 1 ? 's' : ''} on the current image. Loading this layout will replace them. Continue?`);
+        if (!replace) return;
+    }
+
+    const targetMode = record.editMode || 'freeform';
+    const historyMod = await import('./history.js');
+    const beforeSnap = state.editMode === targetMode ? historyMod.captureSnapshot(targetMode) : null;
+
+    state.editMode = targetMode;
+    if (record.dpi && dom.dpiInput) dom.dpiInput.value = record.dpi;
+
+    if (state.editMode === 'freeform') {
+        state.detectedCards = JSON.parse(JSON.stringify(record.cards || []));
+        state.rectCards = [];
+    } else {
+        state.rectCards = JSON.parse(JSON.stringify(record.rectCards || []));
+        state.rectWidth = record.rectWidth || 0;
+        state.rectHeight = record.rectHeight || 0;
+        state.rectSkew = record.rectSkew || 0;
+        state.detectedCards = [];
+    }
+
+    if (beforeSnap) {
+        const afterSnap = historyMod.captureSnapshot(targetMode);
+        if (!historyMod.snapshotsEqual(beforeSnap, afterSnap, targetMode)) {
+            historyMod.pushSnapshot(beforeSnap, 'load layout', targetMode);
+        }
+    } else {
+        historyMod.closeOpenStep();
+    }
+
+    if (dom.freeformModeBtn && dom.rectModeBtn) {
+        applyModeUI(state.editMode);
+    }
+    if (state.editMode === 'rect') {
+        if (dom.rectWidthPx) dom.rectWidthPx.value = state.rectWidth;
+        if (dom.rectHeightPx) dom.rectHeightPx.value = state.rectHeight;
+        if (dom.rectSkewPx) dom.rectSkewPx.value = state.rectSkew;
+    }
+
+    state.hasUnsavedChanges = true;
+    state.selectedPoint = null;
+    state.hoveredPoint = null;
+    state.selectedRectCardIndex = -1;
+    state.hoveredRectCardIndex = -1;
+
+    updateButtonStates();
+    redraw();
+
+    dom.iniStatsModal.classList.add('is-hidden');
+    pulseViewCoordsButton();
+    dom.canvas.focus({ preventScroll: true });
+}
+
+function bindPairToolbarControls() {
+    if (pairControlsBound) return;
+    pairControlsBound = true;
+
+    if (dom.batchStartNumInput) {
+        dom.batchStartNumInput.addEventListener('input', () => {
+            const parsed = parseInt(dom.batchStartNumInput.value, 10);
+            if (!Number.isNaN(parsed) && parsed >= 0) {
+                state.batchStartNumber = parsed;
+                if (activeIniStatsDb) renderIniStatsGrid(activeIniStatsDb, true);
+            }
+        });
+        dom.batchStartNumInput.addEventListener('change', () => {
+            const parsed = parseInt(dom.batchStartNumInput.value, 10);
+            const normalized = !Number.isNaN(parsed) && parsed >= 0 ? parsed : 1;
+            state.batchStartNumber = normalized;
+            dom.batchStartNumInput.value = String(normalized);
+            if (activeIniStatsDb) renderIniStatsGrid(activeIniStatsDb, true);
+        });
+    }
+
+    if (dom.autoPairBtn) {
+        dom.autoPairBtn.addEventListener('click', () => {
+            if (!activeIniStatsDb) return;
+            state.layoutPairs = autoPairLayouts(activeIniStatsDb);
+            renderIniStatsGrid(activeIniStatsDb);
+        });
+    }
+
+    if (dom.unpairBtn) {
+        dom.unpairBtn.addEventListener('click', () => {
+            if (!activeIniStatsDb) return;
+            state.layoutPairs = unpairLayouts(activeIniStatsDb);
+            renderIniStatsGrid(activeIniStatsDb);
+        });
+    }
+}
+
+function createPairSlotElement({ db, key, count, rowIndex, side, startNum, padWidth, isMismatch, emptyLabel }) {
+    const slot = document.createElement('div');
+    slot.className = 'ce-pair-slot';
+    if (!key) {
+        slot.classList.add('is-empty');
+        const hint = document.createElement('span');
+        hint.className = 'ce-pair-empty-hint';
+        hint.textContent = emptyLabel || (side === 'back' ? 'Drop Back here' : 'Empty');
+        slot.appendChild(hint);
+    } else {
+        const record = db[key];
+        const card = document.createElement('div');
+        card.className = 'ce-pair-card';
+        if (isMismatch) {
+            card.classList.add('is-mismatch');
+        }
+        card.draggable = true;
+        card.title = isMismatch
+            ? `Card count mismatch — click to apply '${key}' or drag to pair`
+            : "Click to apply this layout to the current image, or drag handle to pair";
+
+        const handle = document.createElement('span');
+        handle.className = 'ce-pair-handle';
+        handle.innerHTML = '&#8942;&#8942;';
+        handle.title = 'Drag between Front / Back columns';
+
+        const { modeTitle, iconSvg } = buildModeIconSvg(record);
+        const iconSpan = document.createElement('span');
+        iconSpan.className = 'ce-ini-stats-icon';
+        iconSpan.innerHTML = iconSvg;
+        iconSpan.title = modeTitle;
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'ce-ini-stats-name';
+        nameSpan.textContent = key;
+
+        const meta = document.createElement('div');
+        meta.className = 'ce-pair-meta';
+
+        const countSpan = document.createElement('span');
+        countSpan.className = 'ce-ini-stats-count';
+        countSpan.textContent = `${count} card${count !== 1 ? 's' : ''}`;
+
+        const sideSuffix = side === 'front' ? 'a' : 'b';
+        const firstStr = String(startNum).padStart(padWidth, '0');
+        const lastStr = String(startNum + count - 1).padStart(padWidth, '0');
+        const rangeSpan = document.createElement('span');
+        rangeSpan.className = 'ce-pair-range';
+        rangeSpan.textContent = count === 1
+            ? `${firstStr}${sideSuffix}`
+            : `${firstStr}${sideSuffix}–${lastStr}${sideSuffix}`;
+
+        meta.appendChild(countSpan);
+        meta.appendChild(rangeSpan);
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.className = 'delete-record-btn';
+        deleteBtn.innerHTML = '&#x2715;';
+        deleteBtn.title = 'Delete layout';
+
+        deleteBtn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const proceed = await showConfirm(`Are you sure you want to delete the layout for '${key}'?`);
+            if (proceed) {
+                delete db[key];
+                state.hasUnsavedChanges = true;
+                await showIniStatsModal(db);
+            }
+        });
+
+        card.addEventListener('click', async (e) => {
+            if (e.target.closest('.delete-record-btn') || e.target.closest('.ce-pair-handle')) return;
+            await applyRecordToCanvas(key, record);
+        });
+
+        card.addEventListener('dragstart', (e) => {
+            activePairDrag = { rowIndex, side };
+            card.classList.add('is-dragging');
+            if (e.dataTransfer) {
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', `${rowIndex}:${side}`);
+            }
+        });
+
+        card.addEventListener('dragend', () => {
+            card.classList.remove('is-dragging');
+            activePairDrag = null;
+            if (dom.iniStatsList) {
+                dom.iniStatsList.querySelectorAll('.ce-pair-slot.is-drag-over').forEach(el => {
+                    el.classList.remove('is-drag-over');
+                });
+            }
+        });
+
+        card.appendChild(handle);
+        card.appendChild(iconSpan);
+        card.appendChild(nameSpan);
+        card.appendChild(meta);
+        card.appendChild(deleteBtn);
+        slot.appendChild(card);
+    }
+
+    slot.addEventListener('dragover', (e) => {
+        if (!activePairDrag) return;
+        if (activePairDrag.rowIndex === rowIndex && activePairDrag.side === side) return;
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+        slot.classList.add('is-drag-over');
+    });
+
+    slot.addEventListener('dragleave', (e) => {
+        if (e.relatedTarget && slot.contains(e.relatedTarget)) return;
+        slot.classList.remove('is-drag-over');
+    });
+
+    slot.addEventListener('drop', (e) => {
+        e.preventDefault();
+        slot.classList.remove('is-drag-over');
+        let src = activePairDrag;
+        if (!src && e.dataTransfer) {
+            const raw = e.dataTransfer.getData('text/plain');
+            const [rStr, s] = raw.split(':');
+            const r = parseInt(rStr, 10);
+            if (!Number.isNaN(r) && (s === 'front' || s === 'back')) {
+                src = { rowIndex: r, side: s };
+            }
+        }
+        activePairDrag = null;
+        if (!src) return;
+        if (src.rowIndex === rowIndex && src.side === side) return;
+        state.layoutPairs = moveLayoutPairSlot(state.layoutPairs, src.rowIndex, src.side, rowIndex, side);
+        renderIniStatsGrid(db);
+    });
+
+    return slot;
+}
+
+function renderIniStatsGrid(db, preserveStartInput = false) {
+    if (!dom.iniStatsList) return;
+    dom.iniStatsList.innerHTML = '';
+
+    state.layoutPairs = syncLayoutPairs(db, state.layoutPairs);
+
+    if (dom.batchStartNumInput && !preserveStartInput) {
+        dom.batchStartNumInput.value = String(state.batchStartNumber ?? 1);
+    }
+
+    const { padWidth, rows } = getRowCardRanges(state.layoutPairs, db, state.batchStartNumber);
+
+    let fileCount = 0;
+    let hasAnyBack = false;
+
+    for (const row of rows) {
+        if (row.front) fileCount++;
+        if (row.back) {
+            fileCount++;
+            hasAnyBack = true;
+        }
+
+        const li = document.createElement('li');
+        li.className = 'ce-pair-row';
+
+        const frontSlot = createPairSlotElement({
+            db,
+            key: row.front,
+            count: row.frontCount,
+            rowIndex: row.rowIndex,
+            side: 'front',
+            startNum: row.startNum,
+            padWidth,
+            isMismatch: false,
+            emptyLabel: 'Drop Front here',
+        });
+
+        const backSlot = createPairSlotElement({
+            db,
+            key: row.back,
+            count: row.backCount,
+            rowIndex: row.rowIndex,
+            side: 'back',
+            startNum: row.startNum,
+            padWidth,
+            isMismatch: row.hasMismatch,
+            emptyLabel: 'Drop Back here',
+        });
+
+        li.appendChild(frontSlot);
+        li.appendChild(backSlot);
+        dom.iniStatsList.appendChild(li);
+    }
+
+    if (hasAnyBack) {
+        const newRowLi = document.createElement('li');
+        newRowLi.className = 'ce-pair-row';
+        const newFrontSlot = createPairSlotElement({
+            db,
+            key: null,
+            count: 0,
+            rowIndex: rows.length,
+            side: 'front',
+            startNum: 0,
+            padWidth,
+            isMismatch: false,
+            emptyLabel: 'Drop here for new Front row',
+        });
+        const spacer = document.createElement('div');
+        newRowLi.appendChild(newFrontSlot);
+        newRowLi.appendChild(spacer);
+        dom.iniStatsList.appendChild(newRowLi);
+    }
+
+    const hasEntries = fileCount > 0;
+    const titleEl = document.getElementById('ceIniStatsTitle');
     if (titleEl) {
         if (fileCount > 0) {
             titleEl.textContent = `Cuts found for the following ${fileCount} file${fileCount !== 1 ? 's' : ''}:`;
         } else {
-            titleEl.textContent = `Cuts found for the following files:`;
+            titleEl.textContent = 'Cuts found for the following files:';
         }
+    }
+
+    if (dom.pairHeader) dom.pairHeader.classList.toggle('is-hidden', !hasEntries);
+    if (dom.autoPairBtn) dom.autoPairBtn.disabled = fileCount < 2;
+    if (dom.unpairBtn) dom.unpairBtn.classList.toggle('is-hidden', !hasAnyBack);
+
+    const hasQueue = Boolean(state.imageQueue && state.imageQueue.length >= 2);
+    if (dom.iniStatsExportQueueBtn) {
+        dom.iniStatsExportQueueBtn.classList.toggle('is-hidden', !hasQueue);
+        dom.iniStatsExportQueueBtn.disabled = !hasEntries;
     }
 
     if (!hasEntries) {
@@ -628,6 +838,17 @@ export async function showIniStatsModal(db) {
         li.textContent = 'No cards found in the selected file.';
         dom.iniStatsList.appendChild(li);
     }
+}
+
+export async function showIniStatsModal(db) {
+    if (!db || Object.keys(db).length === 0) {
+        await showAlert("No layouts found in the selected file.");
+        return;
+    }
+
+    activeIniStatsDb = db;
+    bindPairToolbarControls();
+    renderIniStatsGrid(db);
 
     dom.iniStatsModal.classList.remove('is-hidden');
 
@@ -645,6 +866,12 @@ export async function showIniStatsModal(db) {
             document.removeEventListener('keydown', iniStatsKeydownHandler);
             iniStatsKeydownHandler = null;
         } else if (e.key === 'Enter') {
+            if (e.target && e.target.closest && e.target.closest('input, textarea, select')) {
+                if (e.target === dom.batchStartNumInput) {
+                    e.target.blur();
+                }
+                return;
+            }
             e.preventDefault();
             e.stopPropagation();
             if (dom.iniStatsOkBtn) dom.iniStatsOkBtn.click();

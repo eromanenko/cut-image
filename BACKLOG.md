@@ -15,7 +15,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 | 9 | ✅ Edge Enhance modal (fill edges & rounded corners: Content-Aware / color / eyedropper) | M–L | new `inpaint/`, `edge-enhance.js`, `edge-enhance-modal.js`, exports, settings, `index.html`, `css/` |
 | 10 | Optional fixed physical output size (mm @ DPI) | M | `export-utils.js`, exports, settings, `renderer.js` |
 | 11 | ✅ Optional lighting normalization & white balance for photos | M | new `lighting.js`, exports, settings |
-| 12 | Multi-image queue (load multiple images & step Prev/Next) | M | `file-loader.js`, `events.js`, `state.js`, `index.html` |
+| 12 | ✅ Multi-image queue (load multiple images & step Prev/Next) | M | `file-loader.js`, `events.js`, `state.js`, `index.html` |
 | 13 | ✅ Use target card sizes in AI detection | M–L | `ml-detector.js`, `edge-refine.js`, `hough-detector.js` |
 | 14 | ✅ Undo / Redo for user edits | L | `history.js`, state, all edit handlers, toolbar |
 | 15 | ✅ Clean up inline styles in HTML & JS | L (big but simple) | `index.html`, `css/`, most of `js/` |
@@ -243,7 +243,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 ## 10. Optional fixed physical output size (`W × H mm @ DPI`) in Freeform export
 
 **Difficulty:** M
-**Status:** implemented 2026-12-10 (removed all inline `style="..."` attributes in `index.html`, replaced static inline styles & `.style.display` toggles across `js/` with `.is-hidden` and CSS classes in `css/utilities.css`, `css/controls.css`, and `css/modals.css`; syntax-checked and audited, browser check pending).
+**Status:** planned (not started)
 **Reference code:** `C:\Projects\CardCrop\card_crop_layout_py\card_crop.py` (L54–56 `CARD_WIDTH_MM`/`CARD_HEIGHT_MM`; L775–785 `get_output_size_and_dst`; L424–476 inline editable W/H mm panel)
 
 ### Context
@@ -310,7 +310,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 ## 12. Multi-image queue (load multiple images & step Prev/Next)
 
 **Difficulty:** M
-**Status:** implemented 2026-12-10 (removed all inline `style="..."` attributes in `index.html`, replaced static inline styles & `.style.display` toggles across `js/` with `.is-hidden` and CSS classes in `css/utilities.css`, `css/controls.css`, and `css/modals.css`; syntax-checked and audited, browser check pending).
+**Status:** implemented 2026-12-11 (`multiple` file input, natural sorting, `← Prev` / `Next →` / `Export Queue` nav bar `#ceQueueControls`, `PageUp`/`PageDown` & `[`/`]` shortcuts, auto-save/restore per filename via `coordsDatabase`, Undo history reset on switch, plus 2-column Front (`a`) / Back (`b`) pairing in `#ceIniStatsModal` with drag-and-drop handles, `Auto-pair`/`Unpair`, `Start` card number, adaptive zero-padding, `Prefix` suffix, left-to-right Back ordering, count-mismatch red highlight, confirmation-first `Export Queue` flow, and updated instructions; syntax-checked and Node unit-tested, browser check pending).
 **Reference code:** `C:\Projects\CardCrop\card_crop_layout_py\card_crop.py` (L662–762 folder image queue, L1220 `Enter`/`N` next image)
 
 ### Context
@@ -388,7 +388,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 ## 16. UI localization (EN default, UK, RU)
 
 **Difficulty:** L by volume (many strings across HTML and JS), low complexity
-**Status:** implemented 2026-12-10 (removed all inline `style="..."` attributes in `index.html`, replaced static inline styles & `.style.display` toggles across `js/` with `.is-hidden` and CSS classes in `css/utilities.css`, `css/controls.css`, and `css/modals.css`; syntax-checked and audited, browser check pending).
+**Status:** planned (not started)
 
 ### Context
 - All UI labels, tooltips, instructions, modals, alerts/confirmations, toasts, and context-menu items across the 4 tabs (Grid, Card Extraction, Descreen, PDF Extract) are currently hardcoded in English in `index.html` and `js/`.
@@ -412,7 +412,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 ## 17. Better edge detection across varied backgrounds (white, black, colored)
 
 **Difficulty:** XL (research: needs real failure cases and step-by-step trials)
-**Status:** implemented 2026-12-10 (removed all inline `style="..."` attributes in `index.html`, replaced static inline styles & `.style.display` toggles across `js/` with `.is-hidden` and CSS classes in `css/utilities.css`, `css/controls.css`, and `css/modals.css`; syntax-checked and audited, browser check pending).
+**Status:** planned (not started)
 **Reference code:** `C:\Projects\CardCrop\card_crop_layout_py\card_crop.py` (L219–282 `split_box_by_gaps`, L285–421 `auto_detect_cards`: multi-channel RGB+LAB Canny, border flood-fill foreground mask, 2-pass faint-card detection)
 
 ### Context

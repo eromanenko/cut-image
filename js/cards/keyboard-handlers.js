@@ -8,6 +8,7 @@ import { updateButtonStates, scrollToCorner, scrollToRectCard, saveSettingsToSto
 import { getPadding, orderPointsInPlace } from './utils.js';
 import { handleAutoDetect } from './cv-detector.js';
 import { captureSnapshot, recordStep, recordMoveStep, closeOpenStep, undo, redo } from './history.js';
+import { stepImageQueue } from './file-loader.js';
 
 function isAnyModalOpen() {
     if (document.querySelector('#custom-dialogs-container .ce-modal')) return true;
@@ -363,6 +364,20 @@ export function handleGlobalKeyDown(e) {
         const key = e.key.toLowerCase();
         const code = e.code;
         if (key === 'o' || key === 'о' || code === 'KeyO') { dom.fileInput.click(); e.preventDefault(); return; }
+        if (e.key === 'PageUp' || code === 'BracketLeft') {
+            if (state.imageQueue.length >= 2) {
+                e.preventDefault();
+                stepImageQueue(-1);
+                return;
+            }
+        }
+        if (e.key === 'PageDown' || code === 'BracketRight') {
+            if (state.imageQueue.length >= 2) {
+                e.preventDefault();
+                stepImageQueue(1);
+                return;
+            }
+        }
         if (key === 'a' || key === 'ф' || code === 'KeyA') { if (!dom.processButton.disabled) handleAutoDetect(e); e.preventDefault(); return; }
         if (key === 's' || key === 'і' || key === 'ы' || code === 'KeyS') { if (!dom.downloadButton.disabled) dom.downloadButton.click(); e.preventDefault(); return; }
         if (key === 'z' || key === 'я' || code === 'KeyZ') {

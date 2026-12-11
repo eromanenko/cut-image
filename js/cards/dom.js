@@ -21,6 +21,12 @@ export function initDom() {
     dom.nextPageBtn = document.getElementById("ceNextPageBtn");
     dom.pageIndicator = document.getElementById("cePageIndicator");
 
+    dom.queueControls = document.getElementById("ceQueueControls");
+    dom.prevImageBtn = document.getElementById("cePrevImageBtn");
+    dom.nextImageBtn = document.getElementById("ceNextImageBtn");
+    dom.queueIndicator = document.getElementById("ceQueueIndicator");
+    dom.exportQueueBtn = document.getElementById("ceExportQueueBtn");
+
     dom.lineColor = document.getElementById("ceLineColor");
     dom.lineOpacity = document.getElementById("ceLineOpacity");
     dom.lineOpacityVal = document.getElementById("ceLineOpacityVal");
@@ -91,6 +97,11 @@ dom.dimensionsCheckbox = document.getElementById("ceDimensionsCheckbox");
     dom.iniStatsCancelX = document.getElementById("ceIniStatsCancelX");
     dom.iniStatsLoadMoreBtn = document.getElementById("ceIniStatsLoadMoreBtn");
     dom.iniStatsLoadMoreInput = document.getElementById("ceIniStatsLoadMoreInput");
+    dom.batchStartNumInput = document.getElementById("ceBatchStartNum");
+    dom.autoPairBtn = document.getElementById("ceAutoPairBtn");
+    dom.unpairBtn = document.getElementById("ceUnpairBtn");
+    dom.pairHeader = document.getElementById("cePairHeader");
+    dom.iniStatsExportQueueBtn = document.getElementById("ceIniStatsExportQueueBtn");
 
     // Batch Export
     dom.batchExportBtn = document.getElementById("ceBatchExportBtn");

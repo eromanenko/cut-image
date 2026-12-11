@@ -6,6 +6,7 @@ import { prepareCardExport } from './export-utils.js';
 import { prepareExportSource } from './lighting.js';
 import { isEdgeEnhanceActive, applyEdgeEnhance } from './edge-enhance.js';
 import { showToast } from '../dialogs.js';
+import { buildPairedExportPlan, formatPairedCardName } from './layout-pairing.js';
 
 // ---------------------------------------------------------------------------
 // Geometry helpers (standalone, no state dependency)
@@ -216,10 +217,14 @@ export async function runBatchExport(files, settings = {}) {
     let warnedOpenCv = false;
     let warnedWb = false;
 
-    // Disable the button during processing
+    // Disable the export buttons during processing
     if (dom.batchExportBtn) {
         dom.batchExportBtn.disabled = true;
         dom.batchExportBtn.textContent = 'Processing…';
+    }
+    if (dom.iniStatsExportQueueBtn) {
+        dom.iniStatsExportQueueBtn.disabled = true;
+        dom.iniStatsExportQueueBtn.textContent = 'Processing…';
     }
 
     let zip = new JSZip();
@@ -228,9 +233,19 @@ export async function runBatchExport(files, settings = {}) {
     const maxMb = parseFloat(dom.batchZipSizeInput?.value) || 1000;
     const MAX_ZIP_SIZE = maxMb * 1024 * 1024;
 
+    const plan = buildPairedExportPlan({
+        files,
+        db,
+        pairs: settings.layoutPairs ?? state.layoutPairs,
+        startNumber: settings.startNumber ?? state.batchStartNumber ?? 1,
+        rawPrefix: settings.rawPrefix ?? (dom.prefixInput ? dom.prefixInput.value : ''),
+        ext,
+    });
+
     let totalCards = 0;
     let processedFiles = 0;
-    const notFound = [];
+    const notFound = [...plan.notFound];
+    const tasks = plan.tasks;
     const loadErrors = [];
     window._loadErrors = loadErrors; // Hack to pass it to showSummary without changing its signature
 
@@ -250,38 +265,20 @@ export async function runBatchExport(files, settings = {}) {
 
 
     try {
-        for (let fi = 0; fi < files.length; fi++) {
-            const file = files[fi];
+        for (let ti = 0; ti < tasks.length; ti++) {
+            const task = tasks[ti];
+            const { file, record, side, startCardNum, padWidth, cleanPrefix } = task;
             const fileName = file.name;
-            const baseName = fileName;
 
             // Update progress before processing each file
-            const progressPercent = (fi / files.length) * 100;
-            showProgress(`Processing ${fi + 1} / ${files.length}: ${fileName}`, progressPercent);
+            const progressPercent = (ti / tasks.length) * 100;
+            showProgress(`Processing ${ti + 1} / ${tasks.length}: ${fileName}`, progressPercent);
 
             // Yield to browser so the UI can repaint
             await new Promise(r => setTimeout(r, 0));
 
-            // Look up record in database by exact filename or prefix
-            let record = db[baseName];
-            if (!record) {
-                const lastDotIndex = baseName.lastIndexOf('.');
-                if (lastDotIndex !== -1) {
-                    const prefix = baseName.substring(0, lastDotIndex + 1);
-                    for (const k of Object.keys(db)) {
-                        if (k.startsWith(prefix)) {
-                            record = db[k];
-                            break;
-                        }
-                    }
-                }
-            }
-
-            const cardList = record
-                ? (record.editMode === 'freeform' ? (record.cards || []) : (record.rectCards || []))
-                : [];
-
-            if (!record || cardList.length === 0) {
+            const cardList = record.editMode === 'freeform' ? (record.cards || []) : (record.rectCards || []);
+            if (cardList.length === 0) {
                 notFound.push(fileName);
                 continue;
             }
@@ -319,7 +316,6 @@ export async function runBatchExport(files, settings = {}) {
 
             const dpi = record.dpi || 300;
             const isRect = record.editMode === 'rect';
-            const prefix = fileName.replace(/\.[^/.]+$/, ''); // strip extension
             const allPolys = isRect
                 ? cardList.map(c => getRectCornersFromRecord(c, record.rectWidth, record.rectHeight, record.rectSkew || 0))
                 : cardList;
@@ -350,8 +346,14 @@ export async function runBatchExport(files, settings = {}) {
                     const blob = await cutCardToBlob(
                         exportCanvas, warper, pts, outW, outH, dpi, format, quality, prepared.applyPostCard, edgeEnhance
                     );
-                    const padIndex = String(i + 1).padStart(2, '0');
-                    zip.file(`${prefix}-${padIndex}.${ext}`, blob);
+                    const entryName = formatPairedCardName({
+                        cardNum: startCardNum + i,
+                        padWidth,
+                        side,
+                        prefix: cleanPrefix,
+                        ext,
+                    });
+                    zip.file(entryName, blob);
                     currentZipSize += blob.size;
                     totalCards++;
 
@@ -371,7 +373,7 @@ export async function runBatchExport(files, settings = {}) {
             processedFiles++;
 
             // Update progress bar to reflect completion of this file
-            showProgress(`Processing ${fi + 2} / ${files.length}…`, ((fi + 1) / files.length) * 100);
+            showProgress(`Processing ${ti + 1} / ${tasks.length}…`, ((ti + 1) / tasks.length) * 100);
             await new Promise(r => setTimeout(r, 0));
         }
 
@@ -411,6 +413,10 @@ export async function runBatchExport(files, settings = {}) {
         if (dom.batchExportBtn) {
             dom.batchExportBtn.disabled = false;
             dom.batchExportBtn.textContent = 'Batch Export…';
+        }
+        if (dom.iniStatsExportQueueBtn) {
+            dom.iniStatsExportQueueBtn.disabled = false;
+            dom.iniStatsExportQueueBtn.textContent = 'Export Queue';
         }
     }
 }
