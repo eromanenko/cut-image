@@ -2,16 +2,31 @@
 import { dom } from './dom.js';
 import { state } from './state.js';
 import { getRectCardCorners } from './rect-mode.js';
+import { getCurrentFileKey } from './ini-handler.js';
+
+const telemetryQueue = [];
+let isFlushingTelemetry = false;
+
+function getTelemetryUrl() {
+    return window.location.hostname.endsWith('.github.io')
+        ? 'https://cut-image.netlify.app/.netlify/functions/save-dataset'
+        : '/.netlify/functions/save-dataset';
+}
+
+function isTelemetryEnabled() {
+    const checkbox = document.getElementById('ceShareDataCheckbox');
+    return !!(checkbox && checkbox.checked);
+}
 
 /**
- * Compresses the source canvas to a smaller JPEG and returns it as a Base64 string.
+ * Compresses a source canvas to a smaller JPEG and returns it as a Base64 string.
  * This is to save bandwidth when sending telemetry.
  */
-function getCompressedImageBase64(maxDimension = 1000, quality = 0.6) {
-    if (!dom.sourceCanvas) return null;
-    
-    const cw = dom.sourceCanvas.width;
-    const ch = dom.sourceCanvas.height;
+function getCompressedImageBase64(sourceCanvas, maxDimension = 1000, quality = 0.6) {
+    if (!sourceCanvas) return null;
+
+    const cw = sourceCanvas.width;
+    const ch = sourceCanvas.height;
     if (cw === 0 || ch === 0) return null;
 
     let scale = 1;
@@ -26,10 +41,10 @@ function getCompressedImageBase64(maxDimension = 1000, quality = 0.6) {
     tmpCanvas.width = newW;
     tmpCanvas.height = newH;
     const ctx = tmpCanvas.getContext('2d');
-    
+
     // Draw scaled down
-    ctx.drawImage(dom.sourceCanvas, 0, 0, newW, newH);
-    
+    ctx.drawImage(sourceCanvas, 0, 0, newW, newH);
+
     // Convert to base64 jpeg
     const dataUrl = tmpCanvas.toDataURL('image/jpeg', quality);
     // Remove "data:image/jpeg;base64," prefix to send pure base64
@@ -37,86 +52,99 @@ function getCompressedImageBase64(maxDimension = 1000, quality = 0.6) {
 }
 
 /**
- * Extracts current cards' coordinates, normalized to the image size.
+ * Normalizes card polygons to [0.0, 1.0] for model training robustness.
  */
-function getNormalizedCoordinates() {
-    const isRect = state.editMode === 'rect';
-    const cardCount = isRect ? state.rectCards.length : state.detectedCards.length;
-    
-    const cw = dom.sourceCanvas.width;
-    const ch = dom.sourceCanvas.height;
-    
-    const coords = [];
-    for (let i = 0; i < cardCount; i++) {
-        let card4pts;
-        if (isRect) {
-            card4pts = getRectCardCorners(state.rectCards[i]);
-        } else {
-            card4pts = state.detectedCards[i];
-        }
-        
-        // Normalize coordinates to [0.0, 1.0] for model training robustness
-        const normalized = card4pts.map(pt => ({
-            x: pt.x / cw,
-            y: pt.y / ch
-        }));
-        coords.push(normalized);
-    }
-    return coords;
+function normalizeCoordinates(polygons, width, height) {
+    if (!width || !height) return [];
+    return polygons.map(pts => pts.map(pt => ({
+        x: pt.x / width,
+        y: pt.y / height
+    })));
 }
 
-export async function sendTelemetryData() {
-    const checkbox = document.getElementById('ceShareDataCheckbox');
-    if (!checkbox || !checkbox.checked) return; // User opted out
+async function flushTelemetryQueue() {
+    if (isFlushingTelemetry) return;
+    isFlushingTelemetry = true;
+    try {
+        const telemetryUrl = getTelemetryUrl();
+        while (telemetryQueue.length > 0) {
+            const payload = telemetryQueue.shift();
+            try {
+                const response = await fetch(telemetryUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+                if (response.ok) {
+                    console.log("Telemetry sent successfully. Thanks for contributing!");
+                } else {
+                    console.warn("Failed to send telemetry:", response.status);
+                }
+            } catch (err) {
+                console.warn("Error sending telemetry (network issue):", err);
+            }
+        }
+    } finally {
+        isFlushingTelemetry = false;
+    }
+}
 
-    const cardCount = state.editMode === 'rect' ? state.rectCards.length : state.detectedCards.length;
-    if (cardCount === 0) return;
+/**
+ * Queues a background telemetry upload for any canvas + card polygon array.
+ * Returns true if enqueued, false if skipped.
+ */
+export function sendTelemetryForCanvas(sourceCanvas, polygons, mode, { userEdited = true } = {}) {
+    if (!isTelemetryEnabled()) return false;
+    if (!sourceCanvas || !polygons || polygons.length === 0) return false;
 
-    if (!state.userEditedCoords) {
+    if (!userEdited) {
         console.log("Telemetry skipped: no manual edits made (model predicted perfectly).");
-        return;
+        return false;
     }
 
     try {
         console.log("Preparing telemetry data...");
-        const imageBase64 = getCompressedImageBase64();
-        const coordinates = getNormalizedCoordinates();
-        
-        if (!imageBase64) return;
+        const imageBase64 = getCompressedImageBase64(sourceCanvas);
+        if (!imageBase64) return false;
 
-        const payload = {
+        const coordinates = normalizeCoordinates(polygons, sourceCanvas.width, sourceCanvas.height);
+        telemetryQueue.push({
             image: imageBase64,
-            coordinates: coordinates,
+            coordinates,
             dimensions: {
-                width: dom.sourceCanvas.width,
-                height: dom.sourceCanvas.height
+                width: sourceCanvas.width,
+                height: sourceCanvas.height
             },
-            mode: state.editMode,
+            mode: mode || 'freeform',
             timestamp: new Date().toISOString()
-        };
-
-        // Fire and forget (don't await or block the user's download)
-        const telemetryUrl = window.location.hostname.endsWith('.github.io')
-            ? 'https://cut-image.netlify.app/.netlify/functions/save-dataset'
-            : '/.netlify/functions/save-dataset';
-
-        fetch(telemetryUrl, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(payload)
-        }).then(response => {
-            if (response.ok) {
-                console.log("Telemetry sent successfully. Thanks for contributing!");
-            } else {
-                console.warn("Failed to send telemetry:", response.status);
-            }
-        }).catch(err => {
-            console.warn("Error sending telemetry (network issue):", err);
         });
 
+        flushTelemetryQueue();
+        return true;
     } catch (e) {
         console.error("Error collecting telemetry data:", e);
+        return false;
+    }
+}
+
+export async function sendTelemetryData() {
+    if (!isTelemetryEnabled()) return;
+
+    const key = getCurrentFileKey();
+    const record = key ? state.coordsDatabase[key] : null;
+    if (record && record.telemetrySent) return;
+
+    const isRect = state.editMode === 'rect';
+    const polygons = isRect
+        ? state.rectCards.map(c => getRectCardCorners(c))
+        : state.detectedCards;
+
+    const queued = sendTelemetryForCanvas(dom.sourceCanvas, polygons, state.editMode, {
+        userEdited: state.userEditedCoords
+    });
+    if (queued && record) {
+        record.telemetrySent = true;
     }
 }

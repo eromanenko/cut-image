@@ -16,6 +16,7 @@ export function saveCurrentToDatabase(isEdit = true, isUserAction = true) {
     const key = getCurrentFileKey();
     if (!key) return;
 
+    const prevRecord = state.coordsDatabase[key];
     const record = {
         editMode: state.editMode,
         dpi: parseInt(dom.dpiInput.value) || 300
@@ -30,13 +31,16 @@ export function saveCurrentToDatabase(isEdit = true, isUserAction = true) {
         record.rectSkew = state.rectSkew;
     }
 
-    state.coordsDatabase[key] = record;
     if (isEdit) {
         state.hasUnsavedChanges = true;
         if (isUserAction) {
             state.userEditedCoords = true;
         }
     }
+
+    record.userEditedCoords = state.userEditedCoords;
+    record.telemetrySent = (isEdit && isUserAction) ? false : Boolean(prevRecord?.telemetrySent);
+    state.coordsDatabase[key] = record;
 }
 
 export function loadCurrentFromDatabase() {
@@ -44,6 +48,7 @@ export function loadCurrentFromDatabase() {
     if (!key) return false;
 
     let record = state.coordsDatabase[key];
+    const matchedExact = Boolean(record);
     
     // Fallback: match by prefix up to the last dot inclusive
     if (!record) {
@@ -78,7 +83,7 @@ export function loadCurrentFromDatabase() {
         state.detectedCards = [];
     }
 
-    state.userEditedCoords = false;
+    state.userEditedCoords = matchedExact ? Boolean(record.userEditedCoords) : false;
 
     // Update UI toggle
     applyModeUI(state.editMode);

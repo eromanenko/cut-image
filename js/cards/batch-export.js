@@ -7,6 +7,7 @@ import { prepareExportSource } from './lighting.js';
 import { isEdgeEnhanceActive, applyEdgeEnhance } from './edge-enhance.js';
 import { showToast } from '../dialogs.js';
 import { buildPairedExportPlan, formatPairedCardName } from './layout-pairing.js';
+import { sendTelemetryForCanvas } from './telemetry.js';
 
 // ---------------------------------------------------------------------------
 // Geometry helpers (standalone, no state dependency)
@@ -321,6 +322,11 @@ export async function runBatchExport(files, settings = {}) {
             const allPolys = isRect
                 ? cardList.map(c => getRectCornersFromRecord(c, record.rectWidth, record.rectHeight, record.rectSkew || 0))
                 : cardList;
+            if (record.userEditedCoords && !record.telemetrySent) {
+                if (sendTelemetryForCanvas(srcCanvas, allPolys, record.editMode || 'freeform', { userEdited: true })) {
+                    record.telemetrySent = true;
+                }
+            }
             const prepared = prepareExportSource(srcCanvas, allPolys, {
                 normalizeLighting,
                 autoWhiteBalance,
