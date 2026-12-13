@@ -131,6 +131,7 @@ const DEFAULT_SETTINGS = {
     lineOpacity: '0.50',
     exportFormat: 'png',
     exportQuality: '90',
+    exportOrientation: 'auto',
     includeIni: false,
     showMinimap: true,
     showZoom: true,
@@ -169,6 +170,9 @@ export function loadSettingsFromStorage() {
             if (data.exportQuality && dom.exportQualitySlider) {
                 dom.exportQualitySlider.value = data.exportQuality;
                 if (dom.exportQualityVal) dom.exportQualityVal.textContent = data.exportQuality + '%';
+            }
+            if (dom.exportOrientationSelect && (data.exportOrientation === 'auto' || data.exportOrientation === 'portrait' || data.exportOrientation === 'landscape')) {
+                dom.exportOrientationSelect.value = data.exportOrientation;
             }
             if (dom.includeIniCheckbox) {
                 dom.includeIniCheckbox.checked = data.includeIni === true;
@@ -209,6 +213,7 @@ export function saveSettingsToStorage() {
         lineOpacity: dom.lineOpacity.value,
         exportFormat: dom.exportFormatJpg && dom.exportFormatJpg.checked ? 'jpg' : 'png',
         exportQuality: dom.exportQualitySlider ? dom.exportQualitySlider.value : '90',
+        exportOrientation: dom.exportOrientationSelect ? dom.exportOrientationSelect.value : 'auto',
         includeIni: isIniEnabled(),
         showMinimap: dom.minimapCheckbox ? dom.minimapCheckbox.checked : true,
         showZoom: dom.zoomCheckbox ? dom.zoomCheckbox.checked : true,
@@ -228,6 +233,7 @@ export function saveSettingsToStorage() {
         settings.lineOpacity === DEFAULT_SETTINGS.lineOpacity &&
         settings.exportFormat === DEFAULT_SETTINGS.exportFormat &&
         settings.exportQuality === DEFAULT_SETTINGS.exportQuality &&
+        settings.exportOrientation === DEFAULT_SETTINGS.exportOrientation &&
         settings.includeIni === DEFAULT_SETTINGS.includeIni &&
         settings.showMinimap === DEFAULT_SETTINGS.showMinimap &&
         settings.showZoom === DEFAULT_SETTINGS.showZoom &&
@@ -266,6 +272,9 @@ export function resetSettingsToDefault() {
     if (dom.exportQualitySlider) {
         dom.exportQualitySlider.value = DEFAULT_SETTINGS.exportQuality;
         if (dom.exportQualityVal) dom.exportQualityVal.textContent = DEFAULT_SETTINGS.exportQuality + '%';
+    }
+    if (dom.exportOrientationSelect) {
+        dom.exportOrientationSelect.value = DEFAULT_SETTINGS.exportOrientation;
     }
     if (dom.includeIniCheckbox) {
         dom.includeIniCheckbox.checked = DEFAULT_SETTINGS.includeIni;
@@ -326,6 +335,10 @@ export function updateSettingsSummary() {
     } else {
         text += ` | ${format}`;
     }
+
+    const orientation = dom.exportOrientationSelect ? dom.exportOrientationSelect.value : 'auto';
+    if (orientation === 'portrait') text += ` | Portrait`;
+    else if (orientation === 'landscape') text += ` | Landscape`;
 
     if (isIniEnabled()) {
         text += ` | +INI`;

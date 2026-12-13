@@ -7,7 +7,7 @@ import { generateCurrentIniFileContent } from './ini-handler.js';
 import { showAlert, showToast } from '../dialogs.js';
 import { sendTelemetryData } from './telemetry.js';
 import { createWarper } from './warp.js';
-import { prepareCardExport } from './export-utils.js';
+import { prepareCardExport, applyCanvasOrientation } from './export-utils.js';
 import { prepareExportSource } from './lighting.js';
 import { isEdgeEnhanceActive, applyEdgeEnhance } from './edge-enhance.js';
 
@@ -19,6 +19,7 @@ function getExportOptions() {
         format,
         quality: dom.exportQualitySlider ? parseInt(dom.exportQualitySlider.value, 10) : 90,
         ext: format === 'jpg' ? 'jpg' : 'png',
+        orientation: dom.exportOrientationSelect ? dom.exportOrientationSelect.value : 'auto',
         normalizeLighting: !!(dom.normalizeLightingCheckbox && dom.normalizeLightingCheckbox.checked),
         autoWhiteBalance: !!(dom.autoWhiteBalanceCheckbox && dom.autoWhiteBalanceCheckbox.checked),
     };
@@ -31,7 +32,7 @@ function getAllCardPolygons(isRect) {
 }
 
 /** Warps (or masks, for N-gons) one card and encodes it as a PNG/JPG blob. */
-async function renderCardBlob(sourceCanvas, warper, i, isRect, format, quality, dpi, applyPostCard = null, edgeEnhance = null) {
+async function renderCardBlob(sourceCanvas, warper, i, isRect, format, quality, dpi, applyPostCard = null, edgeEnhance = null, orientation = 'auto') {
     const rawPts = isRect ? getRectCardCorners(state.rectCards[i]) : state.detectedCards[i];
     let tempCanvas;
 
@@ -40,6 +41,7 @@ async function renderCardBlob(sourceCanvas, warper, i, isRect, format, quality, 
             isRect,
             rectWidth: state.rectWidth,
             rectHeight: state.rectHeight,
+            orientation,
         });
         tempCanvas = warper.warp(pts, outW, outH);
         if (applyPostCard) await applyPostCard(tempCanvas);
@@ -87,6 +89,7 @@ async function renderCardBlob(sourceCanvas, warper, i, isRect, format, quality, 
             minX, minY, outW, outH,
             0, 0, outW, outH
         );
+        tempCanvas = applyCanvasOrientation(tempCanvas, orientation);
     }
 
     if (format === 'jpg') {
@@ -129,7 +132,7 @@ export async function exportSingleCard(cardIndex) {
     const cards = isRect ? state.rectCards : state.detectedCards;
     if (cardIndex < 0 || cardIndex >= cards.length) return;
 
-    const { format, quality, dpi, normalizeLighting, autoWhiteBalance } = getExportOptions();
+    const { format, quality, dpi, orientation, normalizeLighting, autoWhiteBalance } = getExportOptions();
     const edgeEnhance = { ...state.edgeEnhance };
     let warper = null;
     try {
@@ -140,7 +143,7 @@ export async function exportSingleCard(cardIndex) {
         });
         warper = createWarper(prepared.canvas);
         const blob = await renderCardBlob(
-            prepared.canvas, warper, cardIndex, isRect, format, quality, dpi, prepared.applyPostCard, edgeEnhance
+            prepared.canvas, warper, cardIndex, isRect, format, quality, dpi, prepared.applyPostCard, edgeEnhance, orientation
         );
         downloadBlob(blob, getCardFileName(cardIndex));
     } catch (e) {
@@ -169,7 +172,7 @@ export async function exportCards() {
     dom.downloadButton.disabled = true;
     dom.downloadButton.textContent = "Processing Archive...";
     await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)));
-    const { prefix, dpi, format, quality, ext, normalizeLighting, autoWhiteBalance } = getExportOptions();
+    const { prefix, dpi, format, quality, ext, orientation, normalizeLighting, autoWhiteBalance } = getExportOptions();
     const edgeEnhance = { ...state.edgeEnhance };
     const eeActive = isEdgeEnhanceActive(edgeEnhance);
 
@@ -188,7 +191,7 @@ export async function exportCards() {
                 dom.downloadButton.textContent = `Processing ${i + 1}/${cardCount}...`;
             }
             const blob = await renderCardBlob(
-                prepared.canvas, warper, i, isRect, format, quality, dpi, prepared.applyPostCard, edgeEnhance
+                prepared.canvas, warper, i, isRect, format, quality, dpi, prepared.applyPostCard, edgeEnhance, orientation
             );
             const padIndex = String(i + 1).padStart(2, '0');
             zip.file(`${prefix}${padIndex}.${ext}`, blob);

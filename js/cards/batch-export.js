@@ -2,7 +2,7 @@ import { state } from './state.js';
 import { dom } from './dom.js';
 import { injectPngDpi } from '../grid/png-modifier.js';
 import { createWarper } from './warp.js';
-import { prepareCardExport } from './export-utils.js';
+import { prepareCardExport, applyCanvasOrientation } from './export-utils.js';
 import { prepareExportSource } from './lighting.js';
 import { isEdgeEnhanceActive, applyEdgeEnhance } from './edge-enhance.js';
 import { showToast } from '../dialogs.js';
@@ -77,7 +77,7 @@ function loadImageFile(file) {
  * Cut one card (defined by pts array) from srcCanvas using a shared warper.
  * Returns a Blob (PNG or JPG).
  */
-async function cutCardToBlob(srcCanvas, warper, pts, outW, outH, dpi, format = 'png', quality = 90, applyPostCard = null, edgeEnhance = null) {
+async function cutCardToBlob(srcCanvas, warper, pts, outW, outH, dpi, format = 'png', quality = 90, applyPostCard = null, edgeEnhance = null, orientation = 'auto') {
     let tempCanvas;
 
     if (pts.length === 4) {
@@ -115,6 +115,7 @@ async function cutCardToBlob(srcCanvas, warper, pts, outW, outH, dpi, format = '
         tCtx.closePath();
         tCtx.clip();
         tCtx.drawImage(srcCanvas, minX, minY, w, h, 0, 0, w, h);
+        tempCanvas = applyCanvasOrientation(tempCanvas, orientation);
     }
 
     let blob;
@@ -211,6 +212,7 @@ export async function runBatchExport(files, settings = {}) {
     const format = settings.format || 'png';
     const quality = settings.quality != null ? settings.quality : 90;
     const ext = format === 'jpg' ? 'jpg' : 'png';
+    const orientation = settings.orientation ?? (dom.exportOrientationSelect ? dom.exportOrientationSelect.value : 'auto');
     const normalizeLighting = !!settings.normalizeLighting;
     const autoWhiteBalance = !!settings.autoWhiteBalance;
     const edgeEnhance = settings.edgeEnhance || state.edgeEnhance;
@@ -341,10 +343,11 @@ export async function runBatchExport(files, settings = {}) {
                         isRect,
                         rectWidth: record.rectWidth,
                         rectHeight: record.rectHeight,
+                        orientation,
                     });
 
                     const blob = await cutCardToBlob(
-                        exportCanvas, warper, pts, outW, outH, dpi, format, quality, prepared.applyPostCard, edgeEnhance
+                        exportCanvas, warper, pts, outW, outH, dpi, format, quality, prepared.applyPostCard, edgeEnhance, orientation
                     );
                     const entryName = formatPairedCardName({
                         cardNum: startCardNum + i,

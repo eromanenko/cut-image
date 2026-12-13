@@ -1047,6 +1047,22 @@
     width: 4ch;
 }
 
+.ce-export-orientation-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+#ceSettingsModal .ce-export-orientation-row label {
+    text-transform: none;
+    font-size: 13px;
+    font-weight: normal;
+    letter-spacing: 0;
+    color: var(--text);
+    margin: 0;
+}
+
 #ceSettingsModal .ce-include-ini-check {
     display: flex;
     align-items: center;

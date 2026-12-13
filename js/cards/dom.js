@@ -117,6 +117,7 @@ dom.dimensionsCheckbox = document.getElementById("ceDimensionsCheckbox");
     dom.exportQualityRow = document.getElementById("ceExportQualityRow");
     dom.exportQualitySlider = document.getElementById("ceExportQualitySlider");
     dom.exportQualityVal = document.getElementById("ceExportQualityVal");
+    dom.exportOrientationSelect = document.getElementById("ceExportOrientationSelect");
     dom.batchZipSizeInput = document.getElementById("ceBatchZipSizeInput");
     dom.includeIniCheckbox = document.getElementById("ceIncludeIniCheckbox");
     dom.normalizeLightingCheckbox = document.getElementById("ceNormalizeLightingCheckbox");

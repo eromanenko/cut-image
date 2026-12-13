@@ -302,6 +302,7 @@ function loadCurrentCard(resetZoom = true) {
         isRect: isRectMode,
         rectWidth: state.rectWidth,
         rectHeight: state.rectHeight,
+        orientation: dom.exportOrientationSelect ? dom.exportOrientationSelect.value : 'auto',
     });
 
     origCanvas = warper.warp(pts, outW, outH);

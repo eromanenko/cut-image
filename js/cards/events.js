@@ -33,6 +33,7 @@ function buildBatchExportSettings() {
     return {
         format: dom.exportFormatJpg && dom.exportFormatJpg.checked ? 'jpg' : 'png',
         quality: dom.exportQualitySlider ? parseInt(dom.exportQualitySlider.value, 10) : 90,
+        orientation: dom.exportOrientationSelect ? dom.exportOrientationSelect.value : 'auto',
         normalizeLighting: !!(dom.normalizeLightingCheckbox && dom.normalizeLightingCheckbox.checked),
         autoWhiteBalance: !!(dom.autoWhiteBalanceCheckbox && dom.autoWhiteBalanceCheckbox.checked),
         edgeEnhance: { ...state.edgeEnhance },

@@ -227,20 +227,41 @@ export function applyDetectedToRectMode(dom) {
     let autoMeasured = null;
 
     if (needW || needH) {
-        const widths = [];
-        const heights = [];
+        const shorts = [];
+        const longs = [];
+        let landscapeCount = 0;
+        let portraitCount = 0;
         for (const c of state.detectedCards) {
             if (!c || c.length !== 4) continue;
-            widths.push((Math.hypot(c[1].x - c[0].x, c[1].y - c[0].y) + Math.hypot(c[2].x - c[3].x, c[2].y - c[3].y)) / 2);
-            heights.push((Math.hypot(c[2].x - c[1].x, c[2].y - c[1].y) + Math.hypot(c[3].x - c[0].x, c[3].y - c[0].y)) / 2);
+            const w = (Math.hypot(c[1].x - c[0].x, c[1].y - c[0].y) + Math.hypot(c[2].x - c[3].x, c[2].y - c[3].y)) / 2;
+            const h = (Math.hypot(c[2].x - c[1].x, c[2].y - c[1].y) + Math.hypot(c[3].x - c[0].x, c[3].y - c[0].y)) / 2;
+            shorts.push(Math.min(w, h));
+            longs.push(Math.max(w, h));
+            if (w > h) landscapeCount++;
+            else portraitCount++;
         }
-        if (widths.length > 0 && heights.length > 0) {
-            if (needW) {
-                state.rectWidth = Math.max(1, Math.round(median(widths)));
+        if (shorts.length > 0 && longs.length > 0) {
+            const medShort = Math.max(1, Math.round(median(shorts)));
+            const medLong = Math.max(1, Math.round(median(longs)));
+            if (needW && needH) {
+                const exportOrientation = dom?.exportOrientationSelect?.value || 'auto';
+                let useLandscape;
+                if (exportOrientation === 'portrait') useLandscape = false;
+                else if (exportOrientation === 'landscape') useLandscape = true;
+                else useLandscape = landscapeCount > portraitCount;
+                state.rectWidth = useLandscape ? medLong : medShort;
+                state.rectHeight = useLandscape ? medShort : medLong;
                 if (dom?.rectWidthPx) dom.rectWidthPx.value = state.rectWidth;
-            }
-            if (needH) {
-                state.rectHeight = Math.max(1, Math.round(median(heights)));
+                if (dom?.rectHeightPx) dom.rectHeightPx.value = state.rectHeight;
+            } else if (needW) {
+                const existing = state.rectHeight;
+                const heightIsLong = Math.abs(existing - medLong) < Math.abs(existing - medShort);
+                state.rectWidth = heightIsLong ? medShort : medLong;
+                if (dom?.rectWidthPx) dom.rectWidthPx.value = state.rectWidth;
+            } else {
+                const existing = state.rectWidth;
+                const widthIsLong = Math.abs(existing - medLong) < Math.abs(existing - medShort);
+                state.rectHeight = widthIsLong ? medShort : medLong;
                 if (dom?.rectHeightPx) dom.rectHeightPx.value = state.rectHeight;
             }
             const dpi = parseFloat(dom?.dpiInput?.value) || 300;

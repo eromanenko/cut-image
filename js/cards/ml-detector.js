@@ -13,6 +13,15 @@ const SIZE_ASPECT_TOLERANCE = 0.10; // ±10 % on aspect ratio
 
 /** Target sizes converted to px ({long, short}), or [] when sizes/DPI aren't set. */
 function getTargetSizesPx() {
+    if (state.editMode === 'rect') {
+        if (state.rectWidth > 0 && state.rectHeight > 0) {
+            return [{
+                long: Math.max(state.rectWidth, state.rectHeight),
+                short: Math.min(state.rectWidth, state.rectHeight),
+            }];
+        }
+        return [];
+    }
     const dpi = parseFloat(dom.dpiInput?.value) || 0;
     if (dpi <= 0) return [];
     return getTargetSizes().map(s => ({
@@ -183,7 +192,10 @@ export async function detectCardsML() {
         const ignored = detections.length - kept.length;
         if (kept.length === 0) {
             detections.forEach(item => { item.match = null; });
-            import('../dialogs.js').then(dlg => dlg.showToast('No detection matches the target sizes. Check the DPI setting'));
+            const msg = state.editMode === 'rect'
+                ? 'No detection matches the Rectangle Width/Height.'
+                : 'No detection matches the target sizes. Check the DPI setting';
+            import('../dialogs.js').then(dlg => dlg.showToast(msg));
         } else {
             detections = kept;
             if (ignored > 0) {
