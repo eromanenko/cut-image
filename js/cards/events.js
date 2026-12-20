@@ -209,9 +209,32 @@ export function bindEvents() {
 
     if (dom.iniStatsExportQueueBtn) {
         dom.iniStatsExportQueueBtn.addEventListener('click', async () => {
-            if (!state.imageQueue || state.imageQueue.length < 2) return;
-            saveCurrentLayoutBeforeSwitch();
-            await runBatchExport(state.imageQueue, buildBatchExportSettings());
+            if (state.imageQueue && state.imageQueue.length >= 2) {
+                saveCurrentLayoutBeforeSwitch();
+                await runBatchExport(state.imageQueue, buildBatchExportSettings());
+                return;
+            }
+            if (state.isPdf && state.pdfDoc) {
+                saveCurrentLayoutBeforeSwitch();
+                const db = state.coordsDatabase || {};
+                const pdfSources = [];
+                for (let p = 1; p <= state.pdfDoc.numPages; p++) {
+                    const key = `${state.currentFileName}#page_${p}`;
+                    if (getRecordCardCount(db[key]) > 0) {
+                        pdfSources.push({
+                            name: key,
+                            pdfDoc: state.pdfDoc,
+                            pageNumber: p,
+                            isPdfPage: true,
+                        });
+                    }
+                }
+                if (pdfSources.length === 0) {
+                    showToast('No cards saved on PDF pages yet.');
+                    return;
+                }
+                await runBatchExport(pdfSources, buildBatchExportSettings());
+            }
         });
     }
 
@@ -397,6 +420,7 @@ export function bindEvents() {
     // ── PDF Pagination ───────────────────────────────────────────────────────
     dom.prevPageBtn.addEventListener("click", () => {
         if (state.currentPreviewPage > 1) {
+            saveCurrentLayoutBeforeSwitch();
             state.currentPreviewPage--;
             renderPdfPageForPreview(state.currentPreviewPage);
             dom.canvas.focus({ preventScroll: true });
@@ -405,11 +429,36 @@ export function bindEvents() {
 
     dom.nextPageBtn.addEventListener("click", () => {
         if (state.pdfDoc && state.currentPreviewPage < state.pdfDoc.numPages) {
+            saveCurrentLayoutBeforeSwitch();
             state.currentPreviewPage++;
             renderPdfPageForPreview(state.currentPreviewPage);
             dom.canvas.focus({ preventScroll: true });
         }
     });
+
+    if (dom.exportPdfBtn) {
+        dom.exportPdfBtn.addEventListener("click", () => {
+            if (!state.isPdf || !state.pdfDoc) return;
+            saveCurrentLayoutBeforeSwitch();
+
+            const db = state.coordsDatabase || {};
+            let hasSavedLayout = false;
+            for (let p = 1; p <= state.pdfDoc.numPages; p++) {
+                if (getRecordCardCount(db[`${state.currentFileName}#page_${p}`]) > 0) {
+                    hasSavedLayout = true;
+                    break;
+                }
+            }
+
+            if (!hasSavedLayout) {
+                showToast('No cards saved on PDF pages yet.');
+                return;
+            }
+
+            clearSummary();
+            showIniStatsModal(state.coordsDatabase);
+        });
+    }
 
     // ── Multi-Image Queue Navigation ────────────────────────────────────────
     if (dom.prevImageBtn) {

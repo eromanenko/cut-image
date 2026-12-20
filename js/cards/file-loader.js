@@ -75,6 +75,9 @@ export async function renderPdfPageForPreview(pageNumber) {
         dom.pageIndicator.textContent = `Page ${pageNumber} / ${state.pdfDoc.numPages}`;
         dom.prevPageBtn.disabled = pageNumber <= 1;
         dom.nextPageBtn.disabled = pageNumber >= state.pdfDoc.numPages;
+        if (dom.exportPdfBtn) {
+            dom.exportPdfBtn.classList.toggle('is-hidden', state.pdfDoc.numPages < 2);
+        }
 
         const pdfDpi = Math.round(72 * state.PDF_SCALE);
         if (dom.dpiInput) dom.dpiInput.value = pdfDpi;
@@ -82,6 +85,9 @@ export async function renderPdfPageForPreview(pageNumber) {
         state.isImageLoaded = true;
         dom.canvas.parentElement.classList.remove('is-hidden');
         state.detectedCards = []; // clear previous detections on new page
+        state.rectCards = [];
+        state.selectedPoint = null;
+        state.selectedRectCardIndex = -1;
         clearHistory();
 
         loadCurrentFromDatabase();

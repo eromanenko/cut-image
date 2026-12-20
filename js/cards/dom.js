@@ -20,6 +20,7 @@ export function initDom() {
     dom.prevPageBtn = document.getElementById("cePrevPageBtn");
     dom.nextPageBtn = document.getElementById("ceNextPageBtn");
     dom.pageIndicator = document.getElementById("cePageIndicator");
+    dom.exportPdfBtn = document.getElementById("ceExportPdfBtn");
 
     dom.queueControls = document.getElementById("ceQueueControls");
     dom.prevImageBtn = document.getElementById("cePrevImageBtn");

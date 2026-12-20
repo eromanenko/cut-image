@@ -261,10 +261,14 @@ export function matchFileToDbKey(fileName, db) {
     if (Object.prototype.hasOwnProperty.call(db, fileName)) {
         return fileName;
     }
+    if (fileName.includes('#page_')) {
+        return null;
+    }
     const lastDotIndex = fileName.lastIndexOf('.');
     if (lastDotIndex !== -1) {
         const prefix = fileName.substring(0, lastDotIndex + 1);
         for (const key of Object.keys(db)) {
+            if (key.includes('#page_')) continue;
             if (key.startsWith(prefix)) {
                 return key;
             }

@@ -840,9 +840,20 @@ function renderIniStatsGrid(db, preserveStartInput = false) {
     if (dom.unpairBtn) dom.unpairBtn.classList.toggle('is-hidden', !hasAnyBack);
 
     const hasQueue = Boolean(state.imageQueue && state.imageQueue.length >= 2);
+    const hasPdf = Boolean(state.isPdf && state.pdfDoc);
+    let hasPdfSavedPage = false;
+    if (hasPdf && db) {
+        for (let p = 1; p <= state.pdfDoc.numPages; p++) {
+            if (getRecordCardCount(db[`${state.currentFileName}#page_${p}`]) > 0) {
+                hasPdfSavedPage = true;
+                break;
+            }
+        }
+    }
     if (dom.iniStatsExportQueueBtn) {
-        dom.iniStatsExportQueueBtn.classList.toggle('is-hidden', !hasQueue);
-        dom.iniStatsExportQueueBtn.disabled = !hasEntries;
+        dom.iniStatsExportQueueBtn.classList.toggle('is-hidden', !(hasQueue || hasPdf));
+        dom.iniStatsExportQueueBtn.textContent = hasPdf ? 'Export All Pages' : 'Export Queue';
+        dom.iniStatsExportQueueBtn.disabled = hasQueue ? !hasEntries : !hasPdfSavedPage;
     }
 
     if (!hasEntries) {

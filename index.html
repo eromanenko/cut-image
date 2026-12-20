@@ -147,7 +147,7 @@
     <header class="main-header">
         <div class="app-title-group">
             <h1 class="app-title">Image & PDF Slicer</h1>
-            <span class="app-version">v6.10.3</span>
+            <span class="app-version">v6.10.4</span>
         </div>
 
         <div class="tabs">
@@ -774,6 +774,7 @@
                 <button id="cePrevPageBtn" class="pdf-nav-btn" disabled>← Prev Page</button>
                 <span id="cePageIndicator" class="page-indicator">Page 1 / 1</span>
                 <button id="ceNextPageBtn" class="pdf-nav-btn" disabled>Next Page →</button>
+                <button id="ceExportPdfBtn" class="pdf-nav-btn is-hidden" title="Pair and export cards from all PDF pages">Export All Pages</button>
                 <!-- Checkbox disabled for auto extractor for now, auto-extract works per page initially -->
             </div>
 
@@ -1257,7 +1258,7 @@
             <div class="ce-modal-footer">
                 <input type="file" id="ceIniStatsLoadMoreInput" accept=".ini" class="hidden-file-input" multiple>
                 <button id="ceIniStatsLoadMoreBtn" class="btn-secondary">Load More</button>
-                <input type="file" id="ceBatchExportInput" accept="image/*" multiple class="hidden-file-input">
+                <input type="file" id="ceBatchExportInput" accept="image/*,.tif,.tiff,application/pdf,.pdf" multiple class="hidden-file-input">
                 <button id="ceBatchExportBtn" class="btn-secondary">Batch Export&#8230;</button>
                 <button id="ceIniStatsExportQueueBtn" class="btn-primary is-hidden">Export Queue</button>
                 <button id="ceIniStatsOkBtn" class="btn-primary">OK</button>

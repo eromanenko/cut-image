@@ -6,7 +6,7 @@ import { prepareCardExport, applyCanvasOrientation } from './export-utils.js';
 import { prepareExportSource } from './lighting.js';
 import { isEdgeEnhanceActive, applyEdgeEnhance } from './edge-enhance.js';
 import { showToast } from '../dialogs.js';
-import { buildPairedExportPlan, formatPairedCardName } from './layout-pairing.js';
+import { buildPairedExportPlan, formatPairedCardName, getRecordCardCount } from './layout-pairing.js';
 import { sendTelemetryForCanvas } from './telemetry.js';
 
 // ---------------------------------------------------------------------------
@@ -221,6 +221,9 @@ export async function runBatchExport(files, settings = {}) {
     let warnedWb = false;
 
     // Disable the export buttons during processing
+    const prevExportQueueLabel = dom.iniStatsExportQueueBtn
+        ? dom.iniStatsExportQueueBtn.textContent
+        : 'Export Queue';
     if (dom.batchExportBtn) {
         dom.batchExportBtn.disabled = true;
         dom.batchExportBtn.textContent = 'Processing…';
@@ -236,20 +239,11 @@ export async function runBatchExport(files, settings = {}) {
     const maxMb = parseFloat(dom.batchZipSizeInput?.value) || 1000;
     const MAX_ZIP_SIZE = maxMb * 1024 * 1024;
 
-    const plan = buildPairedExportPlan({
-        files,
-        db,
-        pairs: settings.layoutPairs ?? state.layoutPairs,
-        startNumber: settings.startNumber ?? state.batchStartNumber ?? 1,
-        rawPrefix: settings.rawPrefix ?? ((dom.prefixInput && dom.prefixInput.dataset.autoFilled === 'false') ? dom.prefixInput.value : ''),
-        ext,
-    });
-
     let totalCards = 0;
     let processedFiles = 0;
-    const notFound = [...plan.notFound];
-    const tasks = plan.tasks;
+    let notFound = [];
     const loadErrors = [];
+    const openedPdfDocs = [];
     window._loadErrors = loadErrors; // Hack to pass it to showSummary without changing its signature
 
     const downloadZip = async (currentZip, part) => {
@@ -268,6 +262,58 @@ export async function runBatchExport(files, settings = {}) {
 
 
     try {
+        const expandedFiles = [];
+        const extraNotFound = [];
+        for (const item of files) {
+            const isPdf = !item.isPdfPage && (
+                item.type === 'application/pdf' ||
+                (item.name && item.name.toLowerCase().endsWith('.pdf'))
+            );
+            if (!isPdf) {
+                expandedFiles.push(item);
+                continue;
+            }
+            try {
+                const pdfjsLib = window['pdfjs-dist/build/pdf'];
+                if (!pdfjsLib) throw new Error('PDF.js is not loaded.');
+                const data = await item.arrayBuffer();
+                const doc = await pdfjsLib.getDocument({ data }).promise;
+                openedPdfDocs.push(doc);
+
+                let matchedAnyPage = false;
+                for (let p = 1; p <= doc.numPages; p++) {
+                    const pageKey = `${item.name}#page_${p}`;
+                    if (getRecordCardCount(db[pageKey]) > 0) {
+                        expandedFiles.push({
+                            name: pageKey,
+                            pdfDoc: doc,
+                            pageNumber: p,
+                            isPdfPage: true,
+                        });
+                        matchedAnyPage = true;
+                    }
+                }
+                if (!matchedAnyPage) {
+                    extraNotFound.push(item.name);
+                }
+            } catch (e) {
+                console.warn(`Batch export: could not load ${item.name}`, e);
+                loadErrors.push(item.name);
+            }
+        }
+
+        const plan = buildPairedExportPlan({
+            files: expandedFiles,
+            db,
+            pairs: settings.layoutPairs ?? state.layoutPairs,
+            startNumber: settings.startNumber ?? state.batchStartNumber ?? 1,
+            rawPrefix: settings.rawPrefix ?? ((dom.prefixInput && dom.prefixInput.dataset.autoFilled === 'false') ? dom.prefixInput.value : ''),
+            ext,
+        });
+
+        notFound = [...extraNotFound, ...plan.notFound];
+        const tasks = plan.tasks;
+
         for (let ti = 0; ti < tasks.length; ti++) {
             const task = tasks[ti];
             const { file, record, side, startCardNum, padWidth, cleanPrefix } = task;
@@ -290,26 +336,37 @@ export async function runBatchExport(files, settings = {}) {
             const srcCtx = srcCanvas.getContext('2d', { willReadFrequently: true });
             
             try {
-                const isTiff = file.type.includes('tiff') || file.name.toLowerCase().endsWith('.tif') || file.name.toLowerCase().endsWith('.tiff');
-                if (isTiff && typeof UTIF !== 'undefined') {
-                    const fileBuffer = await file.arrayBuffer();
-                    const ifds = UTIF.decode(fileBuffer);
-                    if (ifds.length === 0) throw new Error("Could not decode TIFF file.");
-                    UTIF.decodeImage(fileBuffer, ifds[0]);
-                    const rgba = UTIF.toRGBA8(ifds[0]);
-                    const w = ifds[0].width;
-                    const h = ifds[0].height;
-                    
-                    srcCanvas.width = w;
-                    srcCanvas.height = h;
-                    const imgData = srcCtx.createImageData(w, h);
-                    imgData.data.set(new Uint8Array(rgba));
-                    srcCtx.putImageData(imgData, 0, 0);
+                if (file.isPdfPage && file.pdfDoc) {
+                    const page = await file.pdfDoc.getPage(file.pageNumber);
+                    const pageDpi = record.dpi || 300;
+                    const viewport = page.getViewport({ scale: pageDpi / 72 });
+                    srcCanvas.width = viewport.width;
+                    srcCanvas.height = viewport.height;
+                    srcCtx.clearRect(0, 0, srcCanvas.width, srcCanvas.height);
+                    await page.render({ canvasContext: srcCtx, viewport }).promise;
+                    if (typeof page.cleanup === 'function') page.cleanup();
                 } else {
-                    const img = await loadImageFile(file);
-                    srcCanvas.width = img.naturalWidth;
-                    srcCanvas.height = img.naturalHeight;
-                    srcCtx.drawImage(img, 0, 0);
+                    const isTiff = file.type.includes('tiff') || file.name.toLowerCase().endsWith('.tif') || file.name.toLowerCase().endsWith('.tiff');
+                    if (isTiff && typeof UTIF !== 'undefined') {
+                        const fileBuffer = await file.arrayBuffer();
+                        const ifds = UTIF.decode(fileBuffer);
+                        if (ifds.length === 0) throw new Error("Could not decode TIFF file.");
+                        UTIF.decodeImage(fileBuffer, ifds[0]);
+                        const rgba = UTIF.toRGBA8(ifds[0]);
+                        const w = ifds[0].width;
+                        const h = ifds[0].height;
+                        
+                        srcCanvas.width = w;
+                        srcCanvas.height = h;
+                        const imgData = srcCtx.createImageData(w, h);
+                        imgData.data.set(new Uint8Array(rgba));
+                        srcCtx.putImageData(imgData, 0, 0);
+                    } else {
+                        const img = await loadImageFile(file);
+                        srcCanvas.width = img.naturalWidth;
+                        srcCanvas.height = img.naturalHeight;
+                        srcCtx.drawImage(img, 0, 0);
+                    }
                 }
             } catch (e) {
                 console.warn(`Batch export: could not load ${fileName}`, e);
@@ -416,6 +473,13 @@ export async function runBatchExport(files, settings = {}) {
     } catch (e) {
         console.error('Batch export error:', e);
     } finally {
+        for (const doc of openedPdfDocs) {
+            try {
+                if (doc && typeof doc.destroy === 'function') doc.destroy();
+            } catch (_) {
+                // ignore cleanup errors
+            }
+        }
         hideProgress();
         showSummary(processedFiles, totalCards, notFound);
 
@@ -425,7 +489,7 @@ export async function runBatchExport(files, settings = {}) {
         }
         if (dom.iniStatsExportQueueBtn) {
             dom.iniStatsExportQueueBtn.disabled = false;
-            dom.iniStatsExportQueueBtn.textContent = 'Export Queue';
+            dom.iniStatsExportQueueBtn.textContent = prevExportQueueLabel;
         }
     }
 }

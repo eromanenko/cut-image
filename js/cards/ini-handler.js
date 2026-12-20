@@ -51,11 +51,12 @@ export function loadCurrentFromDatabase() {
     const matchedExact = Boolean(record);
     
     // Fallback: match by prefix up to the last dot inclusive
-    if (!record) {
+    if (!record && !key.includes('#page_')) {
         const lastDotIndex = key.lastIndexOf('.');
         if (lastDotIndex !== -1) {
             const prefix = key.substring(0, lastDotIndex + 1);
             for (const dbKey of Object.keys(state.coordsDatabase)) {
+                if (dbKey.includes('#page_')) continue;
                 if (dbKey.startsWith(prefix)) {
                     record = state.coordsDatabase[dbKey];
                     break;
