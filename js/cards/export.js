@@ -2,7 +2,7 @@ import { dom } from './dom.js';
 import { state } from './state.js';
 import { updateButtonStates, isIniEnabled } from './ui.js';
 import { getRectCardCorners } from './rect-mode.js';
-import { injectPngDpi } from '../grid/png-modifier.js';
+import { injectPngDpi, injectJpegDpi } from '../grid/png-modifier.js';
 import { generateCurrentIniFileContent } from './ini-handler.js';
 import { showAlert, showToast } from '../dialogs.js';
 import { sendTelemetryData } from './telemetry.js';
@@ -100,7 +100,8 @@ async function renderCardBlob(sourceCanvas, warper, i, isRect, format, quality, 
         flatCtx.fillStyle = '#ffffff';
         flatCtx.fillRect(0, 0, flatCanvas.width, flatCanvas.height);
         flatCtx.drawImage(tempCanvas, 0, 0);
-        return new Promise(resolve => flatCanvas.toBlob(resolve, 'image/jpeg', quality / 100));
+        const blob = await new Promise(resolve => flatCanvas.toBlob(resolve, 'image/jpeg', quality / 100));
+        return injectJpegDpi(blob, dpi);
     }
     const blob = await new Promise(resolve => tempCanvas.toBlob(resolve, 'image/png'));
     return injectPngDpi(blob, dpi);

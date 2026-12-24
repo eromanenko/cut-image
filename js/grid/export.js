@@ -1,6 +1,6 @@
 import { dom } from './dom.js';
 import { state } from './state.js';
-import { injectPngDpi } from './png-modifier.js';
+import { injectPngDpi, injectJpegDpi } from './png-modifier.js';
 
 // ── Cut region calculation ─────────────────────────────────────────────────
 
@@ -117,7 +117,8 @@ async function extractRegionBlob(sourceCanvas, region, tempCanvas, tempCtx, dpi,
         flatCtx.fillStyle = '#ffffff';
         flatCtx.fillRect(0, 0, flatCanvas.width, flatCanvas.height);
         flatCtx.drawImage(tempCanvas, 0, 0);
-        return new Promise(resolve => flatCanvas.toBlob(resolve, 'image/jpeg', quality / 100));
+        const blob = await new Promise(resolve => flatCanvas.toBlob(resolve, 'image/jpeg', quality / 100));
+        return injectJpegDpi(blob, dpi);
     } else {
         const blob = await new Promise(resolve => tempCanvas.toBlob(resolve, 'image/png'));
         return injectPngDpi(blob, dpi);

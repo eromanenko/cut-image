@@ -7,7 +7,7 @@ import { handleFileUpload, renderPdfPageForPreview, stepImageQueue, saveCurrentL
 import { updateButtonStates, applyModeUI, showIniStatsModal, pulseViewCoordsButton, updateSettingsSummary, loadSettingsFromStorage, saveSettingsToStorage, resetSettingsToDefault, isIniEnabled, cancelRectMeasure } from './ui.js';
 import { showAlert, showToast } from '../dialogs.js';
 import { initCalculator, openCalculator } from './calculator.js';
-import { saveCurrentToDatabase, serializeDatabaseToIni, parseIniToDatabase } from './ini-handler.js';
+import { saveCurrentToDatabase, serializeDatabaseToIni, parseIniToDatabase, getCurrentFileKey } from './ini-handler.js';
 import { runBatchExport, clearSummary } from './batch-export.js';
 import { matchFileToDbKey, getRecordCardCount } from './layout-pairing.js';
 import { switchMode } from './card-operations.js';
@@ -317,6 +317,11 @@ export function bindEvents() {
             const requestedDpi = parseInt(dom.dpiInput.value) || 300;
             state.PDF_SCALE = requestedDpi / 72;
             renderPdfPageForPreview(state.currentPreviewPage);
+        } else if (state.isImageLoaded) {
+            const key = getCurrentFileKey();
+            if (key && state.coordsDatabase[key]) {
+                state.coordsDatabase[key].dpi = parseInt(dom.dpiInput.value) || 300;
+            }
         }
         updateSettingsSummary();
     });

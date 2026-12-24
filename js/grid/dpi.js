@@ -43,6 +43,12 @@ export function extractImageDpi(bytes, mimeType) {
             return extractJpegDpi(bytes);
         } else if (mimeType === 'image/png') {
             return extractPngDpi(bytes);
+        } else if (bytes && bytes.length >= 4) {
+            if (bytes[0] === 0xFF && bytes[1] === 0xD8) {
+                return extractJpegDpi(bytes);
+            } else if (bytes[0] === 0x89 && bytes[1] === 0x50) {
+                return extractPngDpi(bytes);
+            }
         }
     } catch (e) {
         console.warn('DPI detection failed:', e);

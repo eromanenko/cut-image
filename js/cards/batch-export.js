@@ -1,6 +1,7 @@
 import { state } from './state.js';
 import { dom } from './dom.js';
-import { injectPngDpi } from '../grid/png-modifier.js';
+import { injectPngDpi, injectJpegDpi } from '../grid/png-modifier.js';
+import { extractTiffDpi, extractImageDpi } from '../grid/dpi.js';
 import { createWarper } from './warp.js';
 import { prepareCardExport, applyCanvasOrientation } from './export-utils.js';
 import { prepareExportSource } from './lighting.js';
@@ -130,6 +131,7 @@ async function cutCardToBlob(srcCanvas, warper, pts, outW, outH, dpi, format = '
         flatCtx.fillRect(0, 0, flatCanvas.width, flatCanvas.height);
         flatCtx.drawImage(tempCanvas, 0, 0);
         blob = await new Promise(resolve => flatCanvas.toBlob(resolve, 'image/jpeg', quality / 100));
+        blob = await injectJpegDpi(blob, dpi);
     } else {
         blob = await new Promise(resolve => tempCanvas.toBlob(resolve, 'image/png'));
         blob = await injectPngDpi(blob, dpi);
@@ -335,6 +337,7 @@ export async function runBatchExport(files, settings = {}) {
             const srcCanvas = document.createElement('canvas');
             const srcCtx = srcCanvas.getContext('2d', { willReadFrequently: true });
             
+            let detectedDpi = null;
             try {
                 if (file.isPdfPage && file.pdfDoc) {
                     const page = await file.pdfDoc.getPage(file.pageNumber);
@@ -351,6 +354,7 @@ export async function runBatchExport(files, settings = {}) {
                         const fileBuffer = await file.arrayBuffer();
                         const ifds = UTIF.decode(fileBuffer);
                         if (ifds.length === 0) throw new Error("Could not decode TIFF file.");
+                        detectedDpi = extractTiffDpi(ifds[0]);
                         UTIF.decodeImage(fileBuffer, ifds[0]);
                         const rgba = UTIF.toRGBA8(ifds[0]);
                         const w = ifds[0].width;
@@ -362,6 +366,8 @@ export async function runBatchExport(files, settings = {}) {
                         imgData.data.set(new Uint8Array(rgba));
                         srcCtx.putImageData(imgData, 0, 0);
                     } else {
+                        const headerBuffer = await file.slice(0, 65536).arrayBuffer();
+                        detectedDpi = extractImageDpi(new Uint8Array(headerBuffer), file.type);
                         const img = await loadImageFile(file);
                         srcCanvas.width = img.naturalWidth;
                         srcCanvas.height = img.naturalHeight;
@@ -374,7 +380,7 @@ export async function runBatchExport(files, settings = {}) {
                 continue;
             }
 
-            const dpi = record.dpi || 300;
+            const dpi = detectedDpi || record.dpi || 300;
             const isRect = record.editMode === 'rect';
             const allPolys = isRect
                 ? cardList.map(c => getRectCornersFromRecord(c, record.rectWidth, record.rectHeight, record.rectSkew || 0))

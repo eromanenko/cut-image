@@ -147,7 +147,7 @@
     <header class="main-header">
         <div class="app-title-group">
             <h1 class="app-title">Image & PDF Slicer</h1>
-            <span class="app-version">v6.10.4</span>
+            <span class="app-version">v6.10.5</span>
         </div>
 
         <div class="tabs">
@@ -200,22 +200,33 @@
                     <div class="tooltip-content tooltip-content--shortcuts">
                         <div class="tooltip-shortcuts-title">General</div>
                         <div class="tooltip-shortcuts-list">
-                            <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">O</kbd></span><span>Open image / PDF</span></div>
-                            <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">S</kbd></span><span>Download archive</span></div>
+                            <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">O</kbd></span><span>Open
+                                    image / PDF</span></div>
+                            <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">S</kbd></span><span>Download
+                                    archive</span></div>
                         </div>
                         <div id="gridInstrFree">
                             <div class="tooltip-shortcuts-title">Free Lines Mode</div>
                             <div class="tooltip-shortcuts-list">
-                                <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">A</kbd></span><span>Auto-Detect Cut Marks</span></div>
-                                <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Click</kbd> / <kbd class="guide-kbd">Shift+Click</kbd></span><span>Add H / V line</span></div>
-                                <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Shift+Drag</kbd></span><span>Move hovered line</span></div>
-                                <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Arrows</kbd> (<kbd class="guide-kbd">Shift</kbd>)</span><span>Move line (1 / 10 px)</span></div>
-                                <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Del</kbd> / <kbd class="guide-kbd">Backspace</kbd></span><span>Delete selected line</span></div>
+                                <div class="tooltip-shortcut-row"><span><kbd
+                                            class="guide-kbd">A</kbd></span><span>Auto-Detect Cut Marks</span></div>
+                                <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Click</kbd> / <kbd
+                                            class="guide-kbd">Shift+Click</kbd></span><span>Add H / V line</span></div>
+                                <div class="tooltip-shortcut-row"><span><kbd
+                                            class="guide-kbd">Shift+Drag</kbd></span><span>Move hovered line</span>
+                                </div>
+                                <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Arrows</kbd> (<kbd
+                                            class="guide-kbd">Shift</kbd>)</span><span>Move line (1 / 10 px)</span>
+                                </div>
+                                <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Del</kbd> / <kbd
+                                            class="guide-kbd">Backspace</kbd></span><span>Delete selected line</span>
+                                </div>
                             </div>
                         </div>
                         <div id="gridInstrGrid" class="is-hidden">
                             <div class="tooltip-shortcuts-title">Uniform Grid Mode</div>
-                            <p class="tooltip-shortcuts-note">Grid lines are calculated automatically from Card Size and Grid Count.</p>
+                            <p class="tooltip-shortcuts-note">Grid lines are calculated automatically from Card Size and
+                                Grid Count.</p>
                         </div>
                     </div>
                 </div>
@@ -551,8 +562,8 @@
                         <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
                     </svg>
                 </label>
-                <input type="file" id="ceFileInput" accept="image/*,.tif,.tiff,application/pdf"
-                    multiple class="hidden-file-input">
+                <input type="file" id="ceFileInput" accept="image/*,.tif,.tiff,application/pdf" multiple
+                    class="hidden-file-input">
 
                 <div class="mode-toggle">
                     <button id="ceSaveCoordsButton" class="mode-btn" disabled title="Save Coordinates to INI">
@@ -657,37 +668,70 @@
                     <div class="tooltip-content tooltip-content--shortcuts" id="ceInstructions">
                         <div class="tooltip-shortcuts-title">General</div>
                         <div class="tooltip-shortcuts-list">
-                            <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">O</kbd></span><span>Open image(s) / PDF</span></div>
-                            <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">A</kbd> / <kbd class="guide-kbd">Shift+A</kbd></span><span>Auto-Detect / Set count</span></div>
-                            <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">S</kbd></span><span>Download archive</span></div>
-                            <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">0</kbd>–<kbd class="guide-kbd">9</kbd></span><span>Expected card count (0 = Auto)</span></div>
-                            <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Ctrl+Z</kbd> / <kbd class="guide-kbd">Ctrl+Y</kbd></span><span>Undo / Redo</span></div>
-                            <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">PgUp</kbd> / <kbd class="guide-kbd">PgDn</kbd> (<kbd class="guide-kbd">[</kbd> / <kbd class="guide-kbd">]</kbd>)</span><span>Prev / Next queued image</span></div>
-                            <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Z</kbd> / <kbd class="guide-kbd">+</kbd> / <kbd class="guide-kbd">-</kbd></span><span>Zoom window / level</span></div>
-                            <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">M</kbd> / <kbd class="guide-kbd">D</kbd> / <kbd class="guide-kbd">C</kbd></span><span>Minimap / Dimensions / Color</span></div>
+                            <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">O</kbd></span><span>Open
+                                    image(s) / PDF</span></div>
+                            <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">A</kbd> / <kbd
+                                        class="guide-kbd">Shift+A</kbd></span><span>Auto-Detect / Set count</span></div>
+                            <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">S</kbd></span><span>Download
+                                    archive</span></div>
+                            <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">0</kbd>–<kbd
+                                        class="guide-kbd">9</kbd></span><span>Expected card count (0 = Auto)</span>
+                            </div>
+                            <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Ctrl+Z</kbd> / <kbd
+                                        class="guide-kbd">Ctrl+Y</kbd></span><span>Undo / Redo</span></div>
+                            <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">PgUp</kbd> / <kbd
+                                        class="guide-kbd">PgDn</kbd> (<kbd class="guide-kbd">[</kbd> / <kbd
+                                        class="guide-kbd">]</kbd>)</span><span>Prev / Next queued image</span></div>
+                            <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Z</kbd> / <kbd
+                                        class="guide-kbd">+</kbd> / <kbd class="guide-kbd">-</kbd></span><span>Zoom
+                                    window / level</span></div>
+                            <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">M</kbd> / <kbd
+                                        class="guide-kbd">D</kbd> / <kbd class="guide-kbd">C</kbd></span><span>Minimap /
+                                    Dimensions / Color</span></div>
                         </div>
                         <div id="ceInstrFreeform">
                             <div class="tooltip-shortcuts-title">Free Form Mode</div>
                             <div class="tooltip-shortcuts-list">
-                                <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Tab</kbd> / <kbd class="guide-kbd">Shift+Tab</kbd></span><span>Next / Prev corner</span></div>
-                                <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Enter</kbd> / <kbd class="guide-kbd">Shift+Enter</kbd></span><span>Next / Prev card</span></div>
-                                <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Arrows</kbd></span><span>Move corner (1 px)</span></div>
-                                <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Shift+Arrows</kbd></span><span>Move edge</span></div>
-                                <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Ctrl+Arrows</kbd></span><span>Move card</span></div>
-                                <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Del</kbd> / <kbd class="guide-kbd">Backspace</kbd></span><span>Delete card</span></div>
-                                <div class="tooltip-shortcut-row"><span>Lasso: <kbd class="guide-kbd">Ctrl+Z</kbd> / <kbd class="guide-kbd">Enter</kbd> / <kbd class="guide-kbd">Esc</kbd></span><span>Undo pt / Close / Cancel</span></div>
+                                <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Tab</kbd> / <kbd
+                                            class="guide-kbd">Shift+Tab</kbd></span><span>Next / Prev corner</span>
+                                </div>
+                                <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Enter</kbd> / <kbd
+                                            class="guide-kbd">Shift+Enter</kbd></span><span>Next / Prev card</span>
+                                </div>
+                                <div class="tooltip-shortcut-row"><span><kbd
+                                            class="guide-kbd">Arrows</kbd></span><span>Move corner (1 px)</span></div>
+                                <div class="tooltip-shortcut-row"><span><kbd
+                                            class="guide-kbd">Shift+Arrows</kbd></span><span>Move edge</span></div>
+                                <div class="tooltip-shortcut-row"><span><kbd
+                                            class="guide-kbd">Ctrl+Arrows</kbd></span><span>Move card</span></div>
+                                <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Del</kbd> / <kbd
+                                            class="guide-kbd">Backspace</kbd></span><span>Delete card</span></div>
+                                <div class="tooltip-shortcut-row"><span>Lasso: <kbd class="guide-kbd">Ctrl+Z</kbd> /
+                                        <kbd class="guide-kbd">Enter</kbd> / <kbd
+                                            class="guide-kbd">Esc</kbd></span><span>Undo pt / Close / Cancel</span>
+                                </div>
                             </div>
                         </div>
                         <div id="ceInstrRect" class="is-hidden">
                             <div class="tooltip-shortcuts-title">Rectangle Mode</div>
                             <div class="tooltip-shortcuts-list">
-                                <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Enter</kbd> / <kbd class="guide-kbd">Shift+Enter</kbd></span><span>Next / Prev card</span></div>
-                                <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Arrows</kbd></span><span>Move card (1 px)</span></div>
-                                <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">/</kbd> / <kbd class="guide-kbd">Shift+/</kbd></span><span>Rotate CW / CCW</span></div>
-                                <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Alt+Arrows</kbd></span><span>Width / Height (&plusmn;1 px)</span></div>
-                                <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Alt+Shift+&uarr;/&darr;</kbd></span><span>Skew (&plusmn;1 px)</span></div>
-                                <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Del</kbd> / <kbd class="guide-kbd">Backspace</kbd></span><span>Delete card</span></div>
-                                <div class="tooltip-shortcut-row"><span>Ruler: <kbd class="guide-kbd">Esc</kbd></span><span>Cancel measure</span></div>
+                                <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Enter</kbd> / <kbd
+                                            class="guide-kbd">Shift+Enter</kbd></span><span>Next / Prev card</span>
+                                </div>
+                                <div class="tooltip-shortcut-row"><span><kbd
+                                            class="guide-kbd">Arrows</kbd></span><span>Move card (1 px)</span></div>
+                                <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">/</kbd> / <kbd
+                                            class="guide-kbd">Shift+/</kbd></span><span>Rotate CW / CCW</span></div>
+                                <div class="tooltip-shortcut-row"><span><kbd
+                                            class="guide-kbd">Alt+Arrows</kbd></span><span>Width / Height (&plusmn;1
+                                        px)</span></div>
+                                <div class="tooltip-shortcut-row"><span><kbd
+                                            class="guide-kbd">Alt+Shift+&uarr;/&darr;</kbd></span><span>Skew (&plusmn;1
+                                        px)</span></div>
+                                <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Del</kbd> / <kbd
+                                            class="guide-kbd">Backspace</kbd></span><span>Delete card</span></div>
+                                <div class="tooltip-shortcut-row"><span>Ruler: <kbd
+                                            class="guide-kbd">Esc</kbd></span><span>Cancel measure</span></div>
                             </div>
                         </div>
                     </div>
@@ -774,16 +818,20 @@
                 <button id="cePrevPageBtn" class="pdf-nav-btn" disabled>← Prev Page</button>
                 <span id="cePageIndicator" class="page-indicator">Page 1 / 1</span>
                 <button id="ceNextPageBtn" class="pdf-nav-btn" disabled>Next Page →</button>
-                <button id="ceExportPdfBtn" class="pdf-nav-btn is-hidden" title="Pair and export cards from all PDF pages">Export All Pages</button>
+                <button id="ceExportPdfBtn" class="pdf-nav-btn is-hidden"
+                    title="Pair and export cards from all PDF pages">Export All Pages</button>
                 <!-- Checkbox disabled for auto extractor for now, auto-extract works per page initially -->
             </div>
 
             <!-- Multi-image queue navigation (shown when 2+ images are loaded) -->
             <div class="controls pdf-controls is-hidden" id="ceQueueControls">
-                <button id="cePrevImageBtn" class="pdf-nav-btn" disabled title="Previous image (PageUp / [)">&larr; Prev</button>
+                <button id="cePrevImageBtn" class="pdf-nav-btn" disabled title="Previous image (PageUp / [)">&larr;
+                    Prev</button>
                 <span id="ceQueueIndicator" class="queue-indicator">Image 1 / 1</span>
-                <button id="ceNextImageBtn" class="pdf-nav-btn" disabled title="Next image (PageDown / ])">Next &rarr;</button>
-                <button id="ceExportQueueBtn" class="pdf-nav-btn" title="Batch export all queued images with saved layouts">Export Queue</button>
+                <button id="ceNextImageBtn" class="pdf-nav-btn" disabled title="Next image (PageDown / ])">Next
+                    &rarr;</button>
+                <button id="ceExportQueueBtn" class="pdf-nav-btn"
+                    title="Batch export all queued images with saved layouts">Export Queue</button>
             </div>
         </div>
 
@@ -807,7 +855,8 @@
                                 </path>
                             </svg>
                         </span>
-                        or press <kbd class="guide-kbd">O</kbd> to load one or multiple images (JPG, PNG, TIFF) or a PDF.
+                        or press <kbd class="guide-kbd">O</kbd> to load one or multiple images (JPG, PNG, TIFF) or a
+                        PDF.
                         When 2+ images are loaded, step between them with <strong>Prev / Next</strong> (<kbd
                             class="guide-kbd">PageUp</kbd> / <kbd class="guide-kbd">PageDown</kbd> or <kbd
                             class="guide-kbd">[</kbd> / <kbd class="guide-kbd">]</kbd>) and click <strong>Export
@@ -882,7 +931,8 @@
                         <ol class="guide-list">
                             <li>Enter the card <strong>Width</strong> and <strong>Height</strong> in pixels, measure
                                 them on the scan with the <strong>ruler buttons</strong>, or leave them empty and press
-                                <kbd class="guide-kbd">A</kbd> (Auto-Detect) to auto-measure.</li>
+                                <kbd class="guide-kbd">A</kbd> (Auto-Detect) to auto-measure.
+                            </li>
                             <li>Press <kbd class="guide-kbd">A</kbd> (or click <strong>Auto-Detect</strong>) to find
                                 cards, or click empty canvas to add one.</li>
                             <li>Move the selected card by dragging with the mouse or pressing arrow keys (<kbd
@@ -913,7 +963,8 @@
                     <li>
                         <strong>Multi-file &amp; Front/Back pairing:</strong> Load 2+ images, set layouts with
                         <strong>Prev / Next</strong>, and click <strong>Export Queue</strong> (or <strong>Loaded
-                            Layouts &rarr; Batch Export&hellip;</strong>). Drag layouts between <strong>Front (a)</strong>
+                            Layouts &rarr; Batch Export&hellip;</strong>). Drag layouts between <strong>Front
+                            (a)</strong>
                         and <strong>Back (b)</strong> (or click <strong>Auto-pair</strong>) and set
                         <strong>Start</strong>: cards export left-to-right as <code>01a</code>/<code>01b</code> (plus
                         optional <strong>Prefix</strong> at the end) into one ZIP.
@@ -1043,8 +1094,10 @@
                     <div class="tooltip-content tooltip-content--shortcuts">
                         <div class="tooltip-shortcuts-title">Tune Modal Shortcuts</div>
                         <div class="tooltip-shortcuts-list">
-                            <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Enter</kbd></span><span>Apply settings</span></div>
-                            <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Esc</kbd></span><span>Cancel / Close</span></div>
+                            <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Enter</kbd></span><span>Apply
+                                    settings</span></div>
+                            <div class="tooltip-shortcut-row"><span><kbd class="guide-kbd">Esc</kbd></span><span>Cancel
+                                    / Close</span></div>
                         </div>
                     </div>
                 </div>
@@ -1258,7 +1311,8 @@
             <div class="ce-modal-footer">
                 <input type="file" id="ceIniStatsLoadMoreInput" accept=".ini" class="hidden-file-input" multiple>
                 <button id="ceIniStatsLoadMoreBtn" class="btn-secondary">Load More</button>
-                <input type="file" id="ceBatchExportInput" accept="image/*,.tif,.tiff,application/pdf,.pdf" multiple class="hidden-file-input">
+                <input type="file" id="ceBatchExportInput" accept="image/*,.tif,.tiff,application/pdf,.pdf" multiple
+                    class="hidden-file-input">
                 <button id="ceBatchExportBtn" class="btn-secondary">Batch Export&#8230;</button>
                 <button id="ceIniStatsExportQueueBtn" class="btn-primary is-hidden">Export Queue</button>
                 <button id="ceIniStatsOkBtn" class="btn-primary">OK</button>
