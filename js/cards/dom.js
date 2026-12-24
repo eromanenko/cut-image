@@ -33,9 +33,10 @@ export function initDom() {
     dom.lineOpacityVal = document.getElementById("ceLineOpacityVal");
 
     dom.zoomCheckbox = document.getElementById("ceZoomCheckbox");
+    dom.zoomAutoContrastCheckbox = document.getElementById("ceZoomAutoContrastCheckbox");
     dom.zoomContainer = document.getElementById("ceZoomContainer");
     dom.zoomCanvas = document.getElementById("ceZoomCanvas");
-    dom.zoomCtx = dom.zoomCanvas.getContext("2d");
+    dom.zoomCtx = dom.zoomCanvas.getContext("2d", { willReadFrequently: true });
     dom.zoomTitle = document.getElementById("ceZoomTitle");
     dom.zoomResizer = document.getElementById("ceZoomResizer");
 

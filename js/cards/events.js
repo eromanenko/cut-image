@@ -403,6 +403,15 @@ export function bindEvents() {
         updateZoomWindow();
     });
 
+    if (dom.zoomAutoContrastCheckbox) {
+        dom.zoomAutoContrastCheckbox.addEventListener("change", () => {
+            state.zoomAutoContrastLines = dom.zoomAutoContrastCheckbox.checked;
+            saveSettingsToStorage();
+            updateSettingsSummary();
+            updateZoomWindow();
+        });
+    }
+
     dom.minimapCheckbox.addEventListener("change", () => {
         saveSettingsToStorage();
         updateZoomWindow(); // This will trigger updateMinimapWindow if we call it from there, or we can just call redraw

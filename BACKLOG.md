@@ -10,20 +10,21 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 | 4 | ✅ Normalize corner order (fix mirrored exports) | S | `utils.js`, `export-utils.js`, `mouse-handlers.js`, `keyboard-handlers.js`, exports |
 | 5 | ✅ Crisp thin overlay lines in the zoom window | S | `renderer.js` |
 | 6 | ✅ Add instructions below the canvas (Card Extractor & Grid Slicing) | S | `index.html`, `css/`, `js/cards/ui.js`, `js/grid/ui.js` |
-| 7 | ✅ Card right-click context menu (save / set target size / delete) | S–M | `mouse-handlers.js`, `export.js`, `ui.js`, `css/`, `index.html` |
-| 8 | Faster manual quad drawing + snap to edges | S–M | `mouse-handlers.js`, `keyboard-handlers.js`, `renderer.js` |
-| 9 | ✅ Edge Enhance modal (fill edges & rounded corners: Content-Aware / color / eyedropper) | M–L | new `inpaint/`, `edge-enhance.js`, `edge-enhance-modal.js`, exports, settings, `index.html`, `css/` |
-| 10 | Optional fixed physical output size (mm @ DPI) | M | `export-utils.js`, exports, settings, `renderer.js` |
-| 11 | ✅ Optional lighting normalization & white balance for photos | M | new `lighting.js`, exports, settings |
-| 12 | ✅ Multi-image queue (load multiple images & step Prev/Next) | M | `file-loader.js`, `events.js`, `state.js`, `index.html` |
-| 13 | ✅ Use target card sizes in AI detection | M–L | `ml-detector.js`, `edge-refine.js`, `hough-detector.js` |
-| 14 | ✅ Undo / Redo for user edits | L | `history.js`, state, all edit handlers, toolbar |
-| 15 | ✅ Clean up inline styles in HTML & JS | L (big but simple) | `index.html`, `css/`, most of `js/` |
-| 16 | UI localization (EN default, UK, RU) | L (big but simple) | new `js/i18n.js`, `index.html`, most of `js/` |
-| 17 | Better edge detection on varied backgrounds | XL (research) | `edge-refine.js`, `cv-detector.js` |
+| 7 | ✅ Auto-contrast overlay lines in the zoom window | S | `renderer.js`, `ui.js`, `state.js`, `dom.js`, `index.html` |
+| 8 | ✅ Card right-click context menu (save / set target size / delete) | S–M | `mouse-handlers.js`, `export.js`, `ui.js`, `css/`, `index.html` |
+| 9 | Faster manual quad drawing + snap to edges | S–M | `mouse-handlers.js`, `keyboard-handlers.js`, `renderer.js` |
+| 10 | ✅ Edge Enhance modal (fill edges & rounded corners: Content-Aware / color / eyedropper) | M–L | new `inpaint/`, `edge-enhance.js`, `edge-enhance-modal.js`, exports, settings, `index.html`, `css/` |
+| 11 | Optional fixed physical output size (mm @ DPI) | M | `export-utils.js`, exports, settings, `renderer.js` |
+| 12 | ✅ Optional lighting normalization & white balance for photos | M | new `lighting.js`, exports, settings |
+| 13 | ✅ Multi-image queue (load multiple images & step Prev/Next) | M | `file-loader.js`, `events.js`, `state.js`, `index.html` |
+| 14 | ✅ Use target card sizes in AI detection | M–L | `ml-detector.js`, `edge-refine.js`, `hough-detector.js` |
+| 15 | ✅ Undo / Redo for user edits | L | `history.js`, state, all edit handlers, toolbar |
+| 16 | ✅ Clean up inline styles in HTML & JS | L (big but simple) | `index.html`, `css/`, most of `js/` |
+| 17 | UI localization (EN default, UK, RU) | L (big but simple) | new `js/i18n.js`, `index.html`, most of `js/` |
+| 18 | Better edge detection on varied backgrounds | XL (research) | `edge-refine.js`, `cv-detector.js` |
 
 ### Shared notes for items that touch export or settings
-- **Export size and warp preparation** is shared via `prepareCardExport(pts, opts) → { pts, outW, outH }` in `js/cards/export-utils.js`, used by both `js/cards/export.js` and `js/cards/batch-export.js` (extracted in item 4). Items 9, 10 and 11 should extend export preparation/post-processing in one place.
+- **Export size and warp preparation** is shared via `prepareCardExport(pts, opts) → { pts, outW, outH }` in `js/cards/export-utils.js`, used by both `js/cards/export.js` and `js/cards/batch-export.js` (extracted in item 4). Items 10, 11 and 12 should extend export preparation/post-processing in one place.
 - **New persisted settings** must be added to `DEFAULT_SETTINGS`, `saveSettingsToStorage` (including the `isDefault` comparison, `js/cards/ui.js`), `resetSettingsToDefault`, and the settings summary row (`updateSettingsSummary`).
 - **New shortcuts or behaviour** must be added to the instructions text in `index.html` (`#ceInstrFreeform` / `#ceInstrRect`, and the below-canvas instructions once item 6 is implemented).
 
@@ -138,7 +139,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 ### Tasks
 1. Add a clean, styled instructions / quick-reference section below `#ceCanvasContainer` in `#tab-cards` and below `#gridCanvasContainer` in `#tab-grid`, using CSS classes (no inline styles) matching the existing surface/border/typography design tokens.
 2. In Card Extraction, sync the mode-specific guide (Freeform vs Rectangular) in `applyModeUI()` (`js/cards/ui.js`) so the user sees the relevant controls and shortcuts for the active mode.
-3. Keep the content concise and well-structured (quick start steps + key shortcuts), and avoid duplicating stale prose between the `i` tooltip and the below-canvas panel (either make the `i` tooltip compact/summary or keep one clear structure ready for item 16 localization).
+3. Keep the content concise and well-structured (quick start steps + key shortcuts), and avoid duplicating stale prose between the `i` tooltip and the below-canvas panel (either make the `i` tooltip compact/summary or keep one clear structure ready for item 17 localization).
 
 ### UX
 - Visible immediately on landing (helpful empty-state onboarding) and remains reachable right below the canvas once an image is loaded.
@@ -149,16 +150,44 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 
 ---
 
-## 7. Card right-click context menu (save single card / set target size / delete)
+## 7. Auto-contrast overlay lines in the zoom window
+
+**Difficulty:** S (builds on item 5; localized to zoom rendering + one persisted setting)
+**Status:** implemented 2026-12-24 (`zoomAutoContrastLines` persisted setting & `#ceZoomAutoContrastCheckbox` in Settings, `computeContrastColor` with mid-gray WCAG ≥ 4.5 safeguard, Liang–Barsky clipping + 3×3 neighborhood sampling in `renderer.js` across Freeform, Rect, and Measure zoom windows; syntax-checked and Node unit-tested, browser check pending).
+
+### Context
+- In the zoom window (`updateZoomWindowFreeform`, `updateZoomWindowRect`, and `updateZoomWindowMeasure` in `js/cards/renderer.js`), card edge lines are drawn using a single fixed `lineColor` (and fixed colors for crosshairs / Rect reference frame).
+- Because a single card edge often runs over varying scan backgrounds (white paper, black card borders, colored artwork, mid-gray areas), any fixed line color can blend into parts of the scan right where precise corner alignment matters most.
+- No fixed preset color should be forced: when enabled, the line color should be calculated dynamically so it contrasts with the actual scan pixels underneath the line.
+
+### Tasks
+1. Add a persisted setting **`zoomAutoContrastLines`** (default `false` or opt-in checkbox in Settings next to *Line Color* / *Zoom Window*), wired into `DEFAULT_SETTINGS`, `saveSettingsToStorage`, `resetSettingsToDefault`, `updateSettingsSummary`, and `state`.
+2. In `js/cards/renderer.js`, after `drawSourceCrop(...)` renders the scan pixels onto `dom.zoomCanvas`, read the small zoom canvas `ImageData` once (`zCtx.getImageData(0, 0, ZW, ZH)`) and draw overlay lines using a contrast-calculating helper:
+   - Compute a high-contrast color from the local background pixel/neighborhood directly underneath each segment (or per pixel along the line) — e.g. complementary/inverted RGB with a mid-gray safeguard (when local luminance/channels are near mid-gray where plain inversion yields low contrast, push to a high-contrast extreme like pure white/black or high-contrast accent so contrast stays high everywhere).
+   - Compare/evaluate per-pixel/short-segment sampling vs. Canvas `globalCompositeOperation = 'difference'` (note: plain `difference` fades on mid-gray `#808080`, so pixel/segment sampling with luminance contrast handling is preferred).
+3. Apply the auto-contrast option consistently across Freeform zoom (`updateZoomWindowFreeform`), Rect zoom (`updateZoomWindowRect`, including the card edges and reference frame), and Rect Measure zoom (`updateZoomWindowMeasure`), respecting `lineOpacity`.
+
+### UX
+- Checkbox **"Auto-contrast zoom lines"** in Settings (kept in sync with `localStorage` and shown in the settings summary row when enabled).
+- When off, zoom window lines keep using the user's chosen `lineColor` exactly as today.
+- When on, every section of a line remains clearly legible whether it passes over white scanner bed, black borders, mid-gray shadows, or saturated card art.
+
+### Verification
+- Test on scans with white borders, black borders, mid-gray artwork, and vivid colored backgrounds in both Freeform and Rect zoom windows ⇒ lines stay clearly visible along their entire length.
+- Verify zoom window stays responsive while dragging corners or panning/resizing the zoom window (no perceptible lag).
+
+---
+
+## 8. Card right-click context menu (save single card / set target size / delete)
 
 **Difficulty:** S–M
-**Status:** implemented 2026-12-05 (`js/cards/context-menu.js`; syntax-checked, browser check pending). Right-click while drawing a polygon is swallowed until item 8 adds undo-last-point.
+**Status:** implemented 2026-12-05 (`js/cards/context-menu.js`; syntax-checked, browser check pending). Right-click while drawing a polygon is swallowed until item 9 adds undo-last-point.
 
 ### Context
 - Exporting always packed every card into a `.zip`, grabbing target size required opening Settings, and deleting required selecting first.
 
 ### Tasks
-1. Hit-test & select card on canvas `contextmenu`; ignore while drawing a polygon (deferred to item 8).
+1. Hit-test & select card on canvas `contextmenu`; ignore while drawing a polygon (deferred to item 9).
 2. Lightweight floating menu styled with CSS classes, clamped to viewport, dismissed on outside click / `Esc` / resize / scroll.
 3. Direct single-card download (`exportSingleCard`, no ZIP).
 4. "Set as main target size" using shared `measureQuadMm` helper.
@@ -166,14 +195,14 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 
 ---
 
-## 8. Faster manual quad drawing (4-click auto-close, undo last point, snap to edges)
+## 9. Faster manual quad drawing (4-click auto-close, undo last point, snap to edges)
 
 **Difficulty:** S–M (depends on item 4, which is now done)
 **Status:** implemented 2026-12-10 (removed all inline `style="..."` attributes in `index.html`, replaced static inline styles & `.style.display` toggles across `js/` with `.is-hidden` and CSS classes in `css/utilities.css`, `css/controls.css`, and `css/modals.css`; syntax-checked and audited, browser check pending).
 **Reference code:** `C:\Projects\CardCrop\card_crop_layout_py\card_crop.py` (L1164–1171 auto-complete on 4th click; L1106–1111 RMB undo last point; L953–957 rubber-band preview incl. closing edge to first point after 3 clicks)
 
 ### Context
-- In "Draw shape" mode a polygon is finished only by clicking near the first point (<20 px) or pressing Enter. A misplaced point can be undone with `Ctrl+Z` (added in item 14), but not with right-click or `Backspace`.
+- In "Draw shape" mode a polygon is finished only by clicking near the first point (<20 px) or pressing Enter. A misplaced point can be undone with `Ctrl+Z` (added in item 15), but not with right-click or `Backspace`.
 - The preview (`renderer.js`) draws only the edge from the last point to the mouse, not the closing edge.
 - For cards (the main use case) 4 points are always enough. CardCrop's flow: click 4 corners ⇒ card done, right-click ⇒ remove last point.
 
@@ -194,7 +223,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 
 ---
 
-## 9. Edge Enhance — fill edges & rounded corners (with interactive preview modal)
+## 10. Edge Enhance — fill edges & rounded corners (with interactive preview modal)
 
 **Difficulty:** M–L (merges previous items 9, 10, and 11: Content-Aware Fill Web Worker port + color/accent fill + interactive preview modal + export pipeline integration)
 **Status:** implemented 2026-12-09 (ported `morphology.js`, `poisson.js`, `contentAwareFill.js` + `inpaint-worker.js` into `js/cards/inpaint/`; `edge-enhance.js` + `edge-enhance-modal.js` with card switcher, `Fit | 100% | 200%` + wheel/pan zoom, Original/Result toggle, live boundary overlay, Eyedropper, per-card Accent color, debounced CAF preview, and single/ZIP/batch export integration; syntax-checked and Node unit-tested, browser check pending).
@@ -240,7 +269,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 
 ---
 
-## 10. Optional fixed physical output size (`W × H mm @ DPI`) in Freeform export
+## 11. Optional fixed physical output size (`W × H mm @ DPI`) in Freeform export
 
 **Difficulty:** M
 **Status:** planned (not started)
@@ -266,7 +295,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 
 ---
 
-## 11. Optional lighting normalization & white balance for photos (LAB + CLAHE + white-paper WB)
+## 12. Optional lighting normalization & white balance for photos (LAB + CLAHE + white-paper WB)
 
 **Difficulty:** M (OpenCV.js port + memory handling + tuning)
 **Status:** implemented 2026-12-08 (`js/cards/lighting.js` with pure-JS white-paper Von Kries WB + OpenCV.js LAB full-image flattening & per-card CLAHE, two off-by-default Settings checkboxes, persisted & shown in summary row, wired into single/ZIP/batch exports; syntax-checked and Node unit-tested, browser check on real photos pending; optional before/after preview & CV pre-processing still pending).
@@ -307,7 +336,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 
 ---
 
-## 12. Multi-image queue (load multiple images & step Prev/Next)
+## 13. Multi-image queue (load multiple images & step Prev/Next)
 
 **Difficulty:** M
 **Status:** implemented 2026-12-11 (`multiple` file input, natural sorting, `← Prev` / `Next →` / `Export Queue` nav bar `#ceQueueControls`, `PageUp`/`PageDown` & `[`/`]` shortcuts, auto-save/restore per filename via `coordsDatabase`, Undo history reset on switch, plus 2-column Front (`a`) / Back (`b`) pairing in `#ceIniStatsModal` with drag-and-drop handles, `Auto-pair`/`Unpair`, `Start` card number, adaptive zero-padding, `Prefix` suffix, left-to-right Back ordering, count-mismatch red highlight, confirmation-first `Export Queue` flow, and updated instructions; syntax-checked and Node unit-tested, browser check pending).
@@ -321,7 +350,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 1. Add `multiple` attribute to `#ceFileInput` (and support multi-file drop if drag-and-drop is used).
 2. Store `state.imageQueue = []` and `state.currentQueueIndex = -1`. When 2+ non-PDF images are selected, sort them naturally by filename and load index `0`.
 3. Add a compact navigation bar (reusing the `#cePdfControls` layout/style): `← Prev`, `Image 2 / 12 (scan_02.jpg)`, `Next →`, hidden when only 1 file is loaded.
-4. Before switching to the prev/next image, call `saveCurrentToDatabase(false)` (if modified) and clear per-image Undo history (item 14), then load the next file and restore any existing `coordsDatabase` entry automatically.
+4. Before switching to the prev/next image, call `saveCurrentToDatabase(false)` (if modified) and clear per-image Undo history (item 15), then load the next file and restore any existing `coordsDatabase` entry automatically.
 5. Optional shortcut: `PageUp` / `PageDown` (or `[` / `]`) to step between queued images.
 
 ### UX
@@ -333,7 +362,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 
 ---
 
-## 13. Use target card sizes in AI (YOLOv8) detection
+## 14. Use target card sizes in AI (YOLOv8) detection
 
 **Difficulty:** M–L (filter is easy; refinement fallback needs geometry work and tests)
 **Status:** implemented 2026-12-05 (tasks 1–5 + toasts; synthetic Node test passes). Browser check on real scans still pending. Optional "faint dashed ignored detections" not done.
@@ -351,7 +380,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 
 ---
 
-## 14. Undo / Redo for user edits
+## 15. Undo / Redo for user edits
 
 **Difficulty:** L (touches every edit path; the "merge moves" rule needs care)
 **Status:** implemented 2026-12-07 (`js/cards/history.js`, toolbar Undo/Redo buttons, `Ctrl+Z` / `Ctrl+Y` / `Ctrl+Shift+Z`, polygon draft undo, per-mode stacks, move merging, telemetry flag restore; syntax-checked and Node unit-tested, browser check pending). Requirements agreed on 2026-12-04.
@@ -365,7 +394,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 
 ---
 
-## 15. Clean up inline styles in HTML & JS
+## 16. Clean up inline styles in HTML & JS
 
 **Difficulty:** L by volume (≈215 places), low complexity, no user-visible change
 **Status:** implemented 2026-12-10 (removed all inline `style="..."` attributes in `index.html`, replaced static inline styles & `.style.display` toggles across `js/` with `.is-hidden` and CSS classes in `css/utilities.css`, `css/controls.css`, and `css/modals.css`; syntax-checked and audited, browser check pending).
@@ -385,7 +414,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 
 ---
 
-## 16. UI localization (EN default, UK, RU)
+## 17. UI localization (EN default, UK, RU)
 
 **Difficulty:** L by volume (many strings across HTML and JS), low complexity
 **Status:** planned (not started)
@@ -409,7 +438,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 
 ---
 
-## 17. Better edge detection across varied backgrounds (white, black, colored)
+## 18. Better edge detection across varied backgrounds (white, black, colored)
 
 **Difficulty:** XL (research: needs real failure cases and step-by-step trials)
 **Status:** planned (not started)

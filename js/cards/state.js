@@ -24,6 +24,7 @@ export const state = {
     zoomLevel: 2,
     rectZoomLevel: 2,       // separate zoom for rect-mode 4-quadrant view
     showDimensions: true,   // side lengths / angles / size labels (toggle with D)
+    zoomAutoContrastLines: false, // calculate zoom overlay line colors to contrast with scan pixels underneath
 
     // -----------------------------------------------------------------------
     // Polygon Drawing Mode (Freeform)

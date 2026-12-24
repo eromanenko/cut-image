@@ -135,6 +135,7 @@ const DEFAULT_SETTINGS = {
     includeIni: false,
     showMinimap: true,
     showZoom: true,
+    zoomAutoContrastLines: false,
     showDimensions: true,
     normalizeLighting: false,
     autoWhiteBalance: false
@@ -193,6 +194,10 @@ export function loadSettingsFromStorage() {
             if (data.showZoom !== undefined && dom.zoomCheckbox) {
                 dom.zoomCheckbox.checked = data.showZoom;
             }
+            if (data.zoomAutoContrastLines !== undefined) {
+                state.zoomAutoContrastLines = data.zoomAutoContrastLines === true;
+                if (dom.zoomAutoContrastCheckbox) dom.zoomAutoContrastCheckbox.checked = state.zoomAutoContrastLines;
+            }
             if (dom.settingsResetBtn) dom.settingsResetBtn.classList.remove('is-hidden');
         } catch (e) {
             console.error("Error parsing settings", e);
@@ -217,6 +222,7 @@ export function saveSettingsToStorage() {
         includeIni: isIniEnabled(),
         showMinimap: dom.minimapCheckbox ? dom.minimapCheckbox.checked : true,
         showZoom: dom.zoomCheckbox ? dom.zoomCheckbox.checked : true,
+        zoomAutoContrastLines: !!(dom.zoomAutoContrastCheckbox && dom.zoomAutoContrastCheckbox.checked),
         showDimensions: state.showDimensions,
         normalizeLighting: !!(dom.normalizeLightingCheckbox && dom.normalizeLightingCheckbox.checked),
         autoWhiteBalance: !!(dom.autoWhiteBalanceCheckbox && dom.autoWhiteBalanceCheckbox.checked)
@@ -225,6 +231,7 @@ export function saveSettingsToStorage() {
     if (dom.detectionEngineSelect) {
         state.detectionEngine = settings.detectionEngine;
     }
+    state.zoomAutoContrastLines = settings.zoomAutoContrastLines;
 
     const isDefault = settings.shareData === DEFAULT_SETTINGS.shareData &&
         settings.detectionEngine === DEFAULT_SETTINGS.detectionEngine &&
@@ -237,6 +244,7 @@ export function saveSettingsToStorage() {
         settings.includeIni === DEFAULT_SETTINGS.includeIni &&
         settings.showMinimap === DEFAULT_SETTINGS.showMinimap &&
         settings.showZoom === DEFAULT_SETTINGS.showZoom &&
+        settings.zoomAutoContrastLines === DEFAULT_SETTINGS.zoomAutoContrastLines &&
         settings.showDimensions === DEFAULT_SETTINGS.showDimensions &&
         settings.normalizeLighting === DEFAULT_SETTINGS.normalizeLighting &&
         settings.autoWhiteBalance === DEFAULT_SETTINGS.autoWhiteBalance;
@@ -292,6 +300,10 @@ export function resetSettingsToDefault() {
     if (dom.dimensionsCheckbox) dom.dimensionsCheckbox.checked = DEFAULT_SETTINGS.showDimensions;
     if (dom.zoomCheckbox) {
         dom.zoomCheckbox.checked = DEFAULT_SETTINGS.showZoom;
+    }
+    state.zoomAutoContrastLines = DEFAULT_SETTINGS.zoomAutoContrastLines;
+    if (dom.zoomAutoContrastCheckbox) {
+        dom.zoomAutoContrastCheckbox.checked = DEFAULT_SETTINGS.zoomAutoContrastLines;
     }
     if (dom.settingsResetBtn) dom.settingsResetBtn.classList.add('is-hidden');
 }
@@ -349,6 +361,9 @@ export function updateSettingsSummary() {
     }
     if (dom.autoWhiteBalanceCheckbox && dom.autoWhiteBalanceCheckbox.checked) {
         text += ` | WB`;
+    }
+    if (state.zoomAutoContrastLines) {
+        text += ` | Zoom contrast`;
     }
 
     const eeSummary = formatEdgeEnhanceSummary(state.edgeEnhance);
