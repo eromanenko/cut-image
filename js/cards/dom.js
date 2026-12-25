@@ -36,7 +36,7 @@ export function initDom() {
     dom.zoomAutoContrastCheckbox = document.getElementById("ceZoomAutoContrastCheckbox");
     dom.zoomContainer = document.getElementById("ceZoomContainer");
     dom.zoomCanvas = document.getElementById("ceZoomCanvas");
-    dom.zoomCtx = dom.zoomCanvas.getContext("2d", { willReadFrequently: true });
+    dom.zoomCtx = dom.zoomCanvas.getContext("2d");
     dom.zoomTitle = document.getElementById("ceZoomTitle");
     dom.zoomResizer = document.getElementById("ceZoomResizer");
 

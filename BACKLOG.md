@@ -153,7 +153,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 ## 7. Auto-contrast overlay lines in the zoom window
 
 **Difficulty:** S (builds on item 5; localized to zoom rendering + one persisted setting)
-**Status:** implemented 2026-12-24 (`zoomAutoContrastLines` persisted setting & `#ceZoomAutoContrastCheckbox` in Settings, `computeContrastColor` with mid-gray WCAG ≥ 4.5 safeguard, Liang–Barsky clipping + 3×3 neighborhood sampling in `renderer.js` across Freeform, Rect, and Measure zoom windows; syntax-checked and Node unit-tested, browser check pending).
+**Status:** implemented 2026-12-24 (`zoomAutoContrastLines` persisted setting & `#ceZoomAutoContrastCheckbox` in Settings; pure helpers in `js/cards/contrast-utils.js` using WCAG 2.x relative luminance to return the inverted color when ≥ 4.5:1 else black/white; Liang–Barsky clipping + 3×3 neighborhood sampling in `renderer.js` across Freeform, Rect, and Measure zoom windows; keeps user card fill and state-colored corner markers with a contrast halo; respects `lineOpacity`, with measure/reference frame fixed at 0.95; unit tests in `tests/contrast-utils.test.mjs` via `npm test`; browser check pending).
 
 ### Context
 - In the zoom window (`updateZoomWindowFreeform`, `updateZoomWindowRect`, and `updateZoomWindowMeasure` in `js/cards/renderer.js`), card edge lines are drawn using a single fixed `lineColor` (and fixed colors for crosshairs / Rect reference frame).
@@ -165,7 +165,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 2. In `js/cards/renderer.js`, after `drawSourceCrop(...)` renders the scan pixels onto `dom.zoomCanvas`, read the small zoom canvas `ImageData` once (`zCtx.getImageData(0, 0, ZW, ZH)`) and draw overlay lines using a contrast-calculating helper:
    - Compute a high-contrast color from the local background pixel/neighborhood directly underneath each segment (or per pixel along the line) — e.g. complementary/inverted RGB with a mid-gray safeguard (when local luminance/channels are near mid-gray where plain inversion yields low contrast, push to a high-contrast extreme like pure white/black or high-contrast accent so contrast stays high everywhere).
    - Compare/evaluate per-pixel/short-segment sampling vs. Canvas `globalCompositeOperation = 'difference'` (note: plain `difference` fades on mid-gray `#808080`, so pixel/segment sampling with luminance contrast handling is preferred).
-3. Apply the auto-contrast option consistently across Freeform zoom (`updateZoomWindowFreeform`), Rect zoom (`updateZoomWindowRect`, including the card edges and reference frame), and Rect Measure zoom (`updateZoomWindowMeasure`), respecting `lineOpacity`.
+3. Apply the auto-contrast option consistently across Freeform zoom (`updateZoomWindowFreeform`), Rect zoom (`updateZoomWindowRect`, including the card edges and reference frame), and Rect Measure zoom (`updateZoomWindowMeasure`), respecting `lineOpacity` (measure overlay and reference frame keep fixed `0.95` alpha).
 
 ### UX
 - Checkbox **"Auto-contrast zoom lines"** in Settings (kept in sync with `localStorage` and shown in the settings summary row when enabled).
@@ -198,7 +198,7 @@ Items are sorted **from easiest to hardest to implement** (effort + risk). Revie
 ## 9. Faster manual quad drawing (4-click auto-close, undo last point, snap to edges)
 
 **Difficulty:** S–M (depends on item 4, which is now done)
-**Status:** implemented 2026-12-10 (removed all inline `style="..."` attributes in `index.html`, replaced static inline styles & `.style.display` toggles across `js/` with `.is-hidden` and CSS classes in `css/utilities.css`, `css/controls.css`, and `css/modals.css`; syntax-checked and audited, browser check pending).
+**Status:** planned (not started)
 **Reference code:** `C:\Projects\CardCrop\card_crop_layout_py\card_crop.py` (L1164–1171 auto-complete on 4th click; L1106–1111 RMB undo last point; L953–957 rubber-band preview incl. closing edge to first point after 3 clicks)
 
 ### Context

@@ -7,7 +7,7 @@ import { refineCardCorners } from './edge-refine.js';
 let session = null;
 let isSessionLoading = false;
 
-// Size filter tolerances for AI detections vs. target sizes (see BACKLOG item 9)
+// Size filter tolerances for AI detections vs. target sizes (see BACKLOG item 14)
 const SIZE_SIDE_TOLERANCE = 0.15;   // ±15 % on long and short side
 const SIZE_ASPECT_TOLERANCE = 0.10; // ±10 % on aspect ratio
 

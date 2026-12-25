@@ -101,7 +101,7 @@ export function handleCanvasContextMenu(e) {
     e.preventDefault();
     closeCardContextMenu();
     if (!state.isImageLoaded) return;
-    // While drawing a polygon the right-click is reserved (undo last point, backlog item 4)
+    // While drawing a polygon the right-click is reserved (undo last point, backlog item 9)
     if (state.isDrawingPolygon) return;
 
     const pos = getMousePos(e);

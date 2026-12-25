@@ -405,7 +405,6 @@ export function bindEvents() {
 
     if (dom.zoomAutoContrastCheckbox) {
         dom.zoomAutoContrastCheckbox.addEventListener("change", () => {
-            state.zoomAutoContrastLines = dom.zoomAutoContrastCheckbox.checked;
             saveSettingsToStorage();
             updateSettingsSummary();
             updateZoomWindow();

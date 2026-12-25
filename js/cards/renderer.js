@@ -2,6 +2,7 @@ import { dom } from './dom.js';
 import { state } from './state.js';
 import { hexToRgb, sortDetectedCards, getRenderScale, orderPoints, getPadding } from './utils.js';
 import { getRectCardCorners, getRectCardCenter, sortRectCards } from './rect-mode.js';
+import { computeContrastColor, clipLineToRect } from './contrast-utils.js';
 
 // ---------------------------------------------------------------------------
 // Canvas font constants
@@ -527,61 +528,6 @@ function updateZoomWindowMeasure() {
 
 // -- Shared zoom helper -----------------------------------------------------
 
-/**
- * Computes a high-contrast RGB color against a background pixel (r, g, b).
- * Uses inverted RGB for light/dark and saturated colors, with a mid-gray
- * safeguard (sRGB luminance threshold 117 yields >= 4.56:1 WCAG contrast).
- */
-export function computeContrastColor(r, g, b) {
-    const ir = 255 - r;
-    const ig = 255 - g;
-    const ib = 255 - b;
-
-    const bgLum = 0.299 * r + 0.587 * g + 0.114 * b;
-    const lumDiff = Math.abs((255 - bgLum) - bgLum);
-    const maxChDiff = Math.max(Math.abs(ir - r), Math.abs(ig - g), Math.abs(ib - b));
-
-    if (lumDiff < 110 && maxChDiff < 140) {
-        return bgLum >= 117 ? { r: 0, g: 0, b: 0 } : { r: 255, g: 255, b: 255 };
-    }
-    return { r: ir, g: ig, b: ib };
-}
-
-/**
- * Liang-Barsky line clipping against [xmin, ymin, xmax, ymax].
- * Returns [x0, y0, x1, y1] or null if completely outside.
- */
-export function clipLineToRect(x0, y0, x1, y1, xmin, ymin, xmax, ymax) {
-    const dx = x1 - x0;
-    const dy = y1 - y0;
-    let t0 = 0;
-    let t1 = 1;
-    const p = [-dx, dx, -dy, dy];
-    const q = [x0 - xmin, xmax - x0, y0 - ymin, ymax - y0];
-
-    for (let i = 0; i < 4; i++) {
-        if (p[i] === 0) {
-            if (q[i] < 0) return null;
-        } else {
-            const t = q[i] / p[i];
-            if (p[i] < 0) {
-                if (t > t1) return null;
-                if (t > t0) t0 = t;
-            } else {
-                if (t < t0) return null;
-                if (t < t1) t1 = t;
-            }
-        }
-    }
-
-    return [
-        x0 + t0 * dx,
-        y0 + t0 * dy,
-        x0 + t1 * dx,
-        y0 + t1 * dy,
-    ];
-}
-
 function sampleBgRgb(imgData, x, y) {
     const w = imgData.width;
     const h = imgData.height;
@@ -614,8 +560,17 @@ function strokeContrastLine(ctx, imgData, x0, y0, x1, y1, opts = {}) {
         alpha = 1,
         clipRect = null,
         stepPx = 4,
+        extendEnd = 0,
     } = opts;
     if (alpha <= 0 || !imgData) return;
+
+    if (extendEnd > 0) {
+        const segLen = Math.hypot(x1 - x0, y1 - y0);
+        if (segLen > 0) {
+            x1 += ((x1 - x0) / segLen) * extendEnd;
+            y1 += ((y1 - y0) / segLen) * extendEnd;
+        }
+    }
 
     const xmin = clipRect ? clipRect.xmin : 0;
     const ymin = clipRect ? clipRect.ymin : 0;
@@ -630,7 +585,9 @@ function strokeContrastLine(ctx, imgData, x0, y0, x1, y1, opts = {}) {
     if (len < 0.25) return;
 
     const steps = Math.max(1, Math.ceil(len / stepPx));
+    ctx.save();
     ctx.lineWidth = lineWidth;
+    ctx.lineCap = 'butt';
 
     let runKey = null;
     let runColor = null;
@@ -644,10 +601,10 @@ function strokeContrastLine(ctx, imgData, x0, y0, x1, y1, opts = {}) {
         const bg = sampleBgRgb(imgData, mx, my);
         const c = computeContrastColor(bg.r, bg.g, bg.b);
 
-        // Quantize slightly to batch consecutive segments over uniform regions
-        const qr = c.r & 0xf8;
-        const qg = c.g & 0xf8;
-        const qb = c.b & 0xf8;
+        // Quantize to batch consecutive segments over similar regions
+        const qr = c.r & 0xe0;
+        const qg = c.g & 0xe0;
+        const qb = c.b & 0xe0;
         const key = (qr << 16) | (qg << 8) | qb;
 
         if (runKey !== null && key !== runKey) {
@@ -675,14 +632,16 @@ function strokeContrastLine(ctx, imgData, x0, y0, x1, y1, opts = {}) {
         ctx.strokeStyle = `rgba(${runColor.r}, ${runColor.g}, ${runColor.b}, ${alpha})`;
         ctx.stroke();
     }
+    ctx.restore();
 }
 
-function strokeContrastPolygon(ctx, imgData, pts, opts) {
+function strokeContrastPolygon(ctx, imgData, pts, opts = {}) {
     if (!pts || pts.length < 2) return;
+    const edgeOpts = { ...opts, extendEnd: (opts.lineWidth ?? 1) / 2 };
     for (let j = 0; j < pts.length; j++) {
         const a = pts[j];
         const b = pts[(j + 1) % pts.length];
-        strokeContrastLine(ctx, imgData, a.x, a.y, b.x, b.y, opts);
+        strokeContrastLine(ctx, imgData, a.x, a.y, b.x, b.y, edgeOpts);
     }
 }
 
@@ -799,7 +758,7 @@ function updateZoomWindowFreeform() {
     const colorRgb = hexToRgb(dom.lineColor.value);
     const opacity = parseFloat(dom.lineOpacity.value);
     const autoContrast = state.zoomAutoContrastLines;
-    const contrastAlpha = opacity <= 0 ? 0 : Math.min(1, Math.max(0.85, opacity));
+    const contrastAlpha = Math.min(1, Math.max(0, opacity));
     const bgData = autoContrast ? zCtx.getImageData(0, 0, zoomWidth, zoomHeight) : null;
     const toZx = (x) => (x - imgX) * zoomFactor;
     const toZy = (y) => (y - imgY) * zoomFactor;
@@ -809,19 +768,20 @@ function updateZoomWindowFreeform() {
         const card = state.detectedCards[i];
         if (!card.length) continue;
 
+        zCtx.beginPath();
+        zCtx.moveTo(toZx(card[0].x), toZy(card[0].y));
+        for (let j = 1; j < card.length; j++) {
+            zCtx.lineTo(toZx(card[j].x), toZy(card[j].y));
+        }
+        zCtx.closePath();
+
+        zCtx.fillStyle = `rgba(${colorRgb.r}, ${colorRgb.g}, ${colorRgb.b}, ${opacity * 0.12})`;
+        zCtx.fill();
+
         if (autoContrast) {
             const zPts = card.map(p => ({ x: toZx(p.x), y: toZy(p.y) }));
             strokeContrastPolygon(zCtx, bgData, zPts, { lineWidth: 1, alpha: contrastAlpha });
         } else {
-            zCtx.beginPath();
-            zCtx.moveTo(toZx(card[0].x), toZy(card[0].y));
-            for (let j = 1; j < card.length; j++) {
-                zCtx.lineTo(toZx(card[j].x), toZy(card[j].y));
-            }
-            zCtx.closePath();
-
-            zCtx.fillStyle = `rgba(${colorRgb.r}, ${colorRgb.g}, ${colorRgb.b}, ${opacity * 0.12})`;
-            zCtx.fill();
             zCtx.strokeStyle = `rgba(${colorRgb.r}, ${colorRgb.g}, ${colorRgb.b}, ${opacity})`;
             zCtx.lineWidth = 1;
             zCtx.stroke();
@@ -835,39 +795,39 @@ function updateZoomWindowFreeform() {
 
             const isSelected = pt === state.selectedPoint;
             const isHovered  = pt === state.hoveredPoint;
+            const color      = isSelected ? '#007bff' : isHovered ? 'orange' : 'red';
             const radius     = isSelected ? 10 : 8;
             const crossSize  = 6;
 
             if (autoContrast) {
                 strokeContrastCircle(zCtx, bgData, px, py, radius, {
-                    lineWidth: isSelected ? 1.5 : 1,
+                    lineWidth: (isSelected ? 1.5 : 1) + 2,
                     alpha: contrastAlpha,
                 });
                 strokeContrastLine(zCtx, bgData, px - crossSize, py, px + crossSize, py, {
-                    lineWidth: 1,
+                    lineWidth: 3,
                     alpha: contrastAlpha,
                 });
                 strokeContrastLine(zCtx, bgData, px, py - crossSize, px, py + crossSize, {
-                    lineWidth: 1,
+                    lineWidth: 3,
                     alpha: contrastAlpha,
                 });
-            } else {
-                const color = isSelected ? '#007bff' : isHovered ? 'orange' : 'red';
-                zCtx.beginPath();
-                zCtx.arc(px, py, radius, 0, 2 * Math.PI);
-                zCtx.strokeStyle = color;
-                zCtx.lineWidth = isSelected ? 1.5 : 1;
-                zCtx.stroke();
-
-                zCtx.beginPath();
-                zCtx.moveTo(px - crossSize, py);
-                zCtx.lineTo(px + crossSize, py);
-                zCtx.moveTo(px, py - crossSize);
-                zCtx.lineTo(px, py + crossSize);
-                zCtx.strokeStyle = color;
-                zCtx.lineWidth = 1;
-                zCtx.stroke();
             }
+
+            zCtx.beginPath();
+            zCtx.arc(px, py, radius, 0, 2 * Math.PI);
+            zCtx.strokeStyle = color;
+            zCtx.lineWidth = isSelected ? 1.5 : 1;
+            zCtx.stroke();
+
+            zCtx.beginPath();
+            zCtx.moveTo(px - crossSize, py);
+            zCtx.lineTo(px + crossSize, py);
+            zCtx.moveTo(px, py - crossSize);
+            zCtx.lineTo(px, py + crossSize);
+            zCtx.strokeStyle = color;
+            zCtx.lineWidth = 1;
+            zCtx.stroke();
         }
     }
     // Draw crisp dimension & angle HUD badge in the corner opposite the crosshair
@@ -1007,7 +967,7 @@ function updateZoomWindowRect() {
     const colorRgb = hexToRgb(dom.lineColor.value);
     const opacity = parseFloat(dom.lineOpacity.value);
     const autoContrast = state.zoomAutoContrastLines;
-    const contrastAlpha = opacity <= 0 ? 0 : Math.min(1, Math.max(0.85, opacity));
+    const contrastAlpha = Math.min(1, Math.max(0, opacity));
     zCtx.imageSmoothingEnabled = false;
 
     const quadOrigins = [];
@@ -1039,6 +999,17 @@ function updateZoomWindowRect() {
         for (let r = 0; r < allRectCorners.length; r++) {
             const rc = allRectCorners[r];
             const isSel = r === state.selectedRectCardIndex;
+            const rectStrokeAlpha = isSel ? Math.min(1, contrastAlpha + 0.25) : contrastAlpha * 0.75;
+
+            zCtx.beginPath();
+            zCtx.moveTo(off.dx + (rc[0].x - imgX) * zf, off.dy + (rc[0].y - imgY) * zf);
+            for (let j = 1; j < 4; j++) {
+                zCtx.lineTo(off.dx + (rc[j].x - imgX) * zf, off.dy + (rc[j].y - imgY) * zf);
+            }
+            zCtx.closePath();
+            zCtx.fillStyle = `rgba(${colorRgb.r}, ${colorRgb.g}, ${colorRgb.b}, ${opacity * (isSel ? 0.18 : 0.08)})`;
+            zCtx.fill();
+
             if (autoContrast) {
                 const zPts = rc.map(p => ({
                     x: off.dx + (p.x - imgX) * zf,
@@ -1046,19 +1017,11 @@ function updateZoomWindowRect() {
                 }));
                 strokeContrastPolygon(zCtx, bgData, zPts, {
                     lineWidth: isSel ? 1.5 : 1,
-                    alpha: isSel ? contrastAlpha : contrastAlpha * 0.75,
+                    alpha: rectStrokeAlpha,
                     clipRect: quadClip,
                 });
             } else {
-                zCtx.beginPath();
-                zCtx.moveTo(off.dx + (rc[0].x - imgX) * zf, off.dy + (rc[0].y - imgY) * zf);
-                for (let j = 1; j < 4; j++) {
-                    zCtx.lineTo(off.dx + (rc[j].x - imgX) * zf, off.dy + (rc[j].y - imgY) * zf);
-                }
-                zCtx.closePath();
-                zCtx.fillStyle = `rgba(${colorRgb.r}, ${colorRgb.g}, ${colorRgb.b}, ${opacity * (isSel ? 0.18 : 0.08)})`;
-                zCtx.fill();
-                zCtx.strokeStyle = `rgba(${colorRgb.r}, ${colorRgb.g}, ${colorRgb.b}, ${isSel ? Math.min(1, opacity + 0.25) : opacity * 0.75})`;
+                zCtx.strokeStyle = `rgba(${colorRgb.r}, ${colorRgb.g}, ${colorRgb.b}, ${rectStrokeAlpha})`;
                 zCtx.lineWidth = isSel ? 1.5 : 1;
                 zCtx.stroke();
             }
